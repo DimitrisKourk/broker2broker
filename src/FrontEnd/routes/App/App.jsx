@@ -25,6 +25,7 @@ import { ApprovalPending, NoActivePlan, RegistrationRequestDeclined, Restricted 
 import AuthPortal from '../AuthPortal/AuthPortal.jsx';
 import ApprovalPendingPage from '../ApprovalPending/ApprovalPending.jsx';
 import RegistrationDeclinedPage from '../RegistrationDeclined/RegistrationDeclined.jsx';
+import NoActivePlanPage from '../NoActivePlan/NoActivePlan.jsx';
 
 // App Component
 function App() {
@@ -42,7 +43,7 @@ function CustomRouter() {
 
     return(
         <div className='grid'>
-            {(location.pathname === "/" || location.pathname === "/about" || location.pathname === "/pricing" || location.pathname === "/pricing"|| location.pathname === "/auth" || location.pathname === "/auth/login" || location.pathname === "/auth/register" || location.pathname === "/approval-pending" || location.pathname === "/registration-declined") &&
+            {(location.pathname === "/" || location.pathname === "/about" || location.pathname === "/pricing" || location.pathname === "/pricing"|| location.pathname === "/auth" || location.pathname === "/auth/login" || location.pathname === "/auth/register" || location.pathname === "/approval-pending" || location.pathname === "/registration-declined" || location.pathname === "/no-active-plan") &&
                 <NavBarLandingPage/>}
             <Routes>
                 <Route path="/" element={<B2BMain/>}/>
@@ -56,7 +57,7 @@ function CustomRouter() {
                 
                 <Route path="/unauthorized" element={<UnauthorizedArea/>}/>
                 <Route element={<NoActivePlan />}>
-                        <Route path="/no-active-plan" element={<div>No ActivePlan</div>}/>
+                        <Route path="/no-active-plan" element={<NoActivePlanPage/>}/>
                 </Route>
                 <Route element={<ApprovalPending />}>
                         <Route path="/approval-pending" element={<ApprovalPendingPage/>}/>

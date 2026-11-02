@@ -28,7 +28,7 @@ function RegistrationDeclinedPage() {
                 {request?.decline_reason &&
                     <div className="registration-declined-reason">
                         <span className="registration-declined-reason-label">
-                            Reason{request.decision_date ? ` · ${new Date(request.decision_date).toLocaleDateString()}` : ""}
+                            Reason{request.decision_date ? ` · ${new Date(request.decision_date).toLocaleDateString('el-GR')}` : ""}
                         </span>
                         <p>{request.decline_reason}</p>
                     </div>}

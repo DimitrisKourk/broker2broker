@@ -121,7 +121,7 @@ const checkSubscription= async (database,id)=>{
     if(rows.length===0){
         return {plan:"none"};
     }
-    return {plan:rows[0].sub_plan};
+    return {plan:rows[0].sub_plan,end:rows[0].sub_end};
 
 }
 
