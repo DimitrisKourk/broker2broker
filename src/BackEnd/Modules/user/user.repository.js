@@ -152,6 +152,19 @@ const getDeclinedRegistrationRequests= async (database)=>{
     return await getRegistrationRequestsByStatus(database,2);
 }
 
+//the logged-in user's own (latest) request - only the fields they're allowed to see, no approver info
+const getOwnRegistrationRequest= async (database,userId)=>{
+    const sql = `SELECT status, request_date, decision_date, decline_reason
+                 FROM \`registrationrequests\`
+                 WHERE user_id = ?
+                 ORDER BY request_date DESC
+                 LIMIT 1`;
+    const [rows] = await database.execute(sql,[parseInt(userId)]);
+
+    return rows[0] ?? null;
+
+}
+
 //moves a request to newStatus and sets the requesting user's role in one transaction
 //only applies if the request is currently in one of fromStatuses - returns {updated:false} otherwise
 //declineReason is only written when given, so reversing a decline keeps the old reason as history
@@ -376,4 +389,4 @@ const updateUserRole=async(database,userId,role)=>{
     }
 }
 
-export {getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,createAssociation,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+export {getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,createAssociation,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};

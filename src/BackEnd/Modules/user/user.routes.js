@@ -73,6 +73,12 @@ export default function userRouter(data) {
         await userController.checkSubscription(req, res)
     });
 
+    //isAuthenticated only - pending/declined users need it, and it's scoped to the session user's own request
+    router.get("/registration-status",isAuthenticated, async (req,res)=> {
+        res.locals.database = data.db;
+        await userController.getOwnRegistrationRequest(req, res)
+    });
+
     router.get("/admin/pending-registration-requests",isAdmin,async (req,res)=>{
         res.locals.database=data.db;
         await userController.getPendingRegistrationRequests(req, res)

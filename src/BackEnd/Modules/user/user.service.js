@@ -77,6 +77,10 @@ const getDeclinedRegistrationRequests= async (payload)=>{
     return await userRepository.getDeclinedRegistrationRequests(payload.database);
 }
 
+const getOwnRegistrationRequest= async (payload)=>{
+    return await userRepository.getOwnRegistrationRequest(payload.database,payload.id);
+}
+
 //request statuses: 0 pending, 1 approved, 2 declined
 //approving works from pending, and from declined so a decline can be reversed - approvals are final
 const approveRegistrationRequest= async (payload)=>{
@@ -172,4 +176,4 @@ const uploadProfilePicture= async (payload)=>{
 
 
 export {getProfilePicture,getUserByBusinessName,getUserByUsername,
-                getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};
+                getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};

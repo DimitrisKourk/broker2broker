@@ -24,6 +24,7 @@ import FavouriteProperties from '../Properties/FavouriteProperties/FavouriteProp
 import { ApprovalPending, NoActivePlan, RegistrationRequestDeclined, Restricted } from '../../components/RoleBasedRoutes/RoleBasedRoutes.jsx';
 import AuthPortal from '../AuthPortal/AuthPortal.jsx';
 import ApprovalPendingPage from '../ApprovalPending/ApprovalPending.jsx';
+import RegistrationDeclinedPage from '../RegistrationDeclined/RegistrationDeclined.jsx';
 
 // App Component
 function App() {
@@ -41,7 +42,7 @@ function CustomRouter() {
 
     return(
         <div className='grid'>
-            {(location.pathname === "/" || location.pathname === "/about" || location.pathname === "/pricing" || location.pathname === "/pricing"|| location.pathname === "/auth" || location.pathname === "/auth/login" || location.pathname === "/auth/register" || location.pathname === "/approval-pending") &&
+            {(location.pathname === "/" || location.pathname === "/about" || location.pathname === "/pricing" || location.pathname === "/pricing"|| location.pathname === "/auth" || location.pathname === "/auth/login" || location.pathname === "/auth/register" || location.pathname === "/approval-pending" || location.pathname === "/registration-declined") &&
                 <NavBarLandingPage/>}
             <Routes>
                 <Route path="/" element={<B2BMain/>}/>
@@ -64,7 +65,7 @@ function CustomRouter() {
                         <Route path="/restricted" element={<div> You are restricted</div>}/>
                 </Route>
                 <Route element={<RegistrationRequestDeclined />}>
-                        <Route path="/registration-declined" element={<div> Your request has been declined by an administrator. Please contact us for further information</div>}/>
+                        <Route path="/registration-declined" element={<RegistrationDeclinedPage/>}/>
                 </Route>
 
                 <Route element={<PrivateRoute />}>

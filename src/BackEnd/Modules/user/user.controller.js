@@ -171,6 +171,19 @@ const getDeclinedRegistrationRequests =  async (req, res) => {
     }
 };
 
+const getOwnRegistrationRequest =  async (req, res) => {
+    try{
+        let payload={ database : res.locals.database,
+            id : req.user[0].id
+        };
+        let request = await userService.getOwnRegistrationRequest(payload);
+        res.status(200).json({request});
+    }
+    catch (e) {
+        res.status(500).json({success:false,message:e.message});
+    }
+};
+
 const approveRegistrationRequest =  async (req, res) => {
     try{
         let payload={ database : res.locals.database,
@@ -321,4 +334,4 @@ const uploadProfilePicture= async(req,res)=>{
     }
 }
 
-export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};
+export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};
