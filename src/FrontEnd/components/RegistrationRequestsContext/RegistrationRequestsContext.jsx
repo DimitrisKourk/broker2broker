@@ -9,12 +9,15 @@ const RegistrationRequestsProvider = ({ children }) => {
     const [category,setCategory]=useState('pending')
     const [url,setUrl]=useState("/api/user/admin/pending-registration-requests")
     const [loading,setLoading]=useState(false);
+    const [refreshKey,setRefreshKey]=useState(0);
+    //re-fetches the current category, e.g. after a request has been approved/declined
+    const refresh=()=>setRefreshKey(key=>key+1);
     useEffect(()=>{
         setLoading(true);
         apiFetch(url)
         .then(res=>{
             if (res.isAuthenticated !== false){
-                setRequests(res.requests);
+                setRequests(res.requests ?? []);
             }
             setLoading(false);
         })
@@ -22,12 +25,12 @@ const RegistrationRequestsProvider = ({ children }) => {
             alert("Error during fetching requests: " + e);
             setLoading(false);
         })
-    },[category,url])
+    },[category,url,refreshKey])
 
-    
+
 
     return (
-        <RegistrationRequestsContext.Provider value={{category,requests,loading,url,setCategory,setRequests,setLoading,setUrl}}>
+        <RegistrationRequestsContext.Provider value={{category,requests,loading,url,setCategory,setRequests,setLoading,setUrl,refresh}}>
             {children}
         </RegistrationRequestsContext.Provider>
     );

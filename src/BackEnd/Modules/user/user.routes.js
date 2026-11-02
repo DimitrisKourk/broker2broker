@@ -75,26 +75,20 @@ export default function userRouter(data) {
 
     router.get("/admin/pending-registration-requests",isAdmin,async (req,res)=>{
         res.locals.database=data.db;
-        console.log("getting pending requests")
-
         await userController.getPendingRegistrationRequests(req, res)
-
     });
 
     router.get("/admin/approved-registration-requests",isAdmin,async (req,res)=>{
         res.locals.database=data.db;
-        console.log("getting approved requests")
-
         await userController.getApprovedRegistrationRequests(req, res)
-
     });
 
     router.get("/admin/declined-registration-requests",isAdmin,async (req,res)=>{
         res.locals.database=data.db;
-        console.log("getting declined requests")
         await userController.getDeclinedRegistrationRequests(req, res)
-
     });
+
+    //also reverses a decline (declined -> approved)
 
     router.put("/admin/approve-registration",isAdmin,async (req,res)=>{
         res.locals.database=data.db;

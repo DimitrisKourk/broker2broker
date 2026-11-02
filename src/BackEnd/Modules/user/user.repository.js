@@ -125,53 +125,66 @@ const checkSubscription= async (database,id)=>{
 
 }
 
-const getPendingRegistrationRequests= async (database)=>{
-    const sql = 'SELECT * FROM `registrationrequests` where `status`= 0';
-    const [rows] = await database.query(sql);
+//joins the requesting user (registration info, never username/password) and the deciding admin's name
+//LEFT JOIN on the approver because pending requests have none yet
+const getRegistrationRequestsByStatus= async (database,status)=>{
+    const sql = `SELECT r.request_id, r.request_date, r.status, r.decision_date, r.decline_reason,
+                        u.user_id, u.name, u.surname, u.business_name, u.AFM, u.area_of_operation,
+                        u.email, u.phone_mobile, u.phone_landline,
+                        a.name AS approver_name, a.surname AS approver_surname
+                 FROM \`registrationrequests\` r
+                 JOIN \`users\` u ON u.user_id = r.user_id
+                 LEFT JOIN \`users\` a ON a.user_id = r.approver_id
+                 WHERE r.status = ?
+                 ORDER BY r.request_date DESC`;
+    const [rows] = await database.execute(sql,[status]);
 
     return rows;
 
+}
+const getPendingRegistrationRequests= async (database)=>{
+    return await getRegistrationRequestsByStatus(database,0);
 }
 const getApprovedRegistrationRequests= async (database)=>{
-    const sql = 'SELECT * FROM `registrationrequests` where `status`= 1';
-    const [rows] = await database.query(sql);
-
-    return rows;
-
+    return await getRegistrationRequestsByStatus(database,1);
 }
 const getDeclinedRegistrationRequests= async (database)=>{
-    const sql = 'SELECT * FROM `registrationrequests` where `status`= 2';
-    const [rows] = await database.query(sql);
-
-    return rows;
-
+    return await getRegistrationRequestsByStatus(database,2);
 }
 
+//moves a request to newStatus and sets the requesting user's role in one transaction
+//only applies if the request is currently in one of fromStatuses - returns {updated:false} otherwise
+//declineReason is only written when given, so reversing a decline keeps the old reason as history
+const applyRegistrationDecision= async (database,{requestId,fromStatuses,newStatus,approverId,declineReason,role})=>{
+    const connection= await database.getConnection();
+    try{
+        await connection.beginTransaction();
 
-const approveRegistrationRequest= async (database,approver,request)=>{
+        const statusPlaceholders= fromStatuses.map(()=>'?').join(',');
+        const reasonSql= declineReason===undefined ? '' : ', decline_reason=?';
+        const requestValues= [newStatus,approverId,...(declineReason===undefined ? [] : [declineReason]),requestId,...fromStatuses];
+        const requestSql= `UPDATE registrationrequests SET status=?, approver_id=?, decision_date=NOW()${reasonSql}
+                           WHERE request_id=? AND status IN (${statusPlaceholders})`;
+        const [requestResult]= await connection.execute(requestSql,requestValues);
+        if(!requestResult.affectedRows){
+            await connection.rollback();
+            return {updated:false};
+        }
 
-    const values=[approver,request];
-    const sql = 'update registrationrequests set status=1, approver_id=? where request_id=?';
-    const [result] = await database.execute(sql,values);
-    if(result.affectedRows){
-        return {message:"Request approved successfully",success:true};
-    }
-    else{
-        return {message:"Error during approve request",success:false};
-    }
-}
-const declineRegistrationRequest= async (database,approver,request)=>{
+        //user_id comes from the request row itself, never from the client
+        const roleSql= 'UPDATE users u JOIN registrationrequests r ON r.user_id = u.user_id SET u.role=? WHERE r.request_id=?';
+        await connection.execute(roleSql,[role,requestId]);
 
-    const values=[approver,request];
-    const sql = 'update registrationrequests set status=2, approver_id=? where request_id=?';
-    const [result] = await database.execute(sql,values);
-    if(result.affectedRows){
-        return {message:"Request declined successfully",success:true};
+        await connection.commit();
+        return {updated:true};
     }
-    else{
-        return {message:"Error during decline request",success:false};
+    catch(e){
+        await connection.rollback();
+        throw e;
     }
-
+    finally{
+        connection.release();
+    }
 }
 
 const getUserByBusinessName= async (database,businessName)=>{
@@ -363,4 +376,4 @@ const updateUserRole=async(database,userId,role)=>{
     }
 }
 
-export {getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,createAssociation,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+export {getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,createAssociation,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};

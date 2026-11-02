@@ -175,14 +175,15 @@ const approveRegistrationRequest =  async (req, res) => {
     try{
         let payload={ database : res.locals.database,
             approver:req.user[0].id,
-            requestorId:req.body.user_id,
             request:req.body.request_id
-
         };
         let requests = await userService.approveRegistrationRequest(payload);
         res.status(200).json(requests);
     }
     catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
         res.status(500).json({success:false,message:e.message});
     }
 };
@@ -190,12 +191,16 @@ const declineRegistrationRequest =  async (req, res) => {
     try{
         let payload={ database : res.locals.database,
             approver:req.user[0].id,
-            request:req.body.request_id
+            request:req.body.request_id,
+            reason:req.body.reason
         };
         let requests = await userService.declineRegistrationRequest(payload);
         res.status(200).json(requests);
     }
     catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
         res.status(500).json({success:false,message:e.message});
     }
 };

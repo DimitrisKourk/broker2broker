@@ -1,0 +1,62 @@
+.registration-requests{
+    width: 100%;
+    padding: var(--space-4);
+    color: var(--color-text);
+}
+
+.registration-requests-tabs{
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+}
+
+.registration-requests-tab.active{
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-contrast);
+}
+
+.registration-requests-empty{
+    color: var(--color-text-muted);
+}
+
+.registration-requests-table{
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.registration-requests-table th,
+.registration-requests-table td{
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.registration-requests-table th{
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    background-color: var(--color-bg-elevated-2);
+}
+
+.registration-requests-table tbody tr:last-child td{
+    border-bottom: none;
+}
+
+.registration-requests-table tbody tr:hover{
+    background-color: var(--color-bg-elevated-2);
+}
+
+.registration-requests-table td.registration-requests-actions{
+    text-align: right;
+}
+
+.registration-requests-actions button{
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+}

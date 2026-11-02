@@ -77,16 +77,39 @@ const getDeclinedRegistrationRequests= async (payload)=>{
     return await userRepository.getDeclinedRegistrationRequests(payload.database);
 }
 
+//request statuses: 0 pending, 1 approved, 2 declined
+//approving works from pending, and from declined so a decline can be reversed - approvals are final
 const approveRegistrationRequest= async (payload)=>{
-    let requestResult= await userRepository.approveRegistrationRequest(payload.database,payload.approver,payload.request);
-    if(requestResult.success===false){
-        return requestResult;
+    const result= await userRepository.applyRegistrationDecision(payload.database,{
+        requestId:payload.request,
+        fromStatuses:[0,2],
+        newStatus:1,
+        approverId:payload.approver,
+        role:-1 //no active plan until the user subscribes
+    });
+    if(!result.updated){
+        throw new ValidationError("Request not found or already approved");
     }
-    const role=-1 //role set as no active plan on registration approval
-    return await userRepository.updateUserRole(payload.database,payload.requestorId,role)
+    return {message:"Request approved successfully",success:true};
 }
+const DECLINE_REASON_MAX_LENGTH=500; //matches registrationrequests.decline_reason
 const declineRegistrationRequest= async (payload)=>{
-    return await userRepository.declineRegistrationRequest(payload.database,payload.approver,payload.request);
+    const reason= typeof payload.reason==="string" ? payload.reason.trim() : "";
+    if(!reason || reason.length>DECLINE_REASON_MAX_LENGTH){
+        throw new ValidationError("Invalid decline reason", {reason:`A reason of 1-${DECLINE_REASON_MAX_LENGTH} characters is required`});
+    }
+    const result= await userRepository.applyRegistrationDecision(payload.database,{
+        requestId:payload.request,
+        fromStatuses:[0],
+        newStatus:2,
+        approverId:payload.approver,
+        declineReason:reason,
+        role:-3 //declined
+    });
+    if(!result.updated){
+        throw new ValidationError("Request not found or no longer pending");
+    }
+    return {message:"Request declined successfully",success:true};
 }
 
 const createAssociationRequest= async (payload)=>{
