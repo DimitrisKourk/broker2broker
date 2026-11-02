@@ -25,6 +25,7 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
     const [reason,setReason]=useState("");
     const [submitting,setSubmitting]=useState(false);
     const [error,setError]=useState(null);
+    const [confirmingReverse,setConfirmingReverse]=useState(false);
 
     const isPending= request.status===0;
     const isDeclined= request.status===2;
@@ -48,8 +49,7 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
     }
 
     const handleApprove= ()=> {
-        //approving a declined request reverses an earlier decision, so make sure it's intended
-        if (isDeclined && !window.confirm(`Reverse the decline and approve ${request.name} ${request.surname}?`)) return;
+        setConfirmingReverse(false);
         submitDecision('/api/user/admin/approve-registration', {request_id: request.request_id});
     }
 
@@ -116,8 +116,18 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
                         <button className="decline" disabled={submitting || !reason.trim()} onClick={handleDecline}>Confirm decline</button>
                     </>}
                     {isDeclined &&
-                        <button className="approve" disabled={submitting} onClick={handleApprove}>Reverse &amp; approve</button>}
+                        <button className="approve" disabled={submitting} onClick={()=>setConfirmingReverse(true)}>Reverse &amp; approve</button>}
                 </div>}
+
+            {/* approving a declined request reverses an earlier decision, so make sure it's intended */}
+            <Modal isOpen={confirmingReverse} modalStyle="registration-request-modal registration-request-confirm">
+                <h3>Reverse decline?</h3>
+                <p>{request.name} {request.surname}'s request will be approved. Approvals are final and can't be reversed.</p>
+                <div className="registration-request-actions">
+                    <button onClick={()=>setConfirmingReverse(false)}>Cancel</button>
+                    <button className="approve" onClick={handleApprove}>Reverse &amp; approve</button>
+                </div>
+            </Modal>
         </Modal>
     )
 }

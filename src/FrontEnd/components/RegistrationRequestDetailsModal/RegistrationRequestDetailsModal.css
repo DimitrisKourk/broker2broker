@@ -123,3 +123,16 @@
         grid-template-columns: 1fr;
     }
 }
+
+.registration-request-confirm{
+    width: min(400px, 90%);
+}
+
+.registration-request-confirm h3{
+    margin: 0 0 var(--space-2);
+}
+
+.registration-request-confirm p{
+    margin: 0;
+    color: var(--color-text-muted);
+}
