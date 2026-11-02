@@ -3,6 +3,8 @@
 import * as userRepository from './user.repository.js';
 
 import bcrypt from 'bcrypt';
+import { validateRegistration } from '../../../Shared/registrationValidation.js';
+import { ValidationError } from '../../utils/validationError.js';
 
 const getAllUsers= async (payload)=>{
     return await userRepository.getAllUsers(payload.database);
@@ -28,7 +30,16 @@ const getUserPassport= async (payload)=>{
     return await userRepository.getUserPassport(payload.database,payload.id);
 }
 
+const validateRegistrationData= (userData)=>{
+    const errors = validateRegistration(userData);
+    if (Object.keys(errors).length) {
+        throw new ValidationError("Invalid registration data", errors);
+    }
+}
+
 const createUser= async (payload)=>{
+
+    validateRegistrationData(payload.userData);
 
     const password  = payload.userData.password;
 
@@ -138,4 +149,4 @@ const uploadProfilePicture= async (payload)=>{
 
 
 export {getProfilePicture,getUserByBusinessName,getUserByUsername,
-                getAllUsers, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};
+                getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};

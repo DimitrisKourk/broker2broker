@@ -9,6 +9,9 @@ dist/
 .env.*
 !.env.example
 
+# local dev credentials
+dev-admin.md
+
 # user-uploaded images (keep only the default placeholders)
 src/BackEnd/imageUploads/profiles/*
 !src/BackEnd/imageUploads/profiles/profile-default.png

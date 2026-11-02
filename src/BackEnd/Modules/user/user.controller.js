@@ -1,5 +1,6 @@
 import * as userService from './user.service.js';
 import { trimImagePaths } from '../../utils/trimImagePaths.js';
+import { ValidationError } from '../../utils/validationError.js';
 
 const getAllUsers =  async (req, res) => {
     try{
@@ -74,6 +75,9 @@ const checkUsernameExists = async (req, res) => {
 
 const createUser = async (req, res) => {
     try{
+        //validate before the username lookup so malformed input never reaches the database
+        userService.validateRegistrationData(req.body);
+
         let payload1={ database : res.locals.database,
             username : req.body.username
         };
@@ -91,6 +95,9 @@ const createUser = async (req, res) => {
         else res.status(500).json({registerUser: false, createRequest: false, message:user.message});
     }
     catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({registerUser: false, createRequest: false, message: e.message, errors: e.errors});
+        }
         res.status(500).json({success:false,message:e.message});
     }
 };

@@ -1,8 +1,16 @@
+/* auto margins center the card when it fits, but keep it top-aligned
+   (scrolling down) instead of overflowing upward when it doesn't */
 .register-card {
     max-width: 640px;
+    margin: auto;
+    padding: var(--space-4);
+}
+.register-card .auth-form-subtitle {
+    margin-bottom: var(--space-3);
 }
 
-.register-form-grid {
+/* scoped under .auth-form-card to outrank `.auth-form-card form` from UserLogin.css */
+.auth-form-card .register-form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 var(--space-3);
@@ -16,10 +24,24 @@
 .form-field label {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
-    margin-top: var(--space-2);
+    margin-top: var(--space-1);
 }
 .form-field input {
     width: 100%;
+}
+.form-field-full {
+    grid-column: 1 / -1;
+}
+
+.register-section-title {
+    grid-column: 1 / -1;
+    margin: var(--space-3) 0 0;
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-base);
+}
+.register-section-title:first-child {
+    margin-top: 0;
 }
 
 .input-with-icon {
@@ -36,14 +58,66 @@
 }
 .validity-icon.valid { color: var(--color-success); }
 .validity-icon.invalid { color: var(--color-danger); }
+.validity-icon.pending { color: white; }
+
+.form-field input.input-invalid {
+    border-color: var(--color-danger);
+}
+/* validation rule bubble, shown above the input while it's hovered or focused */
+.help-bubble-anchor {
+    position: relative;
+}
+.help-bubble {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 10;
+    max-width: 100%;
+    padding: var(--space-1) var(--space-2);
+    background-color: var(--color-bg-elevated-2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+}
+/* arrow: a rotated square sharing the bubble's border, poking out of its bottom edge */
+.help-bubble::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: var(--space-3);
+    width: 8px;
+    height: 8px;
+    background-color: inherit;
+    border-right: 1px solid;
+    border-bottom: 1px solid;
+    border-color: inherit;
+    transform: translateY(-50%) rotate(45deg);
+}
+.help-bubble.invalid {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+.help-bubble-anchor:hover .help-bubble,
+.help-bubble-anchor:focus-within .help-bubble {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
 
 .register-submit {
     grid-column: 1 / -1;
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
 }
 
 @media (max-width: 560px) {
-    .register-form-grid {
+    .auth-form-card .register-form-grid {
         grid-template-columns: 1fr;
     }
 }

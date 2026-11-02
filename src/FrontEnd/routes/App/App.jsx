@@ -23,6 +23,7 @@ import AssociatesProperties from '../Properties/AssociatesProperties/AssociatesP
 import FavouriteProperties from '../Properties/FavouriteProperties/FavouriteProperties.jsx';
 import { ApprovalPending, NoActivePlan, RegistrationRequestDeclined, Restricted } from '../../components/RoleBasedRoutes/RoleBasedRoutes.jsx';
 import AuthPortal from '../AuthPortal/AuthPortal.jsx';
+import ApprovalPendingPage from '../ApprovalPending/ApprovalPending.jsx';
 
 // App Component
 function App() {
@@ -40,7 +41,7 @@ function CustomRouter() {
 
     return(
         <div className='grid'>
-            {(location.pathname === "/" || location.pathname === "/about" || location.pathname === "/pricing" || location.pathname === "/pricing"|| location.pathname === "/auth" || location.pathname === "/auth/login" || location.pathname === "/auth/register") &&
+            {(location.pathname === "/" || location.pathname === "/about" || location.pathname === "/pricing" || location.pathname === "/pricing"|| location.pathname === "/auth" || location.pathname === "/auth/login" || location.pathname === "/auth/register" || location.pathname === "/approval-pending") &&
                 <NavBarLandingPage/>}
             <Routes>
                 <Route path="/" element={<B2BMain/>}/>
@@ -57,7 +58,7 @@ function CustomRouter() {
                         <Route path="/no-active-plan" element={<div>No ActivePlan</div>}/>
                 </Route>
                 <Route element={<ApprovalPending />}>
-                        <Route path="/approval-pending" element={<div>Approval Pending</div>}/>
+                        <Route path="/approval-pending" element={<ApprovalPendingPage/>}/>
                 </Route>
                 <Route element={<Restricted />}>
                         <Route path="/restricted" element={<div> You are restricted</div>}/>

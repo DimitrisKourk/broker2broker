@@ -1,0 +1,9 @@
+.approval-pending-text {
+    margin: 0;
+    text-align: center;
+    font-size: var(--font-size-sm);
+}
+
+.approval-pending-logout {
+    width: 100%;
+}
