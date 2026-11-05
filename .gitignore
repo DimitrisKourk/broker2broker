@@ -28,3 +28,7 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# database dumps (contain real user data)
+*.sql
+!db/schema.sql
