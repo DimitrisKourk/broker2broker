@@ -1,18 +1,18 @@
 
-const USER_PUBLIC_COLUMNS = '`user_id`,`name`,`surname`,`business_name`,`AFM`,`area_of_operation`,`email`,`phone_landline`,`phone_mobile`,`role`,`username`,`profile_image`';
+const USER_PUBLIC_COLUMNS = 'user_id,name,surname,business_name,afm,area_of_operation,email,phone_landline,phone_mobile,role,username,profile_image';
 
 const getAllUsers= async (database)=>{
-    const sql = `SELECT ${USER_PUBLIC_COLUMNS} FROM \`users\``;
-    const [rows] = await database.query(sql);
+    const sql = `SELECT ${USER_PUBLIC_COLUMNS} FROM users`;
+    const {rows} = await database.query(sql);
 
     return rows;
 
 }
 
 const getUserByID= async (database,id)=>{
-    const sql = 'SELECT * FROM `users` where `user_id`= ?';
+    const sql = 'SELECT * FROM users where user_id= $1';
     let values=[parseInt(id)];
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         return {fountUser:false,message:"No users found matching the given id"};
     }
@@ -21,9 +21,9 @@ const getUserByID= async (database,id)=>{
 }
 
 const getProfilePicture= async (database,userId)=>{
-    const sql = 'SELECT profile_image FROM `users` where `user_id`= ?';
+    const sql = 'SELECT profile_image FROM users where user_id= $1';
     let values=[userId];
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         return {success:false,message:"Error getting profile picture"};
     }
@@ -31,34 +31,42 @@ const getProfilePicture= async (database,userId)=>{
 
 }
 
+//user + their registration request are inserted in one transaction, so a user can never exist without a request
 const createUser= async (database,userData)=>{
-    const connection= await database.getConnection();
+    const connection= await database.connect();
     try{
         let RegisterUserSuccess=false;
         let CreateRequestSuccess=false;
 
-        const role= 0 // role_id of roles table referencing AprovalPendingUser
-        const valuesUser= [userData.name,userData.surname,userData.business_name,userData.AFM,userData.area_of_operation,userData.email,userData.phone_mobile,userData.phone_landline,role,userData.username,userData.password];
-        const sqlUser = 'INSERT INTO `users`(`name`,`surname`,`business_name`,`AFM`,`area_of_operation`,`email`,`phone_mobile`,`phone_landline`,`role`,`username`,`password`) VALUES (?,?,?,?,?,?,?,?,?,?,?)';
+        await connection.query('BEGIN');
 
-        const [result] = await connection.execute(sqlUser,valuesUser);
+        const role= 0 // role_id of roles table referencing AprovalPendingUser
+        const valuesUser= [userData.name,userData.surname,userData.business_name,userData.afm,userData.area_of_operation,userData.email,userData.phone_mobile,userData.phone_landline,role,userData.username,userData.password];
+        const sqlUser = 'INSERT INTO users(name,surname,business_name,afm,area_of_operation,email,phone_mobile,phone_landline,role,username,password) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING user_id';
+
+        const result = await connection.query(sqlUser,valuesUser);
 
         //if the user inserted successfully, create the request
-        if(result.affectedRows){
+        if(result.rowCount){
             RegisterUserSuccess=true;
 
-            const id=result.insertId;
+            const id=result.rows[0].user_id;
             const valuesRequest= [id];
-            const sqlRequest = 'INSERT INTO `registrationrequests`(`request_date`,`status`,`user_id`) VALUES (NOW(),0,?)';
+            const sqlRequest = 'INSERT INTO registrationrequests(request_date,status,user_id) VALUES (NOW(),0,$1)';
 
-            const [result3] = await connection.execute(sqlRequest,valuesRequest);
+            const result3 = await connection.query(sqlRequest,valuesRequest);
 
-            if(result3.affectedRows){
+            if(result3.rowCount){
                 CreateRequestSuccess=true;
             }
         }
 
+        await connection.query('COMMIT');
         return {registerUserSuccess:RegisterUserSuccess,createRequestSuccess:CreateRequestSuccess};
+    }
+    catch(e){
+        await connection.query('ROLLBACK');
+        throw e;
     }
     finally{
         connection.release();
@@ -68,9 +76,9 @@ const createUser= async (database,userData)=>{
 
 
 const checkUsernameExists= async (database,username)=>{
-    const sql = 'SELECT user_id FROM `users` where `username`= ?';
+    const sql = 'SELECT user_id FROM users where username= $1';
     let values=[username];
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         return {usernameExists:false,message:"username available"};
     }
@@ -78,9 +86,9 @@ const checkUsernameExists= async (database,username)=>{
 
 }
 const getUserByUsername= async (database,username)=>{
-    const sql = `SELECT ${USER_PUBLIC_COLUMNS} FROM \`users\` where \`username\`= ?`;
+    const sql = `SELECT ${USER_PUBLIC_COLUMNS} FROM users where username= $1`;
     let values=[username];
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         return {success:false,message:"No user found matching this username"};
     }
@@ -90,9 +98,9 @@ const getUserByUsername= async (database,username)=>{
 
 //keeps the password hash, unlike getUserByUsername above - only for internal use by the login strategy, never returned to a client
 const getUserCredentials= async (database,username)=>{
-    const sql = 'SELECT * FROM `users` where `username`= ?';
+    const sql = 'SELECT * FROM users where username= $1';
     let values=[username];
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         return {success:false,message:"No user found matching this username"};
     }
@@ -102,9 +110,9 @@ const getUserCredentials= async (database,username)=>{
 
 
 const getUserPassport= async (database,id)=>{
-    const sql = 'SELECT user_id as id,username,name,role FROM `users` where `user_id`= ?';
+    const sql = 'SELECT user_id as id,username,name,role FROM users where user_id= $1';
     let values=[parseInt(id)];
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         return {message:"No users found matching the given id"};
     }
@@ -115,9 +123,9 @@ const getUserPassport= async (database,id)=>{
 
 
 const checkSubscription= async (database,id)=>{
-    const sql = 'SELECT * FROM `subscriptions` where `user_id`= ?';
+    const sql = 'SELECT * FROM subscriptions where user_id= $1';
     let values=[parseInt(id)];
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         return {plan:"none"};
     }
@@ -129,15 +137,15 @@ const checkSubscription= async (database,id)=>{
 //LEFT JOIN on the approver because pending requests have none yet
 const getRegistrationRequestsByStatus= async (database,status)=>{
     const sql = `SELECT r.request_id, r.request_date, r.status, r.decision_date, r.decline_reason,
-                        u.user_id, u.name, u.surname, u.business_name, u.AFM, u.area_of_operation,
+                        u.user_id, u.name, u.surname, u.business_name, u.afm, u.area_of_operation,
                         u.email, u.phone_mobile, u.phone_landline,
                         a.name AS approver_name, a.surname AS approver_surname
-                 FROM \`registrationrequests\` r
-                 JOIN \`users\` u ON u.user_id = r.user_id
-                 LEFT JOIN \`users\` a ON a.user_id = r.approver_id
-                 WHERE r.status = ?
+                 FROM registrationrequests r
+                 JOIN users u ON u.user_id = r.user_id
+                 LEFT JOIN users a ON a.user_id = r.approver_id
+                 WHERE r.status = $1
                  ORDER BY r.request_date DESC`;
-    const [rows] = await database.execute(sql,[status]);
+    const {rows} = await database.query(sql,[status]);
 
     return rows;
 
@@ -155,11 +163,11 @@ const getDeclinedRegistrationRequests= async (database)=>{
 //the logged-in user's own (latest) request - only the fields they're allowed to see, no approver info
 const getOwnRegistrationRequest= async (database,userId)=>{
     const sql = `SELECT status, request_date, decision_date, decline_reason
-                 FROM \`registrationrequests\`
-                 WHERE user_id = ?
+                 FROM registrationrequests
+                 WHERE user_id = $1
                  ORDER BY request_date DESC
                  LIMIT 1`;
-    const [rows] = await database.execute(sql,[parseInt(userId)]);
+    const {rows} = await database.query(sql,[parseInt(userId)]);
 
     return rows[0] ?? null;
 
@@ -169,30 +177,31 @@ const getOwnRegistrationRequest= async (database,userId)=>{
 //only applies if the request is currently in one of fromStatuses - returns {updated:false} otherwise
 //declineReason is only written when given, so reversing a decline keeps the old reason as history
 const applyRegistrationDecision= async (database,{requestId,fromStatuses,newStatus,approverId,declineReason,role})=>{
-    const connection= await database.getConnection();
+    const connection= await database.connect();
     try{
-        await connection.beginTransaction();
+        await connection.query('BEGIN');
 
-        const statusPlaceholders= fromStatuses.map(()=>'?').join(',');
-        const reasonSql= declineReason===undefined ? '' : ', decline_reason=?';
-        const requestValues= [newStatus,approverId,...(declineReason===undefined ? [] : [declineReason]),requestId,...fromStatuses];
-        const requestSql= `UPDATE registrationrequests SET status=?, approver_id=?, decision_date=NOW()${reasonSql}
-                           WHERE request_id=? AND status IN (${statusPlaceholders})`;
-        const [requestResult]= await connection.execute(requestSql,requestValues);
-        if(!requestResult.affectedRows){
-            await connection.rollback();
+        //decline_reason is optional, so it shifts the $n of the params after it
+        const reasonSql= declineReason===undefined ? '' : ', decline_reason=$3';
+        const requestValues= [newStatus,approverId,...(declineReason===undefined ? [] : [declineReason]),requestId,fromStatuses];
+        const requestIdParam= requestValues.length-1;
+        const requestSql= `UPDATE registrationrequests SET status=$1, approver_id=$2, decision_date=NOW()${reasonSql}
+                           WHERE request_id=$${requestIdParam} AND status = ANY($${requestIdParam+1})`;
+        const requestResult= await connection.query(requestSql,requestValues);
+        if(!requestResult.rowCount){
+            await connection.query('ROLLBACK');
             return {updated:false};
         }
 
         //user_id comes from the request row itself, never from the client
-        const roleSql= 'UPDATE users u JOIN registrationrequests r ON r.user_id = u.user_id SET u.role=? WHERE r.request_id=?';
-        await connection.execute(roleSql,[role,requestId]);
+        const roleSql= 'UPDATE users u SET role=$1 FROM registrationrequests r WHERE r.user_id = u.user_id AND r.request_id=$2';
+        await connection.query(roleSql,[role,requestId]);
 
-        await connection.commit();
+        await connection.query('COMMIT');
         return {updated:true};
     }
     catch(e){
-        await connection.rollback();
+        await connection.query('ROLLBACK');
         throw e;
     }
     finally{
@@ -204,8 +213,9 @@ const getUserByBusinessName= async (database,businessName)=>{
     const name="%"+businessName+"%"
     const values=[name]
     console.log(values)
-    const sql = `SELECT ${USER_PUBLIC_COLUMNS} FROM users where business_name LIKE ?`;
-    const [rows] = await database.query(sql,values);
+    //case/accent-insensitive on both sides; matches the users_business_name_trgm_idx expression index
+    const sql = `SELECT ${USER_PUBLIC_COLUMNS} FROM users where normalize_text(business_name) LIKE normalize_text($1)`;
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         return {success:false,message:"No users found matching the given business name"};
     }
@@ -216,11 +226,11 @@ const getUserByBusinessName= async (database,businessName)=>{
 const createAssociationRequest= async (database,requestorId,requesteeId)=>{
 
     const values= [requestorId,requesteeId];
-    const sql = 'INSERT INTO `associationrequests`(`requestor_id`,`requestee_id`,`date_sent`) VALUES (?,?,NOW())';
+    const sql = 'INSERT INTO associationrequests(requestor_id,requestee_id,date_sent) VALUES ($1,$2,NOW())';
 
-    const [result] = await database.query(sql,values);
+    const result = await database.query(sql,values);
 
-    if(result.affectedRows===0){
+    if(result.rowCount===0){
         return {success:false,message:"Failed to Send association request..."};
     }
         
@@ -232,9 +242,9 @@ const createAssociationRequest= async (database,requestorId,requesteeId)=>{
 const cancelAssociationRequest= async (database,userId,requestId)=>{
 
     const values=[userId,requestId];
-    const sql = 'update associationrequests set request_status=-1, date_answered=NOW() where requestor_id=? AND id=?';
-    const [result] = await database.query(sql,values);
-    if(result.affectedRows===0){
+    const sql = 'update associationrequests set request_status=-1, date_answered=NOW() where requestor_id=$1 AND id=$2';
+    const result = await database.query(sql,values);
+    if(result.rowCount===0){
         return {message:"Error during approve request",success:false};        
     }
         
@@ -245,10 +255,10 @@ const cancelAssociationRequest= async (database,userId,requestId)=>{
 const acceptAssociationRequest= async (database,userId,requestId)=>{
 
     const values=[userId,requestId];
-    const sql = 'update associationrequests set request_status=1, date_answered=NOW() where requestee_id=? AND id=?';
-    const [result] = await database.query(sql,values);
+    const sql = 'update associationrequests set request_status=1, date_answered=NOW() where requestee_id=$1 AND id=$2';
+    const result = await database.query(sql,values);
         
-    if(result.affectedRows===0){
+    if(result.rowCount===0){
         return {message:"Error during approve request",success:false};        
     }
         
@@ -259,10 +269,10 @@ const acceptAssociationRequest= async (database,userId,requestId)=>{
 const declineAssociationRequest= async (database,userId,requestId)=>{
 
     const values=[userId,requestId];
-    const sql = 'update associationrequests set request_status=2, date_answered=NOW() where requestee_id=? AND id=?';
-    const [result] = await database.query(sql,values);
+    const sql = 'update associationrequests set request_status=2, date_answered=NOW() where requestee_id=$1 AND id=$2';
+    const result = await database.query(sql,values);
         
-    if(result.affectedRows===0){
+    if(result.rowCount===0){
         return {message:"Error during decline request",success:false};
 
     }
@@ -274,8 +284,8 @@ const declineAssociationRequest= async (database,userId,requestId)=>{
 const getAssociationStatus= async (database,userId1,userId2)=>{
     // if users are associated returns true else returns false
     const values=[userId1,userId2]
-    const sql = 'SELECT EXISTS (SELECT * FROM associates WHERE user_id=? and friend_id=? LIMIT 1) as `association_exists`';
-    const [rows] = await database.query(sql,values);
+    const sql = 'SELECT EXISTS (SELECT * FROM associates WHERE user_id=$1 and friend_id=$2) as association_exists';
+    const {rows} = await database.query(sql,values);
          
     if(rows[0].association_exists){
      return {associates:true};
@@ -288,8 +298,8 @@ const getAssociationStatus= async (database,userId1,userId2)=>{
 const getAssociationRequest= async (database,userId1,userId2)=>{
     // get request if not declined
     const values=[userId1,userId2,userId2,userId1]
-    const sql = 'SELECT * FROM `associationrequests` where ((requestor_id=? AND requestee_id=?) OR (requestor_id=? AND requestee_id=?)) AND request_status=0';
-    const [rows] = await database.query(sql,values);
+    const sql = 'SELECT * FROM associationrequests where ((requestor_id=$1 AND requestee_id=$2) OR (requestor_id=$3 AND requestee_id=$4)) AND request_status=0';
+    const {rows} = await database.query(sql,values);
          
     if(rows.length===0){
      return {found:false};
@@ -301,13 +311,11 @@ const getAssociationRequest= async (database,userId1,userId2)=>{
 const createAssociation= async (database,requesteeId,requestorId)=>{
 
     const values= [requestorId,requesteeId,requesteeId,requestorId];
-    const sql = 'INSERT INTO `associates`(`user_id`,`friend_id`,`association_date`) VALUES (?,?,NOW()),(?,?,NOW())';
+    //ON CONFLICT: if either direction already exists, keep it instead of failing on the unique (user_id,friend_id) key
+    const sql = 'INSERT INTO associates(user_id,friend_id,association_date) VALUES ($1,$2,NOW()),($3,$4,NOW()) ON CONFLICT (user_id,friend_id) DO NOTHING';
 
-    const [result] = await database.query(sql,values);
-    console.log(result);
-    if(result.affectedRows===0){
-        return {success:false,message:"Failed to create association..."};
-    }
+    const result = await database.query(sql,values);
+    console.log(result.rowCount);
         
     return {success:true,message:"Association created successfuly..."};
         
@@ -317,10 +325,10 @@ const createAssociation= async (database,requesteeId,requestorId)=>{
 const deleteAssociation= async (database,userA,userB)=>{
 
     const values= [userA,userB,userB,userA];
-    const sql = 'DELETE FROM `associates`WHERE ((user_id=? AND friend_id=?)OR(user_id=? AND friend_id=?))';
+    const sql = 'DELETE FROM associates WHERE ((user_id=$1 AND friend_id=$2)OR(user_id=$3 AND friend_id=$4))';
 
-    const [result] = await database.query(sql,values);
-    if(result.affectedRows===0){
+    const result = await database.query(sql,values);
+    if(result.rowCount===0){
         return {success:false,message:"Failed to delete association..."};
     }
         
@@ -332,10 +340,10 @@ const deleteAssociation= async (database,userA,userB)=>{
 
 const getAssociates= async (database,userId)=>{
     try {
-        const sql = 'SELECT friend_id AS user_id,name,surname,business_name,username,area_of_operation,profile_image FROM associates JOIN users ON associates.friend_id=users.user_id WHERE associates.user_id= ?';
+        const sql = 'SELECT friend_id AS user_id,name,surname,business_name,username,area_of_operation,profile_image FROM associates JOIN users ON associates.friend_id=users.user_id WHERE associates.user_id= $1';
         let values=[userId];
         console.log(userId)
-        const [rows] = await database.execute(sql,values);
+        const {rows} = await database.query(sql,values);
         if(rows.length===0){
             return {success:false,message:"No Associates Found"};
         }
@@ -353,10 +361,10 @@ const uploadProfilePicture=async(database,profilePicture,userId)=>{
     try{
         let values=[profilePicture,userId];
         
-        let sql=  'UPDATE `users` SET profile_image=? WHERE user_id=?';
+        let sql=  'UPDATE users SET profile_image=$1 WHERE user_id=$2';
         
-        const [result]=await database.execute(sql,values);
-        if(result.affectedRows){
+        const result=await database.query(sql,values);
+        if(result.rowCount){
             return {success:true,message:"User Profile Picture uploaded successfully"};
         }
 
@@ -374,10 +382,10 @@ const updateUserRole=async(database,userId,role)=>{
     try{
         let values=[role,userId];
         
-        let sql=  'UPDATE `users` SET role=? WHERE user_id=?';
+        let sql=  'UPDATE users SET role=$1 WHERE user_id=$2';
         
-        const [result]=await database.execute(sql,values);
-        if(result.affectedRows){
+        const result=await database.query(sql,values);
+        if(result.rowCount){
             return {success:true,message:"User Role Updated successfully"};
         }
         return {success:false,message:"Error when updating user role"};

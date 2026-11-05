@@ -24,7 +24,7 @@ const storageProperties = multer.diskStorage({
             }
 
             //only the property's owner may upload images for it
-            const [rows]=await connection.execute('SELECT `user_id` FROM `properties` WHERE `property_id`=?',[propertyId]);
+            const {rows}=await connection.query('SELECT user_id FROM properties WHERE property_id=$1',[propertyId]);
             if(rows.length===0 || rows[0].user_id!=req.user[0].id){
                 return cb(new Error('You do not own this property'));
             }

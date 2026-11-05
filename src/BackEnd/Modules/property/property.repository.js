@@ -2,8 +2,8 @@ import {convertPropertyJSONtoArray} from "../../utils/convertPropertyJSONtoArray
 
 //true if requestorId is in the owner's associates list
 const isAssociateOf= async (database,ownerId,requestorId)=>{
-    const sql = 'SELECT EXISTS (SELECT * FROM `associates` WHERE user_id=? and friend_id=? LIMIT 1) as `association_exists`';
-    const [rows] = await database.query(sql,[ownerId,requestorId]);
+    const sql = 'SELECT EXISTS (SELECT * FROM associates WHERE user_id=$1 and friend_id=$2) as association_exists';
+    const {rows} = await database.query(sql,[ownerId,requestorId]);
     return !!rows[0].association_exists;
 }
 
@@ -22,9 +22,9 @@ const canAccessProperty= async (database,property,requestorId)=>{
 }
 
 const getPropertyDetails= async (database,propertyId,requestorId)=>{
-    const sql = 'SELECT * FROM `properties` where `property_id`= ?';
+    const sql = 'SELECT * FROM properties where property_id= $1';
     let values=[parseInt(propertyId)];
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
 
     if(rows.length===0){
         return {success:false,message:"No property found matching the given id"};
@@ -38,8 +38,8 @@ const getPropertyDetails= async (database,propertyId,requestorId)=>{
 
 }
 const getPropertyImages= async (database,propertyId,requestorId)=>{
-    const propertySql = 'SELECT `user_id`,`visibility` FROM `properties` where `property_id`= ?';
-    const [propertyRows] = await database.execute(propertySql,[parseInt(propertyId)]);
+    const propertySql = 'SELECT user_id,visibility FROM properties where property_id= $1';
+    const {rows:propertyRows} = await database.query(propertySql,[parseInt(propertyId)]);
     if(propertyRows.length===0){
         return {success:false,message:"No property found matching the given id"};
     }
@@ -47,9 +47,9 @@ const getPropertyImages= async (database,propertyId,requestorId)=>{
         return {success:false,message:"You do not have access to this property's images"};
     }
 
-    const sql = 'SELECT * FROM `propertyimages` where `property_id`= ?';
+    const sql = 'SELECT * FROM propertyimages where property_id= $1';
     let values=[parseInt(propertyId)];
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         return {success:false,message:"No images found matching the given property id"};
     }
@@ -59,8 +59,8 @@ const getPropertyImages= async (database,propertyId,requestorId)=>{
 }
 const getUserProperties= async (database,requestorId)=>{
     const values=[requestorId];
-    const sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image FROM `properties` WHERE `user_id`=? LIMIT 20';
-    const [rows] = await database.execute(sql,values);
+    const sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image FROM properties WHERE user_id=$1 LIMIT 20';
+    const {rows} = await database.query(sql,values);
     console.log(rows);
     if(rows.length===0){
         return {success:false,message:"No property found"};
@@ -76,19 +76,19 @@ const getUserProperties= async (database,requestorId)=>{
 const getUserProfileProperties= async (database,userId,association)=>{
     console.log(association,userId)
     const values=[userId];
-    let sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image FROM `properties` WHERE `user_id`=?';
+    let sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image FROM properties WHERE user_id=$1';
     if(association==='myself'){
         sql+=' LIMIT 20'
     }
     else if(association==='associates'){
-        sql+=' AND visibility!="Private" LIMIT 20'
+        sql+=" AND visibility!='Private' LIMIT 20"
     }
     else if(association==='not associated'){
-        sql+=' AND visibility!="Private" AND visibility!="Associates" LIMIT 20'
+        sql+=" AND visibility!='Private' AND visibility!='Associates' LIMIT 20"
     }
         
         
-    const [rows] = await database.execute(sql,values);
+    const {rows} = await database.query(sql,values);
     if(rows.length===0){
         console.log("NOT found user profile properties");
         return {success:false,message:"No property found"};
@@ -101,8 +101,8 @@ const getUserProfileProperties= async (database,userId,association)=>{
 
 const getAssociatesProperties= async (database,requestorId)=>{
     const values=[requestorId];
-    const sql = 'SELECT property_id,square_meters,beds,baths,hero_image,username AS uploader_username,associates.friend_id AS user_id FROM (properties LEFT JOIN associates ON associates.friend_id = properties.user_id)JOIN users on users.user_id=associates.friend_id WHERE associates.user_id=? and properties.visibility!="Private"';
-    const [rows] = await database.execute(sql,values);
+    const sql = "SELECT property_id,square_meters,beds,baths,hero_image,username AS uploader_username,associates.friend_id AS user_id FROM (properties LEFT JOIN associates ON associates.friend_id = properties.user_id)JOIN users on users.user_id=associates.friend_id WHERE associates.user_id=$1 and properties.visibility!='Private'";
+    const {rows} = await database.query(sql,values);
     console.log(rows);
 
     if(rows.length===0){
@@ -122,10 +122,10 @@ const createProperty=async(database,propertyData,userId)=>{
 
         console.log(values);
         console.log("length:",values.length);
-        const sql=  'INSERT INTO `properties`(`property_type`,`rental`,`construction_date`,`kaek`,`country`,`region`,`regional_unit`,`municipality`,`city`,`neighborhood`,`property_address`,`last_update`,`upload_date`,`square_meters`,`price`,`floor`,`elevator`,`beds`,`baths`,`parking_space`,`property_state`,`balcony`,`balcony_square_meters`,`property_orientation`,`heating_type`,`heating_means`,`energy_class`,`description`,`visibility`,`user_id`,`property_owner_name`,`property_owner_phone`) VALUES (?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW(),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
-        const [result]=await database.execute(sql,values);
-        if(result.affectedRows){
-            return {success:true,propertyId:result.insertId,message:"Property data uploaded successfully"};
+        const sql=  'INSERT INTO properties(property_type,rental,construction_date,kaek,country,region,regional_unit,municipality,city,neighborhood,property_address,last_update,upload_date,square_meters,price,floor,elevator,beds,baths,parking_space,property_state,balcony,balcony_square_meters,property_orientation,heating_type,heating_means,energy_class,description,visibility,user_id,property_owner_name,property_owner_phone) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW(),$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30) RETURNING property_id';
+        const result=await database.query(sql,values);
+        if(result.rowCount){
+            return {success:true,propertyId:result.rows[0].property_id,message:"Property data uploaded successfully"};
         }
         else{
             return {success:false,propertyId:-1,message:"Property data uploaded failed uploading"};
@@ -140,18 +140,19 @@ const createPropertyImageReferences=async(database,propertyImageData,propertyId)
     for (let image of propertyImageData ){
         values.push(propertyId,image);        
     }
-    let sql=  'INSERT INTO `propertyimages`(`property_id`,`image_path`) VALUES ';
+    let sql=  'INSERT INTO propertyimages(property_id,image_path) VALUES ';
     const imageNumber=propertyImageData.length-1;
     for(let i=0;i<=imageNumber;i++){
+        //each image takes two params: ($1,$2),($3,$4),...
         if(i===imageNumber){
-            sql+='(?,?)';
+            sql+=`($${2*i+1},$${2*i+2})`;
         }
         else{
-            sql+='(?,?),';
+            sql+=`($${2*i+1},$${2*i+2}),`;
         }
     }
-    const [result]=await database.execute(sql,values);
-    if(result.affectedRows){
+    const result=await database.query(sql,values);
+    if(result.rowCount){
         return {imagesSuccess:true,imagesMessage:"Property image references uploaded successfully"};
     }
 
@@ -161,10 +162,10 @@ const createPropertyHeroImageReference=async(database,propertyHeroImage,property
     try{
         let values=[propertyHeroImage,propertyId];
         
-        let sql=  'UPDATE `properties` SET hero_image=? WHERE property_id=?';
+        let sql=  'UPDATE properties SET hero_image=$1 WHERE property_id=$2';
         
-        const [result]=await database.execute(sql,values);
-        if(result.affectedRows){
+        const result=await database.query(sql,values);
+        if(result.rowCount){
             return {heroImageSuccess:true,heroImageMessage:"Property hero image uploaded successfully"};
         }
 
@@ -184,12 +185,12 @@ const updateProperty=async(database,propertyData,userId)=>{
         console.log(values);
         if('property_id' in propertyData)(values.push(propertyData.property_id));
         values.push(userId)
-        const sql=  'UPDATE `properties` SET `property_type`=?,`rental`=?,`construction_date`=?,`kaek`=?,`country`=?,`region`=?,`regional_unit`=?,`municipality`=?,`city`=?,`neighborhood`=?,`property_address`=?,`last_update`=NOW(),`square_meters`=?,`price`=?,`floor`=?,`elevator`=?,`beds`=?,`baths`=?,`parking_space`=?,`property_state`=?,`balcony`=?,`balcony_square_meters`=?,`property_orientation`=?,`heating_type`=?,`heating_means`=?,`energy_class`=?,`description`=?,`visibility`=?,`property_owner_name`=?,`property_owner_phone`=? WHERE property_id=? AND user_id=?';
+        const sql=  'UPDATE properties SET property_type=$1,rental=$2,construction_date=$3,kaek=$4,country=$5,region=$6,regional_unit=$7,municipality=$8,city=$9,neighborhood=$10,property_address=$11,last_update=NOW(),square_meters=$12,price=$13,floor=$14,elevator=$15,beds=$16,baths=$17,parking_space=$18,property_state=$19,balcony=$20,balcony_square_meters=$21,property_orientation=$22,heating_type=$23,heating_means=$24,energy_class=$25,description=$26,visibility=$27,property_owner_name=$28,property_owner_phone=$29 WHERE property_id=$30 AND user_id=$31';
         console.log(values);
 
-        const [result]=await database.execute(sql,values);
-        console.log(result.affectedRows)
-        if(result.affectedRows){
+        const result=await database.query(sql,values);
+        console.log(result.rowCount)
+        if(result.rowCount){
             return {success:true,message:"Property data updated successfully"};
         }
         else{
@@ -200,8 +201,8 @@ const updateProperty=async(database,propertyData,userId)=>{
 const getFavouriteStatus= async (database,propertyId,userId)=>{
 
     let values=[propertyId,userId];
-    const sql = 'SELECT EXISTS (SELECT * FROM `favourites` WHERE `property_id`= ? and user_id=? LIMIT 1) as `favourite_status`';
-    const [rows] = await database.execute(sql,values);
+    const sql = 'SELECT EXISTS (SELECT * FROM favourites WHERE property_id= $1 and user_id=$2) as favourite_status';
+    const {rows} = await database.query(sql,values);
     console.log("favourite status:" +rows[0].favourite_status )
     if(rows[0].favourite_status){
         return {success:true,favourite:true};
@@ -214,9 +215,9 @@ const getFavouriteStatus= async (database,propertyId,userId)=>{
 const addFavourite= async (database,propertyId,userId)=>{
 
     let values=[propertyId,userId];
-    const sql = 'INSERT INTO `favourites`  (property_id,user_id,date) VALUES (?,?,NOW())';
-    const [rows] = await database.execute(sql,values);
-    if(rows.affectedRows){
+    const sql = 'INSERT INTO favourites  (property_id,user_id,date) VALUES ($1,$2,NOW())';
+    const result = await database.query(sql,values);
+    if(result.rowCount){
         return {success:true};
     }
         
@@ -228,9 +229,9 @@ const addFavourite= async (database,propertyId,userId)=>{
 const removeFavourite= async (database,propertyId,userId)=>{
 
     let values=[propertyId,userId];
-    const sql = 'DELETE FROM `favourites` WHERE `property_id`= ? and user_id=?';
-    const [rows] = await database.execute(sql,values);
-    if(rows.affectedRows){
+    const sql = 'DELETE FROM favourites WHERE property_id= $1 and user_id=$2';
+    const result = await database.query(sql,values);
+    if(result.rowCount){
         return {success:true};
     }
         
@@ -241,8 +242,8 @@ const removeFavourite= async (database,propertyId,userId)=>{
 
 const getFavouriteProperties= async (database,userId)=>{
     const values=[userId];
-    const sql = 'SELECT properties.property_id,square_meters,beds,baths,hero_image,username AS uploader_username,properties.user_id AS user_id FROM (properties LEFT JOIN favourites ON favourites.property_id = properties.property_id)JOIN users on users.user_id=properties.user_id WHERE favourites.user_id=? and properties.visibility!="Private"';
-    const [rows] = await database.execute(sql,values);
+    const sql = "SELECT properties.property_id,square_meters,beds,baths,hero_image,username AS uploader_username,properties.user_id AS user_id FROM (properties LEFT JOIN favourites ON favourites.property_id = properties.property_id)JOIN users on users.user_id=properties.user_id WHERE favourites.user_id=$1 and properties.visibility!='Private'";
+    const {rows} = await database.query(sql,values);
     console.log(rows);
     if(rows.length===0){
         return {success:false,message:"No properties found"};
@@ -257,8 +258,9 @@ const getFavouriteProperties= async (database,userId)=>{
 
 const getPropertiesCount= async (database,userId)=>{
     const values=[userId];
-    const sql = 'select count(*) total_properties, sum(rental=0 ) sale_properties, sum(rental=1 ) rental_properties from properties where user_id=?';
-    const [rows] = await database.execute(sql,values);
+    //pg returns count() (bigint) as a string, so cast to int to keep these numbers in JSON
+    const sql = 'select count(*)::int total_properties, (count(*) filter (where rental=0))::int sale_properties, (count(*) filter (where rental=1))::int rental_properties from properties where user_id=$1';
+    const {rows} = await database.query(sql,values);
     console.log(rows);
     if(rows.length===0){
         return {success:false,message:"No properties found"};
