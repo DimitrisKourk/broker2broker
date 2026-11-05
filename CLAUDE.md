@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Broker2Broker: a B2B real-estate platform where verified brokers share property listings, build "associate" networks, and control listing visibility (Private/Associates/Public). Solo project, work in progress, no automated tests or CI yet. React 19 + Vite frontend, layered Express 5 backend, MySQL, Valkey/Redis for sessions.
+Broker2Broker: a B2B real-estate platform where verified brokers share property listings, build "associate" networks, and control listing visibility (Private/Associates/Region/Public). Solo project, work in progress, no automated tests or CI yet. React 19 + Vite frontend, layered Express 5 backend, PostgreSQL, Valkey/Redis for sessions.
 
 ## Commands
 
@@ -19,7 +19,14 @@ npm run lint      # eslint .
 
 Both servers must be running concurrently for the app to work end-to-end. There is no test command — the project has no automated tests.
 
-Requires MySQL 8 reachable via the `DB_*` vars in `.env` (see `.env.example`), and Valkey/Redis on `localhost:6379` for sessions. The DB schema isn't scripted in the repo; tables in use: `users`, `registrationrequests`, `subscriptions`, `properties`, `propertyimages`, `favourites`, `associates`, `associationrequests`.
+Requires PostgreSQL (18; `unaccent` + `pg_trgm`, PostGIS planned) reachable via the `DB_*` vars in `.env` (see `.env.example`), and Valkey/Redis on `localhost:6379` for sessions. The schema lives in `db/schema.sql`; apply it to an empty database as the app role so that role owns everything:
+
+```bash
+createdb -O broker2broker broker2broker
+psql -d broker2broker -c 'SET ROLE broker2broker' -f db/schema.sql
+```
+
+Dev data goes in the same way from a local seed file. `*.sql` is git-ignored except `db/schema.sql`, because dumps and seeds hold real user data — never commit one.
 
 ## Backend architecture
 
@@ -29,15 +36,17 @@ Each backend module (`src/BackEnd/Modules/<name>/`) is split into four files per
 *.routes.js      → express.Router() factory, wires middleware (auth, uploads) to controller methods
 *.controller.js  → reads req, calls the service, writes res (try/catch → HTTP status)
 *.service.js     → business rules
-*.repository.js  → raw SQL via mysql2 (parameterized queries)
+*.repository.js  → raw SQL via pg (parameterized queries)
 ```
 
 Key conventions:
 - The DB connection is **not** imported directly inside modules. `server.js` builds the connection/redis store once and injects it into each router factory (e.g. `propertyRouter({db: connection})`); route handlers then set `res.locals.database = data.db` before calling the controller, and that flows down through `service`/`repository` call payloads. When adding a new module or endpoint, follow this injection pattern rather than importing `dbconfig.js` directly.
+- SQL is plain PostgreSQL through a `pg.Pool`: hand-written `$1, $2, …` placeholders (no `?`), `const {rows} = await database.query(sql, values)`, `result.rowCount` for writes, `RETURNING <id>` for new ids, string literals in single quotes (double quotes are identifiers). `count()` comes back as a string, so cast it (`::int`) when the frontend expects a number. Transactions take a client with `database.connect()`, run `BEGIN`/`COMMIT`, `ROLLBACK` in `catch`, and `release()` in `finally` (see `createUser`, `applyRegistrationDecision`).
+- Text search goes through the `normalize_text()` SQL function (lowercase, strip accents/tonos, fold final `ς`) on both sides of the comparison, so it matches the trigram indexes. For property location, search the generated `properties.search_address` column. Usernames are deliberately compared case-sensitively for now.
 - Repository/service functions **throw** on failure; only controllers catch and translate errors into HTTP responses. Don't reintroduce swallow-and-return-error patterns in repository/service code.
 - Auth middleware lives in `src/BackEnd/utils/`: `isAuthenticated` and `isActiveMember` (`userAuthorization.js`), `isAdmin` (`adminAuthorization.js`). `isActiveMember` is the server-side mirror of the frontend's `PrivateRoute` — it gates on numeric `user.role`, not just session presence.
 - **Role scheme** (numeric, same values used on both frontend and backend): `-3` declined, `-2` restricted, `-1` no active plan, `0` pending approval, `>=1` active member, `10` admin, `69` super admin.
-- Property visibility/access checks go through `canAccessProperty` in `property.repository.js` — reuse it rather than re-implementing visibility logic elsewhere.
+- Property visibility/access checks go through `canAccessProperty` in `property.repository.js` — reuse it rather than re-implementing visibility logic elsewhere. The `Region` visibility level isn't implemented server-side yet (a known, separately tracked gap).
 - Uploads go through `multerConfig.js` (`uploadPropertyImages`/`uploadProfileImage`, `handleUploadError`) which validates file type/size and is mounted after `isActiveMember` in the route chain; uploaded files are served statically from `/property-images` and `/profile-images` (currently unauthenticated static serving — a known gap).
 - `eslint.config.js` splits the backend out from the frontend lint config so `src/BackEnd/**` gets Node globals (`process`, etc.) instead of browser globals — keep new backend files under that glob.
 
