@@ -13,7 +13,7 @@ const REGISTRATION_FIELDS=[
     ['name','Name'],
     ['surname','Surname'],
     ['business_name','Business name'],
-    ['AFM','AFM'],
+    ['afm','AFM'],
     ['area_of_operation','Area of operation'],
     ['email','Email'],
     ['phone_mobile','Mobile phone'],

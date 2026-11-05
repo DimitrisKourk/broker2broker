@@ -13,7 +13,7 @@ export const REGISTRATION_RULES = {
         pattern: /^[\p{L}\d][\p{L}\d&.,' -]{1,99}$/u,
         message: "2-100 characters; letters, digits and & . , - ' allowed",
     },
-    AFM: {
+    afm: {
         pattern: /^\d{9}$/,
         message: "Must be a valid 9-digit AFM",
     },
@@ -56,7 +56,7 @@ export const isValidAFM = (afm) => {
 
 export const isValidField = (field, value) => {
     if (typeof value !== "string" || !REGISTRATION_RULES[field].pattern.test(value)) return false;
-    if (field === "AFM") return isValidAFM(value);
+    if (field === "afm") return isValidAFM(value);
     return true;
 };
 

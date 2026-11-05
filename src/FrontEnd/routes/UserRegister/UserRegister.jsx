@@ -47,7 +47,7 @@ function UserRegister() {
     const [name,setName ] = useState("");
     const [surname,setSurname ] = useState("");
     const [businessName,setBusinessName ] = useState("");
-    const [AFM,setAFM ] = useState("");
+    const [afm,setAfm ] = useState("");
     const [areaOfOperation,setAreaOfOperation ] = useState("");
     const [email,setEmail ] = useState("");
     const [phoneMobile,setPhoneMobile ] = useState("");
@@ -59,7 +59,7 @@ function UserRegister() {
     const [touched, setTouched] = useState({}); // fields the user has left at least once - errors only show for these
     const auth = useAuth();
 
-    const userData={name:name,surname:surname,business_name:businessName,AFM:AFM,area_of_operation:areaOfOperation,email:email,phone_mobile:phoneMobile,phone_landline:phoneLandline,username: username, password: password};
+    const userData={name:name,surname:surname,business_name:businessName,afm:afm,area_of_operation:areaOfOperation,email:email,phone_mobile:phoneMobile,phone_landline:phoneLandline,username: username, password: password};
     const errors = validateRegistration(userData);
     const usernameIsValid = isValidField("username", username);
 
@@ -111,8 +111,8 @@ function UserRegister() {
     const handleBusinessNameChange = (event) => {
         setBusinessName(event.target.value);
     }
-    const handleAFMChange = (event) => {
-        setAFM(event.target.value);
+    const handleAfmChange = (event) => {
+        setAfm(event.target.value);
     }
     const handleAreaOfOperationChange = (event) => {
         setAreaOfOperation(event.target.value);
@@ -182,11 +182,11 @@ function UserRegister() {
                         </HelpBubble>
                     </div>
                     <div className="form-field">
-                        <label htmlFor="AFM">AFM</label>
-                        <HelpBubble field="AFM" invalid={showError("AFM")}>
-                            <input type="text" id="AFM" name="AFM"
-                                   placeholder="Enter your AFM" required aria-describedby="AFM-help" className={showError("AFM") ? "input-invalid" : ""}
-                                   onChange={handleAFMChange} onBlur={handleBlur("AFM")}/>
+                        <label htmlFor="afm">AFM</label>
+                        <HelpBubble field="afm" invalid={showError("afm")}>
+                            <input type="text" id="afm" name="afm"
+                                   placeholder="Enter your AFM" required aria-describedby="afm-help" className={showError("afm") ? "input-invalid" : ""}
+                                   onChange={handleAfmChange} onBlur={handleBlur("afm")}/>
                         </HelpBubble>
                     </div>
 
