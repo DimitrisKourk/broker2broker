@@ -234,7 +234,7 @@ const createAssociationRequest= async (database,requestorId,requesteeId)=>{
         return {success:false,message:"Failed to Send association request..."};
     }
         
-    return {success:true,message:"Association request sent successfuly..."};
+    return {success:true,message:"Association request sent successfully..."};
         
 
 }
@@ -242,38 +242,56 @@ const createAssociationRequest= async (database,requestorId,requesteeId)=>{
 const cancelAssociationRequest= async (database,userId,requestId)=>{
 
     const values=[userId,requestId];
-    const sql = 'update associationrequests set request_status=-1, date_answered=NOW() where requestor_id=$1 AND id=$2';
+    //only a still-pending request can be cancelled
+    const sql = 'update associationrequests set request_status=-1, date_answered=NOW() where requestor_id=$1 AND id=$2 AND request_status=0';
     const result = await database.query(sql,values);
     if(result.rowCount===0){
-        return {message:"Error during approve request",success:false};        
+        return {message:"Could not cancel: request not found or no longer pending",success:false};        
     }
         
     return {message:"Request canceled successfully",success:true}; 
 
 }
 
+//marks a pending request as accepted and creates the association in one transaction
+//the other user is the request's own requestor_id, never an id from the client
 const acceptAssociationRequest= async (database,userId,requestId)=>{
+    const connection= await database.connect();
+    try{
+        await connection.query('BEGIN');
 
-    const values=[userId,requestId];
-    const sql = 'update associationrequests set request_status=1, date_answered=NOW() where requestee_id=$1 AND id=$2';
-    const result = await database.query(sql,values);
-        
-    if(result.rowCount===0){
-        return {message:"Error during approve request",success:false};        
+        const values=[userId,requestId];
+        const sql = 'update associationrequests set request_status=1, date_answered=NOW() where requestee_id=$1 AND id=$2 AND request_status=0 RETURNING requestor_id';
+        const result = await connection.query(sql,values);
+
+        if(result.rowCount===0){
+            await connection.query('ROLLBACK');
+            return {message:"Could not accept: request not found or no longer pending",success:false};
+        }
+
+        const association= await createAssociation(connection,userId,result.rows[0].requestor_id);
+
+        await connection.query('COMMIT');
+        return association;
     }
-        
-    return {message:"Request approved successfully",success:true}; 
-
+    catch(e){
+        await connection.query('ROLLBACK');
+        throw e;
+    }
+    finally{
+        connection.release();
+    }
 }
 
 const declineAssociationRequest= async (database,userId,requestId)=>{
 
     const values=[userId,requestId];
-    const sql = 'update associationrequests set request_status=2, date_answered=NOW() where requestee_id=$1 AND id=$2';
+    //only a still-pending request can be declined
+    const sql = 'update associationrequests set request_status=2, date_answered=NOW() where requestee_id=$1 AND id=$2 AND request_status=0';
     const result = await database.query(sql,values);
         
     if(result.rowCount===0){
-        return {message:"Error during decline request",success:false};
+        return {message:"Could not decline: request not found or no longer pending",success:false};
 
     }
     return {message:"Request declined successfully",success:true};
@@ -317,7 +335,7 @@ const createAssociation= async (database,requesteeId,requestorId)=>{
     const result = await database.query(sql,values);
     console.log(result.rowCount);
         
-    return {success:true,message:"Association created successfuly..."};
+    return {success:true,message:"Association created successfully..."};
         
 
 }
@@ -332,7 +350,7 @@ const deleteAssociation= async (database,userA,userB)=>{
         return {success:false,message:"Failed to delete association..."};
     }
         
-    return {success:true,message:"Association deleted successfuly..."};
+    return {success:true,message:"Association deleted successfully..."};
         
 
 }
@@ -397,4 +415,4 @@ const updateUserRole=async(database,userId,role)=>{
     }
 }
 
-export {getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,createAssociation,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+export {getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};

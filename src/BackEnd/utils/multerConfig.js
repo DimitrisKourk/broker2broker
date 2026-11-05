@@ -1,6 +1,7 @@
 import multer from "multer";
 import fs from 'fs'
 import path from 'path'
+import { randomUUID } from 'crypto';
 import LocalDateTimeNow from "./currentDateTime.js";
 import {connection} from "../dbconfig.js";
 
@@ -39,7 +40,8 @@ const storageProperties = multer.diskStorage({
         }
     },
     filename: function (req, file, cb) {
-        const uniqueSuffix = LocalDateTimeNow();
+        //the timestamp is only to-the-second, so the random part keeps files from one batch (or the same second) from overwriting each other
+        const uniqueSuffix = LocalDateTimeNow() + '-' + randomUUID().slice(0,8);
         cb(null, uniqueSuffix + '-' + path.basename(file.originalname));
     }
 });

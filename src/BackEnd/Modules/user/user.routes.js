@@ -120,7 +120,7 @@ export default function userRouter(data) {
         await userController.cancelAssociationRequest(req, res)
     })
 
-    router.put("/association-request/accept/:requestId/from/:userId",isActiveMember,async (req,res)=>{
+    router.put("/association-request/accept/:requestId",isActiveMember,async (req,res)=>{
         res.locals.database=data.db;
         await userController.acceptAssociationRequest(req, res)
     })

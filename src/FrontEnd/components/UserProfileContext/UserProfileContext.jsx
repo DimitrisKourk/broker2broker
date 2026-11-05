@@ -110,7 +110,7 @@ const UserProfileProvider = ({ children }) => {
     }
 
     const acceptAssociationRequest=()=>{
-        apiFetch('/api/user/association-request/accept/'+associationStatus.requestId+"/from/"+user.user_id, { method: "PUT" })
+        apiFetch('/api/user/association-request/accept/'+associationStatus.requestId, { method: "PUT" })
             .then(res => {
                 console.log(toString(res));
                 if(res.success===true){

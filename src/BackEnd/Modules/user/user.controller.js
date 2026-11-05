@@ -250,8 +250,7 @@ const acceptAssociationRequest =  async (req, res) => {
     try{
         let payload={ database : res.locals.database,
             userId:req.user[0].id,
-            requestId:req.params.requestId,
-            senderId:req.params.userId
+            requestId:req.params.requestId
         };
         let request = await userService.acceptAssociationRequest(payload);
         res.status(200).json(request);

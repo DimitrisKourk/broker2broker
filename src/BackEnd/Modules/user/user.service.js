@@ -123,17 +123,7 @@ const cancelAssociationRequest= async (payload)=>{
     return await userRepository.cancelAssociationRequest(payload.database,payload.userId,payload.requestId);
 }
 const acceptAssociationRequest= async (payload)=>{
-    const request= await userRepository.acceptAssociationRequest(payload.database,payload.userId,payload.requestId);
-    if(request.success===false){
-        return request;
-    }
-    console.log(request)
-    const associationStatus= await userRepository.createAssociation(payload.database,payload.userId,payload.senderId);
-    console.log(associationStatus)
-    if(associationStatus.success===false){
-        return associationStatus;
-    }
-    return associationStatus;
+    return await userRepository.acceptAssociationRequest(payload.database,payload.userId,payload.requestId);
 }
 const declineAssociationRequest= async (payload)=>{
     return await userRepository.declineAssociationRequest(payload.database,payload.userId,payload.requestId);
