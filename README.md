@@ -4,7 +4,7 @@
 
 A **B2B web platform for real-estate brokers**: verified professionals share property listings with each other, build networks of trusted partners ("associates"), and control exactly who can see each listing.
 
-My first attempt at an enterprise-level application, built with a **React** front end and a layered **Node.js / Express** back end, with **MySQL** for data and **Valkey (Redis)** for sessions.
+My first attempt at an enterprise-level application, built with a **React** front end and a layered **Node.js / Express** back end, with **PostgreSQL** for data and **Valkey (Redis)** for sessions.
 
 ## Features
 
@@ -34,7 +34,7 @@ My first attempt at an enterprise-level application, built with a **React** fron
 ### Broker network
 | Feature | Status |
 |---|---|
-| Search brokers by business name | ✅ |
+| Search brokers by business name (case- and accent-insensitive, Greek tonos included) | ✅ |
 | Public broker profiles with profile picture and their listings | ✅ |
 | **Association requests:** send, cancel, accept, decline; remove an associate | ✅ |
 | Associates list on your profile | ✅ |
@@ -48,7 +48,7 @@ My first attempt at an enterprise-level application, built with a **React** fron
 | User dashboard |  In development |
 | Landing page and About page |  In development |
 | **Server-side role enforcement and upload validation (security hardening):** backend access-control checks mirroring the frontend's route guards, property visibility enforcement, upload file-type/size/ownership validation, hardened session cookies | ✅ |
-| Database schema / migration script in the repository |  In development |
+| Database schema in the repository (`db/schema.sql`) | ✅ |
 
 ## Tech stack
 
@@ -56,7 +56,7 @@ My first attempt at an enterprise-level application, built with a **React** fron
 |---|---|
 | Front end | React 19, Vite, React Router 7, React Select, React Slick |
 | Back end | Node.js, Express 5, Passport (local strategy), express-session, Multer |
-| Data | MySQL (`mysql2`, parameterized queries), Valkey/Redis session store (`connect-redis`, Valkey GLIDE) |
+| Data | PostgreSQL 18 (`pg`, parameterized queries, `unaccent` + `pg_trgm` for normalized text search), Valkey/Redis session store (`connect-redis`, Valkey GLIDE) |
 | Security | bcrypt password hashing, session-based authentication, role-based authorization middleware |
 
 ## Architecture
@@ -71,7 +71,7 @@ Express API (:3000)
           │
    routes → controller → service → repository
           │                              │
-   Passport session ◄── Valkey/Redis     └──► MySQL
+   Passport session ◄── Valkey/Redis     └──► PostgreSQL
 ```
 
 The back end is split into **modules** (`user`, `property`). Each one has:
@@ -86,10 +86,12 @@ The back end is split into **modules** (`user`, `property`). Each one has:
 On the front end, each feature has its own **React context** (auth, user profile, associates, property form, registration requests…) and **route guards** (`PrivateRoute`, `AdminRoute` and role-based routes) send users to the right place depending on their account status.
 
 ```
+db/
+└── schema.sql                  # PostgreSQL schema (tables, indexes, normalize_text())
 src/
 ├── BackEnd/
 │   ├── server.js               # Express app, sessions, Passport, routers
-│   ├── dbconfig.js             # MySQL connection pool (settings from .env)
+│   ├── dbconfig.js             # PostgreSQL connection pool (settings from .env)
 │   ├── valkeyClient.js         # Valkey/Redis client for sessions
 │   ├── Modules/
 │   │   ├── user/               # routes / controller / service / repository
@@ -106,7 +108,7 @@ src/
 
 ### Requirements
 - Node.js 20+
-- MySQL 8
+- PostgreSQL 18 with the `unaccent` and `pg_trgm` extensions (part of the standard contrib package)
 - Valkey or Redis on `localhost:6379`
 
 ### Setup
@@ -116,7 +118,13 @@ src/
    npm install
    ```
 
-2. **Database:** create a MySQL database. The schema script isn't in the repository yet (). The app uses the tables `users`, `registrationrequests`, `subscriptions`, `properties`, `propertyimages`, `favourites`, `associates` and `associationrequests`.
+2. **Database:** create a role and an empty database owned by it, then apply the schema as that role so it owns every table:
+   ```bash
+   createuser -P broker2broker
+   createdb -O broker2broker broker2broker
+   psql -d broker2broker -c 'SET ROLE broker2broker' -f db/schema.sql
+   ```
+   The schema also enables the `unaccent` and `pg_trgm` extensions, which the database owner is allowed to create.
 
 3. **Session store:** start Valkey (or Redis) on port `6379`.
 
@@ -134,7 +142,8 @@ src/
 - Subscription plans and payments
 - Notifications and property alerts
 - User and admin dashboards
-- Landing page, About page, and database schema scripts
+- Landing page and About page
+- Normalized property location search and map features (PostGIS)
 - Automated tests and CI
 
 ---
