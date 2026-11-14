@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "start": "node ./src/BackEnd/server.js"
+    "start": "node ./src/BackEnd/server.js",
+    "db:locations": "psql -d broker2broker -c 'SET ROLE broker2broker' -f db/load-locations.psql"
   },
   "dependencies": {
     "@valkey/valkey-glide": "^2.1.2",

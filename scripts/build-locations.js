@@ -117,14 +117,30 @@ function ancestor(row, prefix) {
     throw new Error(`${row.id} has no ${prefix} ancestor`);
 }
 
+// a settlement's community, for telling apart same-name settlements in one municipality. The
+// "Ψευδοδημοτική Κοινότητα" placeholders (municipalities with no real communities) just repeat
+// the municipality's name, so they're left empty
+function communityName(row) {
+    const community = byId.get(row.parentId);
+    if (community.isPlaceholder === 'true') return '';
+    return community.name.replace(/^Δημοτική Κοινότητα /, '');
+}
+
 const rows = [];
 const add = (level, row) => {
     const chain = {
-        region: ['regional_unit', 'municipality', 'settlement'].includes(level) ? ancestor(row, 'OTA-REG-').name : '',
-        regional_unit: ['municipality', 'settlement'].includes(level) ? ancestor(row, 'OTA-RU-').name : '',
-        municipality: level === 'settlement' ? ancestor(row, 'OTA-MUN-').name : '',
+        region: ['regional_unit', 'municipality', 'settlement'].includes(level) ? ancestor(row, 'OTA-REG-') : undefined,
+        regional_unit: ['municipality', 'settlement'].includes(level) ? ancestor(row, 'OTA-RU-') : undefined,
+        municipality: level === 'settlement' ? ancestor(row, 'OTA-MUN-') : undefined,
     };
-    rows.push([row.id, level, row.name, shortName(level, row.name), row.nameLatin, chain.municipality, chain.regional_unit, chain.region, row.population2021]);
+    // closest ancestor that's in the file (a settlement's raw parentId is a community, which isn't)
+    const parent = chain.municipality ?? chain.regional_unit ?? chain.region;
+    rows.push([
+        row.id, level, row.name, shortName(level, row.name), row.nameLatin,
+        level === 'settlement' ? row.qualifier : '', level === 'settlement' ? communityName(row) : '',
+        chain.municipality?.name, chain.regional_unit?.name, chain.region?.name, row.population2021,
+        parent?.id, chain.municipality?.id, chain.regional_unit?.id, chain.region?.id,
+    ]);
 };
 
 regions.forEach(r => add('region', r));
@@ -132,7 +148,8 @@ regionalUnits.forEach(r => add('regional_unit', r));
 municipalities.forEach(r => add('municipality', r));
 settlements.forEach(r => add('settlement', r));
 
-const header = ['id', 'level', 'name', 'short_name', 'name_latin', 'municipality', 'regional_unit', 'region', 'population_2021'];
+const header = ['id', 'level', 'name', 'short_name', 'name_latin', 'qualifier', 'community', 'municipality', 'regional_unit',
+    'region', 'population_2021', 'parent_id', 'municipality_id', 'regional_unit_id', 'region_id'];
 const csv = [header, ...rows].map(r => r.map(v => quote(v ?? '')).join(',')).join('\n') + '\n';
 
 await mkdir(new URL('.', OUT), {recursive: true});

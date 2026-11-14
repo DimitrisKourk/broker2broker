@@ -14,6 +14,37 @@ CREATE FUNCTION normalize_text(input text) RETURNS text
     LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
     RETURN replace(lower(public.unaccent('public.unaccent'::regdictionary, input)), 'ς', 'σ');
 
+-- ---------------------------------------------------------------- locations
+
+-- Greece's regions, regional units, municipalities and settlements from db/data/greek-locations.csv
+-- (loaded by db/load-locations.psql; see db/data/README.md). Keyed by the stable greek-ota ids so reloads never move them.
+CREATE TABLE locations (
+    location_id      varchar(16) PRIMARY KEY,
+    level            varchar(16) NOT NULL CONSTRAINT locations_level_check
+                         CHECK (level IN ('region', 'regional_unit', 'municipality', 'settlement')),
+    name             varchar(100) NOT NULL,  -- official name
+    short_name       varchar(100) NOT NULL,  -- display name
+    name_latin       varchar(100),
+    qualifier        varchar(100),           -- settlements only, e.g. 'νησίς' for an islet sharing a village's name
+    community        varchar(100),           -- settlements only: tells apart same-name settlements in one municipality
+    -- closest ancestor in this table, then every ancestor by level (null at and above the row's own level),
+    -- so "everything in region X" is a plain WHERE instead of a recursive query
+    parent_id        varchar(16) CONSTRAINT locations_parent_id_fk REFERENCES locations (location_id),
+    municipality_id  varchar(16) CONSTRAINT locations_municipality_id_fk REFERENCES locations (location_id),
+    regional_unit_id varchar(16) CONSTRAINT locations_regional_unit_id_fk REFERENCES locations (location_id),
+    region_id        varchar(16) CONSTRAINT locations_region_id_fk REFERENCES locations (location_id),
+    population_2021  integer,
+    -- both the official and the modern name, so "Νεοχώριον" and "Νεοχώρι" both match
+    search_name      text GENERATED ALWAYS AS (
+        normalize_text(name || ' ' || short_name || ' ' || coalesce(name_latin, ''))
+    ) STORED
+);
+CREATE INDEX locations_parent_id_idx ON locations (parent_id);
+CREATE INDEX locations_municipality_id_idx ON locations (municipality_id);
+CREATE INDEX locations_regional_unit_id_idx ON locations (regional_unit_id);
+CREATE INDEX locations_region_id_idx ON locations (region_id);
+CREATE INDEX locations_search_name_trgm_idx ON locations USING gin (search_name gin_trgm_ops);
+
 -- ---------------------------------------------------------------- users & roles
 
 CREATE TABLE roles (

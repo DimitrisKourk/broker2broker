@@ -1,0 +1,52 @@
+-- Loads db/data/greek-locations.csv into the locations table. Safe to re-run after regenerating the CSV:
+-- rows are upserted by id. Rows dropped from the CSV are left in place, since properties may point at them.
+-- Run from the project root, as the app role:
+--   npm run db:locations
+
+\set ON_ERROR_STOP on
+
+BEGIN;
+
+CREATE TEMP TABLE locations_staging (
+    location_id      text,
+    level            text,
+    name             text,
+    short_name       text,
+    name_latin       text,
+    qualifier        text,
+    community        text,
+    municipality     text,  -- parent names: for reading the CSV by eye, the *_id columns are what gets loaded
+    regional_unit    text,
+    region           text,
+    population_2021  integer,
+    parent_id        text,
+    municipality_id  text,
+    regional_unit_id text,
+    region_id        text
+) ON COMMIT DROP;
+
+\copy locations_staging FROM 'db/data/greek-locations.csv' WITH (FORMAT csv, HEADER true)
+
+-- the foreign keys are checked at the end of the statement, so parents and children can go in together in any order
+INSERT INTO locations (location_id, level, name, short_name, name_latin, qualifier, community,
+                       parent_id, municipality_id, regional_unit_id, region_id, population_2021)
+SELECT location_id, level, name, short_name, name_latin, qualifier, community,
+       parent_id, municipality_id, regional_unit_id, region_id, population_2021
+FROM locations_staging
+ON CONFLICT (location_id) DO UPDATE SET
+    level            = excluded.level,
+    name             = excluded.name,
+    short_name       = excluded.short_name,
+    name_latin       = excluded.name_latin,
+    qualifier        = excluded.qualifier,
+    community        = excluded.community,
+    parent_id        = excluded.parent_id,
+    municipality_id  = excluded.municipality_id,
+    regional_unit_id = excluded.regional_unit_id,
+    region_id        = excluded.region_id,
+    population_2021  = excluded.population_2021;
+
+COMMIT;
+
+-- a bulk load leaves the planner's statistics stale until autovacuum gets to it
+ANALYZE locations;
