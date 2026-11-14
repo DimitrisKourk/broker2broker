@@ -183,7 +183,7 @@ CREATE TABLE properties (
     user_id               integer CONSTRAINT properties_user_id_fk REFERENCES users (user_id),
     property_owner_name   varchar(45),
     property_owner_phone  varchar(10),
-    city                  varchar(50),
+    city                  varchar(100),
     hero_image            varchar(255) DEFAULT '/property-default.png',
     neighborhood          varchar(30),
     -- normalized "everything about where it is" for fuzzy, accent-insensitive address search

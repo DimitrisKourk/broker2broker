@@ -6,3 +6,9 @@
     justify-content: flex-start;
     flex-wrap: wrap;
     overflow-wrap: normal;}
+.PropertyStepFormStep3-current-location{
+    width: 50%;
+    margin: 0.5rem 0 0;
+    color: #ccc;
+    font-size: 14px;
+}

@@ -29,9 +29,14 @@ const searchLocations= async (payload)=>{
     const locations= rows.map(settlement=>({
         location_id: settlement.location_id,
         label: buildLabel(settlement),
+        //short names, ready for the free-text properties columns until they get a locations FK
+        settlement_name: settlement.short_name,
         municipality_id: settlement.municipality_id,
+        municipality_name: settlement.municipality_name,
         regional_unit_id: settlement.regional_unit_id,
-        region_id: settlement.region_id
+        regional_unit_name: settlement.regional_unit_name,
+        region_id: settlement.region_id,
+        region_name: settlement.region_name
     }));
     return {success:true,locations:locations};
 }

@@ -5,11 +5,15 @@ const searchSettlements= async (database,query,limit)=>{
     const sql = `SELECT l.location_id, l.short_name, l.qualifier, l.community,
                         l.municipality_id, l.regional_unit_id, l.region_id,
                         m.short_name AS municipality_name,
+                        ru.short_name AS regional_unit_name,
+                        r.short_name AS region_name,
                         EXISTS (SELECT 1 FROM locations d
                                 WHERE d.parent_id = l.parent_id AND d.short_name = l.short_name
                                   AND d.location_id <> l.location_id) AS ambiguous
                  FROM locations l
                  JOIN locations m ON m.location_id = l.municipality_id
+                 JOIN locations ru ON ru.location_id = l.regional_unit_id
+                 JOIN locations r ON r.location_id = l.region_id
                  WHERE l.level = 'settlement'
                    AND l.search_name LIKE '%' || normalize_text($1) || '%'
                  ORDER BY similarity(l.search_name, normalize_text($1)) DESC,

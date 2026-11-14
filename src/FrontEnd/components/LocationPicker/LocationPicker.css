@@ -1,0 +1,94 @@
+/* input styling mirrors TextInputComponent so the picker sits in the step form unnoticed */
+.location-picker{
+  position: relative;
+  padding-top:25px ;
+  width: 50%;
+}
+.location-picker .input-field {
+  position: relative;
+  display: block;
+  background-color: rgba(0, 21, 42, .9);
+}
+
+.location-picker .input-field label {
+  position: absolute;
+  top: 20%;
+  left: 0;
+  color: #f67d00;
+  font-size: 20px;
+  background: none;
+  transition: all 0.3s ease;
+  z-index: 1;
+}
+
+.location-picker .border-bottom {
+  width: 0;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  border-bottom: 2px solid #f67d00;
+  transition: width 0.6s ease;
+}
+
+.location-picker input[type="text"] {
+  position: relative;
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-strong);
+  padding: 0.5rem 0;
+  color: #ccc;
+  outline: none;
+  box-sizing: border-box;
+  font-size: 20px;
+  transition: 250ms all ease-in;
+  z-index: 100;
+}
+
+.location-picker input:focus + label,
+.location-picker input:not(:placeholder-shown) + label {
+  top: -50%;
+  font-size: 12px;
+}
+
+.location-picker input:focus ~ .border-bottom {
+  width: 100%;
+}
+
+.location-picker input::placeholder {
+  color: transparent;
+}
+
+.location-picker-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: rgb(0, 21, 42);
+  border: 1px solid #f67d00;
+  border-top: 0;
+  z-index: 200;
+}
+
+.location-picker-list li {
+  padding: 0.5rem 0.75rem;
+  color: #ccc;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.location-picker-list li.active {
+  background-color: rgba(246, 125, 0, .25);
+  color: #fff;
+}
+
+.location-picker-list li.location-picker-status {
+  color: #888;
+  font-style: italic;
+  cursor: default;
+}
