@@ -723,21 +723,9 @@ OSM-N-6670501308,Ριζούπολη,Rizoupoli,quarter,Αθήνα,Αθηναίω�
 OSM-N-7647533822,Ρουφ,Rouf,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.973585,23.704518
 OSM-N-952120189,Σεπόλια,Sepolia,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.006603,23.716642
 OSM-N-2850425873,Σταθμός Λαρίσης,Stathmos Larisis,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.991387,23.721453
-OSM-R-10593241,Συνοικία Άνω Πετραλώνων,Synoikia Ano Petralonon,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.970361,23.713614
-OSM-R-9401918,Συνοικία Γκύζη,Synoikia Gyzi,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.991888,23.747457
-OSM-R-10600989,Συνοικία Κάτω Πετραλώνων,Synoikia Kato Petralonon,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.972133,23.709820
-OSM-R-9396485,Συνοικία Κολοκυνθούς,Synoikia Kolokynthous,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.001276,23.711037
-OSM-R-9550288,Συνοικία Κολωνακίου,Synoikia Kolonakiou,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.978764,23.744410
-OSM-R-9883207,Συνοικία Νέου Κόσμου,Synoikia Neou Kosmou,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.961492,23.728983
-OSM-R-9553240,Συνοικία Παγκρατίου,Synoikia Pangratiou,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.970635,23.745829
-OSM-R-9403888,Συνοικία Πολυγώνου,Synoikia Polygonou,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.997253,23.753559
-OSM-R-9401392,Συνοικία Προφήτη Ηλία,Synoikia Profiti Ilia,suburb,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.965571,23.750265
-OSM-R-9870641,Συνοικία Ριζουπόλεως,Synoikia Rizoupoleos,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.025763,23.745930
-OSM-R-11231110,Συνοικία Ρουφ,Synoikia Rouf,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.979870,23.713654
-OSM-N-658612778,Τρείς Γέφυρες,Treis Gefyres,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.014684,23.719596
+OSM-N-658612778,Τρεις Γέφυρες,Treis Gefyres,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.014684,23.719596
 OSM-N-2852835713,Φιλοπάππου,Filopappou,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.965536,23.715980
 OSM-N-2096026721,Ψυρρή,Psyrri,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.978421,23.724942
-OSM-W-1174589042,Monastiràki,Monastiràki,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.975770,23.726266
 OSM-N-3070037155,Ζωοδόχος Πηγή,Zoodochos Pigi,neighbourhood,Βύρωνας,Βύρωνος,OTA-SET-09832,OTA-MUN-00194,37.955322,23.767002
 OSM-N-2852848445,Καρέας,Kareas,neighbourhood,Βύρωνας,Βύρωνος,OTA-SET-09832,OTA-MUN-00194,37.946041,23.769513
 OSM-N-2852856681,Νέα Ελβετία,Nea Elvetia,neighbourhood,Βύρωνας,Βύρωνος,OTA-SET-09832,OTA-MUN-00194,37.954346,23.760088
@@ -851,7 +839,7 @@ OSM-N-2850400042,Νησάκι,Nisaki,neighbourhood,Πετρούπολη,Πετρ
 OSM-N-2850338464,Πανόραμα,Panorama,neighbourhood,Πετρούπολη,Πετρουπόλεως,OTA-SET-09869,OTA-MUN-00218,38.047543,23.690602
 OSM-N-2850620115,Δάσος,Dasos,quarter,Χαϊδάρι,Χαϊδαρίου,OTA-SET-09870,OTA-MUN-00219,38.016566,23.648979
 OSM-N-2864211406,Δαφνί,Dafni,neighbourhood,Χαϊδάρι,Χαϊδαρίου,OTA-SET-09870,OTA-MUN-00219,38.016001,23.635358
-OSM-N-4322779013,Skaramangas Camp,Skaramangas Camp,suburb,Σκαραμαγκάς,Χαϊδαρίου,OTA-SET-09871,OTA-MUN-00219,38.014471,23.595813
+OSM-N-4322779013,Καταυλισμός Σκαραμαγκά,Katavlismos Skaramanga,suburb,Σκαραμαγκάς,Χαϊδαρίου,OTA-SET-09871,OTA-MUN-00219,38.014471,23.595813
 OSM-N-2774128108,Αγία Ελεούσα,Agia Eleousa,neighbourhood,Καλλιθέα,Καλλιθέας,OTA-SET-09872,OTA-MUN-00220,37.952853,23.694178
 OSM-N-2774128117,Λόφος Σικελίας,Lofos Sikelias,neighbourhood,Καλλιθέα,Καλλιθέας,OTA-SET-09872,OTA-MUN-00220,37.959580,23.716903
 OSM-N-3070042882,Λόφος Φιλαρέτου,Lofos Filaretou,neighbourhood,Καλλιθέα,Καλλιθέας,OTA-SET-09872,OTA-MUN-00220,37.949669,23.696246
@@ -1009,7 +997,7 @@ OSM-N-11417835498,Μετόχι,Metochi,neighbourhood,Βαθύς,Καλυμνίω
 OSM-N-11413627859,Πλάτανος,Platanos,neighbourhood,Βαθύς,Καλυμνίων,OTA-SET-11183,OTA-MUN-00275,36.980692,27.007414
 OSM-N-11413627854,Ρίνα,Rina,neighbourhood,Βαθύς,Καλυμνίων,OTA-SET-11183,OTA-MUN-00275,36.974956,27.025730
 OSM-N-311472326,Ελιές,Elies,neighbourhood,Πάνορμος,Καλυμνίων,OTA-SET-11194,OTA-MUN-00275,36.976541,26.935980
-OSM-N-4584337899,Skinari,Skinari,neighbourhood,Λουτρά,Κύθνου,OTA-SET-11375,OTA-MUN-00284,37.445630,24.427501
+OSM-N-4584337899,Σχοινάρι,Schoinari,neighbourhood,Λουτρά,Κύθνου,OTA-SET-11375,OTA-MUN-00284,37.445630,24.427501
 OSM-N-451583424,Αμπάβρης,Ambavris,suburb,Κως,Κω,OTA-SET-11389,OTA-MUN-00285,36.884866,27.284730
 OSM-N-13246793517,Κακό Πρινάρι,Kako Prinari,neighbourhood,Κως,Κω,OTA-SET-11389,OTA-MUN-00285,36.885292,27.293829
 OSM-N-4603307468,Λαγκάδα,Langada,neighbourhood,Κως,Κω,OTA-SET-11389,OTA-MUN-00285,36.888481,27.280940
@@ -1072,7 +1060,7 @@ OSM-N-1855634423,Λογαράς,Logaras,neighbourhood,Πίσω Λιβάδι,Πά
 OSM-N-10961078252,Άγιος Νικόλαος,Agios Nikolaos,neighbourhood,Ρόδος,Ρόδου,OTA-SET-11740,OTA-MUN-00296,36.435114,28.233449
 OSM-N-2286658095,Μεσαιωνική πόλη της Ρόδου,Mesaioniki poli tis Rodou,quarter,Ρόδος,Ρόδου,OTA-SET-11740,OTA-MUN-00296,36.442807,28.226308
 OSM-N-10960136539,Νεοχώρι,Neochori,neighbourhood,Ρόδος,Ρόδου,OTA-SET-11740,OTA-MUN-00296,36.449961,28.221531
-OSM-N-793101120,Kalithea Therme,Kalithea Therme,suburb,Κοσκινού,Ρόδου,OTA-SET-11763,OTA-MUN-00296,36.377613,28.237237
+OSM-N-793101120,Πηγές Καλλιθέας,Piges Kallitheas,suburb,Κοσκινού,Ρόδου,OTA-SET-11763,OTA-MUN-00296,36.377613,28.237237
 OSM-N-5360931212,Γυαλός,Gyalos,suburb,Σύμη,Σύμης,OTA-SET-11820,OTA-MUN-00298,36.616682,27.834903
 OSM-N-5360931211,Χωριό,Chorio,suburb,Σύμη,Σύμης,OTA-SET-11820,OTA-MUN-00298,36.611846,27.838432
 OSM-N-2406721433,Παραγγεριά,Parangeria,neighbourhood,Τήνος,Τήνου,OTA-SET-11856,OTA-MUN-00301,37.540310,25.158266

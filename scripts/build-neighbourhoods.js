@@ -61,19 +61,30 @@ const SETTLEMENT_OVERRIDES = {
     'OSM-N-3696514258': 'OTA-SET-11498', // Αλεομάντρα → Άγιος Ιωάννης Διακόφτης
     'OSM-N-3702192268': 'OTA-SET-11498', // Άνω Διακόφτης → Άγιος Ιωάννης Διακόφτης
     'OSM-N-3705032987': 'OTA-SET-11498', // Γλυφάδι → Άγιος Ιωάννης Διακόφτης
-    'OSM-N-793101120': 'OTA-SET-11763', // Kalithea Therme → Κοσκινού
+    'OSM-N-793101120': 'OTA-SET-11763', // Πηγές Καλλιθέας → Κοσκινού
     'OSM-N-4741917022': 'OTA-SET-12169', // ΠΟΣΥΠΑΤΕ → Λυγαριά
     'OSM-N-7297094091': 'OTA-SET-13083', // Άγιοι Απόστολοι → Δαράτσος
     'OSM-N-7297094092': 'OTA-SET-13086', // Κάτω Γαλατάς → Γαλατάς
     'OSM-W-1430316682': 'OTA-SET-09253', // Μπιρμπίτα → Ασπρόχωμα
 };
 
-// neighbourhood id → corrected name, for OSM typos the generic fixes don't catch
+// neighbourhood ids to leave out: duplicates the same-name check can't catch because OSM spells them differently
+const SKIP = new Set([
+    'OSM-W-1174589042', // Monastiràki, the area mapped alongside the Μοναστηράκι point (OSM-N-2096080283)
+]);
+
+// neighbourhood id → corrected name, for OSM typos the generic fixes don't catch and places with no Greek name.
+// A name with no Greek letters is printed for review unless it's listed here, even unchanged (Apollo Hills)
 const NAME_OVERRIDES = {
+    'OSM-N-793101120': {name: 'Πηγές Καλλιθέας'}, // Kalithea Therme
+    'OSM-N-4584337899': {name: 'Σχοινάρι'}, // Skinari
+    'OSM-N-4322779013': {name: 'Καταυλισμός Σκαραμαγκά'}, // Skaramangas Camp
+    'OSM-N-13236518402': {name: 'Apollo Hills'},
     'OSM-N-9176656820': {name: 'Φαρμακαίικα'},
     'OSM-N-9841725913': {name: 'Κάμπος'},
     'OSM-N-7297094091': {name: 'Άγιοι Απόστολοι'},
     'OSM-W-378332324': {name: 'Καταυλισμός Βοήθειας Προσφύγων Ειδομένης'},
+    'OSM-N-658612778': {name: 'Τρεις Γέφυρες'}, // Τρείς Γέφυρες
 };
 
 // minimal RFC 4180 parser (quoted fields, "" escapes); the source has no embedded newlines
@@ -258,10 +269,12 @@ const candidates = [
     })),
 ];
 
-const skipped = {unnamed: [], admin: [], outside: [], isSettlement: [], unresolved: [], duplicate: []};
+const skipped = {listed: [], unnamed: [], admin: [], outside: [], isSettlement: [], unresolved: [], duplicate: []};
+const latinNames = [];
 const kept = new Map(); // location_id + normalized name → row, to drop same-name duplicates
 const PLACE_RANK = {suburb: 0, quarter: 1, neighbourhood: 2};
 for (const {id, f, point} of candidates.sort((a, b) => PLACE_RANK[a.f.properties.place] - PLACE_RANK[b.f.properties.place])) {
+    if (SKIP.has(id)) { skipped.listed.push(id); continue; }
     const tags = parseTags(f.properties.other_tags);
     const name = NAME_OVERRIDES[id]?.name ?? fixScript((tags['name:el'] ?? f.properties.name ?? '').trim());
     if (!name) { skipped.unnamed.push(id); continue; }
@@ -284,6 +297,7 @@ for (const {id, f, point} of candidates.sort((a, b) => PLACE_RANK[a.f.properties
 
     const key = `${settlement.id} ${normalize(name)}`;
     if (kept.has(key)) { skipped.duplicate.push(`${name} · ${settlement.short_name}`); continue; }
+    if (!NAME_OVERRIDES[id] && !/\p{Script=Greek}/u.test(name)) latinNames.push(`${id} ${name} · ${settlement.short_name}`);
     // an override can move a place across a municipality boundary, so take the municipality from the settlement
     const settlementMunicipality = byId.get(settlement.municipality_id);
     kept.set(key, [id, name, transliterate(name), f.properties.place,
@@ -291,13 +305,37 @@ for (const {id, f, point} of candidates.sort((a, b) => PLACE_RANK[a.f.properties
         point[1].toFixed(6), point[0].toFixed(6)]);
 }
 
+// OSM maps some Athens quarters twice: a point with the plain name and a "Συνοικία" area with it in the
+// genitive ("Συνοικία Κολωνακίου" / "Κολωνάκι"). Keep the plain one. Words match when one is the other's
+// stem plus at most a 3-letter case ending, so "Συνοικία Ριζουπόλεως" finds "Ριζούπολη"
+const DISTRICT = /^Συνοικία\s+/;
+const sameStem = (a, b) => {
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return i >= 3 && a.length - i <= 3 && b.length - i <= 3;
+};
+const sameName = (a, b) => {
+    const [wa, wb] = [a, b].map(s => normalize(s).split(/\s+/));
+    return wa.length === wb.length && wa.every((w, i) => sameStem(w, wb[i]));
+};
+const merged = [];
+for (const [key, row] of kept) {
+    if (!DISTRICT.test(row[1])) continue;
+    const plain = row[1].replace(DISTRICT, '');
+    const match = [...kept.values()].find(r => r !== row && r[6] === row[6] && !DISTRICT.test(r[1]) && sameName(plain, r[1]));
+    if (match) { kept.delete(key); merged.push(`${row[1]} → ${match[1]} · ${match[4]}`); }
+}
+
 const rows = [...kept.values()].sort((a, b) => a[6].localeCompare(b[6]) || a[1].localeCompare(b[1], 'el'));
 const header = ['id', 'name', 'name_latin', 'place', 'settlement', 'municipality', 'location_id', 'municipality_id', 'lat', 'lon'];
 await writeFile(OUT, [header, ...rows].map(r => r.map(v => quote(v ?? '')).join(',')).join('\n') + '\n');
 
 console.log(`wrote ${rows.length} neighbourhoods in ${new Set(rows.map(r => r[6])).size} settlements to ${OUT.pathname}`);
-console.log(`skipped: ${skipped.unnamed.length} unnamed, ${skipped.admin.length} admin areas, ${skipped.isSettlement.length} already settlements, ` +
-    `${skipped.duplicate.length} duplicates, ${skipped.outside.length} outside every municipality, ${skipped.unresolved.length} unresolved`);
-for (const [reason, list] of Object.entries({outside: skipped.outside, duplicate: skipped.duplicate, unresolved: skipped.unresolved})) {
+console.log(`skipped: ${skipped.listed.length} in SKIP, ${skipped.unnamed.length} unnamed, ${skipped.admin.length} admin areas, ${skipped.isSettlement.length} already settlements, ` +
+    `${skipped.duplicate.length} duplicates, ${merged.length} merged into a plain name, ${skipped.outside.length} outside every municipality, ${skipped.unresolved.length} unresolved`);
+// a name with no Greek letters is either a translation or a Latin spelling that may duplicate a Greek one
+// (Monastiràki); give it a Greek name, confirm it, or skip it
+const review = {outside: skipped.outside, duplicate: skipped.duplicate, merged, unresolved: skipped.unresolved, 'kept, no Greek name': latinNames};
+for (const [reason, list] of Object.entries(review)) {
     if (list.length) console.log(`\n${reason}:\n  ${list.join('\n  ')}`);
 }

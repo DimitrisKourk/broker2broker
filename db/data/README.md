@@ -81,7 +81,9 @@ The committed file was built from the extract of 2026-11-14. How the script buil
   with overrides in the script where the spelling differs; a place goes to the municipality it falls in
 - places named after one of that municipality's own settlements are dropped (OSM tags Χολαργός, Γαλάτσι
   and others as suburbs; the location picker already has them), as are administrative areas and
-  same-name duplicates within a settlement (a place mapped as both a point and an area)
+  same-name duplicates within a settlement (a place mapped as both a point and an area). A
+  "Συνοικία …" area is dropped when its settlement also has the plain name, matched across case
+  endings ("Συνοικία Κολωνακίου" → "Κολωνάκι")
 - the settlement is the one whose OSM point is nearest relative to its size (distance / √population),
   within 10 km, so a city's outer quarters go to the city rather than to a village on its edge. Places
   that can't be placed are printed; fix them with `SETTLEMENT_OVERRIDES` in the script, or edit the CSV
