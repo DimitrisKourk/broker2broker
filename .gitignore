@@ -32,3 +32,6 @@ Thumbs.db
 # database dumps (contain real user data)
 *.sql
 !db/schema.sql
+
+# raw OpenStreetMap extracts (large, re-downloadable; see db/data/README.md)
+db/data/osm/

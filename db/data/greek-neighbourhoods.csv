@@ -1,0 +1,1168 @@
+id,name,name_latin,place,settlement,municipality,location_id,municipality_id,lat,lon
+OSM-N-1965449643,Αμπελόκηποι,Ambelokipoi,neighbourhood,Δράμα,Δράμας,OTA-SET-00181,OTA-MUN-00005,41.141391,24.156100
+OSM-N-1965294442,Εργατικές Κατοικίες Αεροδρομίου,Ergatikes Katoikies Aerodromiou,neighbourhood,Δράμα,Δράμας,OTA-SET-00181,OTA-MUN-00005,41.147970,24.134392
+OSM-N-1965449721,Ορτακινά,Ortakina,neighbourhood,Δράμα,Δράμας,OTA-SET-00181,OTA-MUN-00005,41.150914,24.154866
+OSM-N-1965449747,Σαρανταεκκλησιώτικα,Sarantaekklisiotika,neighbourhood,Δράμα,Δράμας,OTA-SET-00181,OTA-MUN-00005,41.144510,24.156206
+OSM-N-2161970527,Αγιά Μαρίνη,Agia Marini,neighbourhood,Θεολόγος,Θάσου,OTA-SET-00478,OTA-MUN-00015,40.661210,24.703432
+OSM-N-2166860051,Κουκουδιά,Koukoudia,neighbourhood,Θεολόγος,Θάσου,OTA-SET-00478,OTA-MUN-00015,40.657425,24.682396
+OSM-N-13365798313,Χαράκι,Charaki,suburb,Λιμενάρια,Θάσου,OTA-SET-00495,OTA-MUN-00015,40.627860,24.579798
+OSM-N-7834863257,Παχύς,Pachys,suburb,Σκάλα Ραχωνίου,Θάσου,OTA-SET-00508,OTA-MUN-00015,40.790480,24.630459
+OSM-N-3304601908,Άγιος Αθανάσιος,Agios Athanasios,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.943343,24.420427
+OSM-N-3294061620,Άγιος Ιωάννης,Agios Ioannis,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.937112,24.402448
+OSM-N-3304601912,Άγιος Λουκάς,Agios Loukas,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.931336,24.382598
+OSM-N-3304601909,Άγιος Παύλος,Agios Pavlos,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.939820,24.409493
+OSM-N-3294242221,Βύρωνας,Vyronas,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.935114,24.390143
+OSM-N-3294237267,Δεξαμενή,Dexameni,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.939478,24.400155
+OSM-N-3294240369,Καλαμίτσα,Kalamitsa,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.923292,24.384039
+OSM-N-3294240674,Κέντρο,Kentro,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.937258,24.408029
+OSM-N-3304601913,Κηπούπολη,Kipoupoli,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.926660,24.384469
+OSM-N-3304601914,Μεταμόρφωση,Metamorfosi,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.936538,24.394209
+OSM-N-296901903,Νεάπολη - Δ.Ε.ΠΟ.Σ.,Neapoli - D.E.PO.S.,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.925228,24.377946
+OSM-N-804013230,Παναγία,Panagia,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.933487,24.414913
+OSM-N-3304601905,Πεντακόσια,Pentakosia,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.938433,24.423684
+OSM-N-3304601904,Περιγιάλι,Perigiali,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.948206,24.430097
+OSM-N-3294231128,Ποταμούδια,Potamoudia,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.941222,24.404804
+OSM-N-3294239992,Προφήτης Ηλίας,Profitis Ilias,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.942318,24.406443
+OSM-N-3304601915,Ραψάνη,Rapsani,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.936218,24.396499
+OSM-N-3304601906,Σούγελο,Sougelo,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.938286,24.417075
+OSM-N-342724196,Σταυρός,Stavros,suburb,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.948977,24.369088
+OSM-N-3304601907,Τίμιος Σταυρός,Timios Stavros,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.938998,24.420581
+OSM-N-3304601911,Χίλια,Chilia,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.939278,24.391664
+OSM-N-3304601910,Χωράφα,Chorafa,quarter,Καβάλα,Καβάλας,OTA-SET-00511,OTA-MUN-00016,40.942830,24.412627
+OSM-N-12598899341,Ποντιάδα,Pontiada,neighbourhood,Χρυσούπολη,Νέστου,OTA-SET-00537,OTA-MUN-00017,40.991062,24.696617
+OSM-N-5394963488,Παραλία Κάρυανης,Paralia Karyanis,neighbourhood,Καριανή,Παγγαίου,OTA-SET-00604,OTA-MUN-00018,40.743299,23.968477
+OSM-N-5394963466,Παραλία Ορφανίου,Paralia Orfaniou,neighbourhood,Ορφάνι,Παγγαίου,OTA-SET-00606,OTA-MUN-00018,40.754926,23.940481
+OSM-N-9799088599,Νεάπολη,Neapoli,neighbourhood,Ξάνθη,Ξάνθης,OTA-SET-00627,OTA-MUN-00019,41.123656,24.863385
+OSM-N-8609483491,Σαμακώβ,Samakov,quarter,Ξάνθη,Ξάνθης,OTA-SET-00627,OTA-MUN-00019,41.144789,24.891910
+OSM-N-11286874926,Αγία Τριάδα,Agia Triada,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.619203,22.956412
+OSM-N-4133095881,Ανάληψη,Analipsi,suburb,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.607202,22.955339
+OSM-N-1264426058,Άνω Πόλη,Ano Poli,suburb,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.640978,22.953433
+OSM-N-4135862698,Άνω Τούμπα,Ano Toumba,suburb,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.617006,22.975121
+OSM-N-9555918677,Βαρδάρης,Vardaris,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.640840,22.934951
+OSM-W-791928890,Διοικητήριο,Dioikitirio,suburb,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.640660,22.941711
+OSM-W-791928889,Καμάρα,Kamara,suburb,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.636101,22.950410
+OSM-N-871729548,Κάτω Τούμπα,Kato Toumba,suburb,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.609561,22.971468
+OSM-N-5826737481,Κουλέ Καφέ,Koule Kafe,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.640014,22.952066
+OSM-N-1592149340,Λαδάδικα,Ladadika,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.635438,22.936804
+OSM-W-1319033312,Λουλουδάδικα,Louloudadika,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.634703,22.940882
+OSM-N-11286874923,Μαλακοπή,Malakopi,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.611429,22.981991
+OSM-N-13036876527,Μονή Βλατάδων,Moni Vlatadon,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.641610,22.954385
+OSM-W-1290213275,Νέα Ελβετία,Nea Elvetia,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.593773,22.969631
+OSM-N-4133095883,Ντεπώ,Depo,suburb,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.596181,22.955520
+OSM-N-5709589018,Ξηροκρήνη,Xirokrini,quarter,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.647132,22.930616
+OSM-W-791928891,Παναγία Φανερωμένη,Panagia Faneromeni,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.645754,22.938495
+OSM-N-12420391638,Σαράντα Εκκλησίες,Saranta Ekklisies,quarter,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.631854,22.965472
+OSM-W-643913715,Συνοικία Ουζιέλ,Synoikia Ouziel,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.594265,22.954437
+OSM-N-4366312119,Τσινάρι,Tsinari,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.643016,22.947757
+OSM-N-4133095882,Φάληρο,Faliro,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.612601,22.956788
+OSM-N-12427059879,Φραγκομαχαλάς,Frangomachalas,neighbourhood,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.637658,22.938312
+OSM-N-4135834695,Χαριλάου,Charilaou,suburb,Θεσσαλονίκη,Θεσσαλονίκης,OTA-SET-00801,OTA-MUN-00023,40.603395,22.969009
+OSM-N-4135862697,Κρυονέρι,Kryoneri,neighbourhood,Τριανδρία,Θεσσαλονίκης,OTA-SET-00802,OTA-MUN-00023,40.619099,22.976403
+OSM-N-9555918678,Επτάλοφος,Eptalofos,quarter,Αμπελόκηποι,Αμπελοκήπων - Μενεμένης,OTA-SET-00803,OTA-MUN-00024,40.651526,22.923724
+OSM-W-178142236,Ζέϊτενλικ,Zeitenlik,neighbourhood,Αμπελόκηποι,Αμπελοκήπων - Μενεμένης,OTA-SET-00803,OTA-MUN-00024,40.654946,22.931600
+OSM-W-178151899,Μεταγωγών,Metagogon,neighbourhood,Αμπελόκηποι,Αμπελοκήπων - Μενεμένης,OTA-SET-00803,OTA-MUN-00024,40.654672,22.926953
+OSM-W-176290235,Δενδροπόταμος,Dendropotamos,suburb,Μενεμένη,Αμπελοκήπων - Μενεμένης,OTA-SET-00804,OTA-MUN-00024,40.657888,22.898228
+OSM-N-1827636450,Μηλιές,Milies,neighbourhood,Σταυρός,Βόλβης,OTA-SET-00805,OTA-MUN-00025,40.658284,23.725302
+OSM-N-2432835914,Ριβιέρα,Riviera,neighbourhood,Ασπροβάλτα,Βόλβης,OTA-SET-00811,OTA-MUN-00025,40.737925,23.716479
+OSM-N-2432841012,Σεραϊκή Ακτή,Seraiki Akti,neighbourhood,Ασπροβάλτα,Βόλβης,OTA-SET-00811,OTA-MUN-00025,40.742170,23.720294
+OSM-N-308101401,Παραλία Βρασνών,Paralia Vrasnon,neighbourhood,Νέα Βρασνά,Βόλβης,OTA-SET-00812,OTA-MUN-00025,40.690331,23.694058
+OSM-W-303033934,Νέες Εργατικές Κατοικίες Διαβατών,Nees Ergatikes Katoikies Diavaton,neighbourhood,Διαβατά,Δέλτα,OTA-SET-00845,OTA-MUN-00026,40.691980,22.864161
+OSM-W-23340911,Οικισμός Μακεδονία,Oikismos Makedonia,neighbourhood,Διαβατά,Δέλτα,OTA-SET-00845,OTA-MUN-00026,40.693196,22.859119
+OSM-N-9176720928,Άγια Ζώνη,Agia Zoni,neighbourhood,Θέρμη,Θέρμης,OTA-SET-00863,OTA-MUN-00028,40.519853,23.001217
+OSM-W-1242458451,Άνω Θέρμη,Ano Thermi,neighbourhood,Θέρμη,Θέρμης,OTA-SET-00863,OTA-MUN-00028,40.558246,23.015231
+OSM-W-1274405353,Κάτω Θέρμη,Kato Thermi,neighbourhood,Θέρμη,Θέρμης,OTA-SET-00863,OTA-MUN-00028,40.549661,23.008417
+OSM-W-381073861,Λήδα Μαρία,Lida Maria,neighbourhood,Θέρμη,Θέρμης,OTA-SET-00863,OTA-MUN-00028,40.563865,22.998264
+OSM-N-11545742512,Λιόγερμα,Liogerma,neighbourhood,Θέρμη,Θέρμης,OTA-SET-00863,OTA-MUN-00028,40.556033,23.024425
+OSM-N-9176656820,Φαρμακαίικα,Farmakaiika,neighbourhood,Θέρμη,Θέρμης,OTA-SET-00863,OTA-MUN-00028,40.515599,23.001066
+OSM-N-10012945380,Άγιος Ιωάννης,Agios Ioannis,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.574072,22.963301
+OSM-N-10012479622,Άγιος Παντελεήμονας,Agios Panteleimonas,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.580522,22.958312
+OSM-W-1093337902,Αρετσού,Aretsou,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.576139,22.952319
+OSM-W-1093273365,Βότση,Votsi,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.583655,22.966140
+OSM-N-10012432196,Βυζάντιο,Vyzantio,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.587844,22.958018
+OSM-W-1093260253,Καραμπουρνάκι,Karambournaki,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.588349,22.947679
+OSM-N-6043441106,Κατιρλί,Katirli,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.579406,22.946167
+OSM-N-10013033930,Κέντρο,Kentro,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.584269,22.951331
+OSM-N-4133095884,Κηφισιά,Kifisia,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.588567,22.963371
+OSM-N-6043434286,Κουρί,Kouri,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.577800,22.948081
+OSM-N-10012966234,Μίκρα,Mikra,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.565901,22.967542
+OSM-N-6043438054,Νέα Αρετσού,Nea Aretsou,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.576169,22.952284
+OSM-N-10012458780,Νέα Κρήνη,Nea Krini,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.569782,22.959170
+OSM-N-10012463621,Νέα Τούζλα-Καραμπουρνάκι,Nea Touzla-Karambournaki,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.588347,22.947655
+OSM-N-10012905615,Συνοικισμός Άγιος Στυλιανός,Synoikismos Agios Stylianos,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.577062,22.967665
+OSM-N-13039647227,Φοίνικας,Foinikas,neighbourhood,Καλαμαριά,Καλαμαριάς,OTA-SET-00881,OTA-MUN-00029,40.571904,22.971849
+OSM-N-8400187200,Άνω Εύοσμος,Ano Evosmos,suburb,Εύοσμος,Κορδελιού - Ευόσμου,OTA-SET-00882,OTA-MUN-00030,40.684917,22.910393
+OSM-N-4329850530,Άνω Νέα Πολιτεία,Ano Nea Politeia,neighbourhood,Εύοσμος,Κορδελιού - Ευόσμου,OTA-SET-00882,OTA-MUN-00030,40.681459,22.915854
+OSM-R-17047086,Βιομηχανική Περιοχή Ευόσμου,Viomichaniki Periochi Evosmou,neighbourhood,Εύοσμος,Κορδελιού - Ευόσμου,OTA-SET-00882,OTA-MUN-00030,40.688055,22.909033
+OSM-N-10066483571,Κάτω Εύοσμος,Kato Evosmos,quarter,Εύοσμος,Κορδελιού - Ευόσμου,OTA-SET-00882,OTA-MUN-00030,40.664900,22.918897
+OSM-N-3557724142,Κάτω Ηλιούπολη,Kato Ilioupoli,neighbourhood,Εύοσμος,Κορδελιού - Ευόσμου,OTA-SET-00882,OTA-MUN-00030,40.667723,22.924078
+OSM-N-4621549863,Νέα Πολιτεία,Nea Politeia,quarter,Εύοσμος,Κορδελιού - Ευόσμου,OTA-SET-00882,OTA-MUN-00030,40.674490,22.915667
+OSM-N-4621549864,Αγία Ειρήνη,Agia Eirini,neighbourhood,Ελευθέριο - Κορδελιό,Κορδελιού - Ευόσμου,OTA-SET-00883,OTA-MUN-00030,40.674096,22.888338
+OSM-N-8499981673,Ελευθέρια,Eleftheria,quarter,Ελευθέριο - Κορδελιό,Κορδελιού - Ευόσμου,OTA-SET-00883,OTA-MUN-00030,40.669709,22.890574
+OSM-N-8499981674,Κορδελιό,Kordelio,quarter,Ελευθέριο - Κορδελιό,Κορδελιού - Ευόσμου,OTA-SET-00883,OTA-MUN-00030,40.672848,22.894947
+OSM-N-12377148707,Δογαντζή,Dogantzi,quarter,Γερακαρού,Λαγκαδά,OTA-SET-00911,OTA-MUN-00031,40.629774,23.206987
+OSM-W-327810876,Αρμένικα,Armenika,neighbourhood,Συκιές,Νεάπολης - Συκεών,OTA-SET-00930,OTA-MUN-00032,40.654089,22.951939
+OSM-N-8043945155,Καλλιθέα,Kallithea,neighbourhood,Συκιές,Νεάπολης - Συκεών,OTA-SET-00930,OTA-MUN-00032,40.646679,22.943366
+OSM-W-176614971,Κόκκορας,Kokkoras,neighbourhood,Συκιές,Νεάπολης - Συκεών,OTA-SET-00930,OTA-MUN-00032,40.654856,22.951487
+OSM-N-9555918675,Παράσχου,Paraschou,neighbourhood,Συκιές,Νεάπολης - Συκεών,OTA-SET-00930,OTA-MUN-00032,40.644123,22.952870
+OSM-N-9555918676,Ροδοχώρι,Rodochori,neighbourhood,Συκιές,Νεάπολης - Συκεών,OTA-SET-00930,OTA-MUN-00032,40.648923,22.950315
+OSM-N-12420391637,Ευαγγελίστρια,Evangelistria,quarter,Άγιος Παύλος,Νεάπολης - Συκεών,OTA-SET-00931,OTA-MUN-00032,40.635413,22.960101
+OSM-N-5709589010,Αναγέννηση,Anagennisi,neighbourhood,Νεάπολη,Νεάπολης - Συκεών,OTA-SET-00932,OTA-MUN-00032,40.655878,22.936841
+OSM-N-5709589012,Αξιού,Axiou,neighbourhood,Νεάπολη,Νεάπολης - Συκεών,OTA-SET-00932,OTA-MUN-00032,40.650483,22.937329
+OSM-W-227789586,Βαλσαμή,Valsami,neighbourhood,Νεάπολη,Νεάπολης - Συκεών,OTA-SET-00932,OTA-MUN-00032,40.651167,22.945271
+OSM-N-5709589013,Κολοκοτρώνη,Kolokotroni,neighbourhood,Νεάπολη,Νεάπολης - Συκεών,OTA-SET-00932,OTA-MUN-00032,40.650957,22.941049
+OSM-N-5709589017,Νέα Βάρνα,Nea Varna,neighbourhood,Νεάπολη,Νεάπολης - Συκεών,OTA-SET-00932,OTA-MUN-00032,40.652359,22.946765
+OSM-N-12883086413,Ρολόι,Roloi,neighbourhood,Νεάπολη,Νεάπολης - Συκεών,OTA-SET-00932,OTA-MUN-00032,40.652365,22.941371
+OSM-W-179752021,Στρεμπενιώτη,Strembenioti,suburb,Νεάπολη,Νεάπολης - Συκεών,OTA-SET-00932,OTA-MUN-00032,40.655647,22.945586
+OSM-N-5709589014,Τρωάδα,Troada,neighbourhood,Νεάπολη,Νεάπολης - Συκεών,OTA-SET-00932,OTA-MUN-00032,40.653847,22.941423
+OSM-N-5709589015,Τσαλδάρη,Tsaldari,neighbourhood,Νεάπολη,Νεάπολης - Συκεών,OTA-SET-00932,OTA-MUN-00032,40.656437,22.941174
+OSM-N-3918331396,Αμπελώνες,Ambelones,neighbourhood,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.660503,22.925923
+OSM-N-3557724143,Άνω Ηλιούπολη,Ano Ilioupoli,neighbourhood,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.675579,22.928174
+OSM-N-3956898315,Άνωθεν Ασύλου,Anothen Asylou,neighbourhood,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.668281,22.940921
+OSM-N-2710551669,Ευξεινούπολη,Efxeinoupoli,neighbourhood,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.688414,22.930792
+OSM-N-6040410873,Ηλιούπολη,Ilioupoli,quarter,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.671316,22.928236
+OSM-N-2694884116,Νικόπολη,Nikopoli,quarter,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.682183,22.934634
+OSM-N-2777803945,Ομόνοια,Omonoia,quarter,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.671569,22.935606
+OSM-W-617840884,Πρόνοια,Pronoia,quarter,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.665131,22.936115
+OSM-N-11479221451,Σταυρουπόλ,Stavroupol,neighbourhood,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.668110,22.937471
+OSM-R-14931770,Τερψιθέα,Terpsithea,suburb,Σταυρούπολη,Παύλου Μελά,OTA-SET-00934,OTA-MUN-00033,40.659387,22.930894
+OSM-N-2777803936,Άνω Ανθόκηποι,Ano Anthokipoi,neighbourhood,Ευκαρπία,Παύλου Μελά,OTA-SET-00935,OTA-MUN-00033,40.683694,22.946407
+OSM-W-1240805007,Βιομηχανική Περιοχή Ευκαρπίας,Viomichaniki Periochi Efkarpias,quarter,Ευκαρπία,Παύλου Μελά,OTA-SET-00935,OTA-MUN-00033,40.697651,22.945426
+OSM-N-12420391639,Εφεδρούπολη,Efedroupoli,neighbourhood,Ευκαρπία,Παύλου Μελά,OTA-SET-00935,OTA-MUN-00033,40.681444,22.960307
+OSM-N-3153156945,Οικισμός Μακεδονία (Εργατικές Κατοικίες),Oikismos Makedonia (Ergatikes Katoikies),neighbourhood,Ευκαρπία,Παύλου Μελά,OTA-SET-00935,OTA-MUN-00033,40.681300,22.952886
+OSM-N-2839061575,Τραυματιούπολη,Travmatioupoli,neighbourhood,Ευκαρπία,Παύλου Μελά,OTA-SET-00935,OTA-MUN-00033,40.692558,22.955986
+OSM-N-2300526430,Φιλοθέη,Filothei,neighbourhood,Ευκαρπία,Παύλου Μελά,OTA-SET-00935,OTA-MUN-00033,40.710277,22.946520
+OSM-N-6042921735,Ανθόκηποι,Anthokipoi,quarter,Πολίχνη,Παύλου Μελά,OTA-SET-00936,OTA-MUN-00033,40.678197,22.941887
+OSM-W-1240805008,Βιομηχανική Περιοχή Πολίχνης,Viomichaniki Periochi Polichnis,neighbourhood,Πολίχνη,Παύλου Μελά,OTA-SET-00936,OTA-MUN-00033,40.683419,22.939128
+OSM-N-3918331394,Κάτω Ανθόκηποι,Kato Anthokipoi,neighbourhood,Πολίχνη,Παύλου Μελά,OTA-SET-00936,OTA-MUN-00033,40.674963,22.942148
+OSM-W-174685281,Μέγας Αλέξανδρος,Megas Alexandros,neighbourhood,Πολίχνη,Παύλου Μελά,OTA-SET-00936,OTA-MUN-00033,40.672095,22.946485
+OSM-N-1865297795,Μετέωρα,Meteora,quarter,Πολίχνη,Παύλου Μελά,OTA-SET-00936,OTA-MUN-00033,40.659123,22.960244
+OSM-N-9081693196,Οικισμός Μέγας Αλέξανδρος (Εργατικές Κατοικίες),Oikismos Megas Alexandros (Ergatikes Katoikies),neighbourhood,Πολίχνη,Παύλου Μελά,OTA-SET-00936,OTA-MUN-00033,40.672146,22.946386
+OSM-N-11962513301,Κηπούπολη,Kipoupoli,quarter,Πυλαία,Πυλαίας - Χορτιάτη,OTA-SET-00938,OTA-MUN-00034,40.613217,23.005189
+OSM-N-4135862696,Κωνσταντινουπολίτικα,Konstantinoupolitika,neighbourhood,Πυλαία,Πυλαίας - Χορτιάτη,OTA-SET-00938,OTA-MUN-00034,40.611070,22.994042
+OSM-N-11832945766,Μικρό Πανώρι,Mikro Panori,neighbourhood,Ασβεστοχώρι,Πυλαίας - Χορτιάτη,OTA-SET-00939,OTA-MUN-00034,40.647250,23.033666
+OSM-N-12043733707,Αγνάντι,Agnanti,neighbourhood,Φίλυρο,Πυλαίας - Χορτιάτη,OTA-SET-00942,OTA-MUN-00034,40.681275,22.985033
+OSM-W-444152368,Βιομηχανική Περιοχή Ωραιοκάστρου,Viomichaniki Periochi Oraiokastrou,neighbourhood,Ωραιόκαστρο,Ωραιοκάστρου,OTA-SET-00963,OTA-MUN-00036,40.697085,22.911446
+OSM-N-2714717570,Γαλήνη,Galini,quarter,Ωραιόκαστρο,Ωραιοκάστρου,OTA-SET-00963,OTA-MUN-00036,40.713140,22.928305
+OSM-N-3092548529,Παλαιόκαστρο,Palaiokastro,neighbourhood,Ωραιόκαστρο,Ωραιοκάστρου,OTA-SET-00963,OTA-MUN-00036,40.721121,22.906886
+OSM-N-12377148719,Ελιά,Elia,quarter,Λητή,Ωραιοκάστρου,OTA-SET-00974,OTA-MUN-00036,40.755303,22.967304
+OSM-W-447770320,Εργατικές Κατοικίες Πλατέος,Ergatikes Katoikies Plateos,neighbourhood,Πλατύ,Αλεξάνδρειας,OTA-SET-01053,OTA-MUN-00038,40.644339,22.527563
+OSM-N-3089667774,Παλαιοχώρι,Palaiochori,neighbourhood,Λιανοβέργι,Αλεξάνδρειας,OTA-SET-01059,OTA-MUN-00038,40.635697,22.494131
+OSM-N-6597550977,Ζωοπάζαρο,Zoopazaro,neighbourhood,Κιλκίς,Κιλκίς,OTA-SET-01089,OTA-MUN-00040,40.988730,22.873653
+OSM-N-11517417121,Άνω Σούρμενα,Ano Sourmena,neighbourhood,Σταθμός Μουριών,Κιλκίς,OTA-SET-01169,OTA-MUN-00040,41.266086,22.843982
+OSM-N-11691513493,Κάτω Σούρμενα,Kato Sourmena,neighbourhood,Σταθμός Μουριών,Κιλκίς,OTA-SET-01169,OTA-MUN-00040,41.272859,22.835240
+OSM-N-11517417122,Μικρόβρυση,Mikrovrysi,neighbourhood,Σταθμός Μουριών,Κιλκίς,OTA-SET-01169,OTA-MUN-00040,41.260331,22.831393
+OSM-N-11627621744,Κρητικά,Kritika,neighbourhood,Αλεξάνδρα,Κιλκίς,OTA-SET-01170,OTA-MUN-00040,41.252508,22.822584
+OSM-N-307378840,Ακακίες,Akakies,neighbourhood,Μουριές,Κιλκίς,OTA-SET-01172,OTA-MUN-00040,41.251814,22.811444
+OSM-N-11517437068,Πλατανιές,Platanies,neighbourhood,Μουριές,Κιλκίς,OTA-SET-01172,OTA-MUN-00040,41.259639,22.789941
+OSM-N-11517437043,Συκαμινιά,Sykaminia,neighbourhood,Μουριές,Κιλκίς,OTA-SET-01172,OTA-MUN-00040,41.254798,22.808522
+OSM-N-11517437067,Ψυχρόβρυση,Psychrovrysi,neighbourhood,Μουριές,Κιλκίς,OTA-SET-01172,OTA-MUN-00040,41.259273,22.802753
+OSM-W-378332324,Καταυλισμός Βοήθειας Προσφύγων Ειδομένης,Katavlismos Voitheias Prosfygon Eidomenis,neighbourhood,Ειδομένη,Παιονίας,OTA-SET-01231,OTA-MUN-00041,41.126470,22.518380
+OSM-N-4209966658,Βαρόσι,Varosi,quarter,Έδεσσα,Έδεσσας,OTA-SET-01256,OTA-MUN-00042,40.801424,22.053711
+OSM-N-8823784531,Άνω Ροδωνιά,Ano Rodonia,neighbourhood,Αριδαία,Αλμωπίας,OTA-SET-01287,OTA-MUN-00043,40.964796,22.027872
+OSM-N-8914371083,Εργατικές Κατοικίες,Ergatikes Katoikies,quarter,Αριδαία,Αλμωπίας,OTA-SET-01287,OTA-MUN-00043,40.966397,22.056801
+OSM-N-8823784530,Κάτω Ροδωνιά,Kato Rodonia,neighbourhood,Τσάκοι,Αλμωπίας,OTA-SET-01309,OTA-MUN-00043,40.956322,22.028473
+OSM-N-8823784529,Τσάκωνες,Tsakones,neighbourhood,Τσάκοι,Αλμωπίας,OTA-SET-01309,OTA-MUN-00043,40.956662,22.038108
+OSM-N-8823784528,Χρύσα,Chrysa,neighbourhood,Τσάκοι,Αλμωπίας,OTA-SET-01309,OTA-MUN-00043,40.953853,22.043256
+OSM-N-2247172249,Παλιά Αγορά,Palia Agora,neighbourhood,Γιαννιτσά,Πέλλας,OTA-SET-01327,OTA-MUN-00044,40.787049,22.403704
+OSM-N-2400637654,Συνοικισμός Καρυωτών,Synoikismos Karyoton,neighbourhood,Γιαννιτσά,Πέλλας,OTA-SET-01327,OTA-MUN-00044,40.797488,22.408298
+OSM-N-2400637627,Σφαγεία,Sfageia,neighbourhood,Γιαννιτσά,Πέλλας,OTA-SET-01327,OTA-MUN-00044,40.795336,22.421505
+OSM-N-2247171970,Τσαλί,Tsali,neighbourhood,Γιαννιτσά,Πέλλας,OTA-SET-01327,OTA-MUN-00044,40.802319,22.421192
+OSM-W-460575587,Ντεκοβίλ,Dekovil,neighbourhood,Σκύδρα,Σκύδρας,OTA-SET-01366,OTA-MUN-00045,40.768965,22.159897
+OSM-N-4452086190,Αστικά,Astika,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.271857,22.514655
+OSM-N-4452086196,Βατάν,Vatan,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.264333,22.503479
+OSM-N-4452086192,Ευαγγελικά,Evangelika,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.277775,22.501190
+OSM-N-4452086199,Καπνικός Σταθμός,Kapnikos Stathmos,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.278327,22.513400
+OSM-N-4452086195,Καταφυγιώτικα,Katafygiotika,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.271174,22.491319
+OSM-N-4452086191,Κέντρο,Kentro,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.271695,22.506638
+OSM-N-4452086197,Μυλαύλακος,Mylavlakos,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.266492,22.496275
+OSM-N-4452086194,Νέα Ζωή,Nea Zoi,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.276956,22.489270
+OSM-N-4452086198,Παράδεισος,Paradeisos,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.262000,22.497413
+OSM-N-4452086189,Σιδηροδρομικός Σταθμός,Sidirodromikos Stathmos,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.270340,22.529012
+OSM-N-4452086200,Χηράδικα,Chiradika,neighbourhood,Κατερίνη,Κατερίνης,OTA-SET-01387,OTA-MUN-00046,40.265113,22.517465
+OSM-N-8234387050,Πελασγός,Pelasgos,neighbourhood,Λεπτοκαρυά,Δίου - Ολύμπου,OTA-SET-01439,OTA-MUN-00047,40.083582,22.552955
+OSM-N-1938467417,Άγιοι Ανάργυροι - Κατακονόζη,Agioi Anargyroi - Katakonozi,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.096174,23.558411
+OSM-N-1938491533,Άγιος Αθανάσιος,Agios Athanasios,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.078738,23.561274
+OSM-N-1938467424,Άγιος Αντώνιος,Agios Antonios,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.093244,23.554778
+OSM-N-1938491493,Άγιος Νικήτας,Agios Nikitas,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.081330,23.535889
+OSM-N-1938457793,Άγιος Παντελεήμονας - Τσομπλέκ Ντερέ,Agios Panteleimonas - Tsomblek Dere,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.094699,23.548518
+OSM-N-13504377147,Αθωνική Πολιτεία,Athoniki Politeia,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.087681,23.564273
+OSM-N-1938457777,Άνω Καμενίκια,Ano Kamenikia,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.088667,23.539378
+OSM-N-1938472854,Βυζάντιο,Vyzantio,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.086347,23.541695
+OSM-N-13504402099,Εργατικές Σφαγείων,Ergatikes Sfageion,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.077925,23.544144
+OSM-N-1938445734,Ιμαρέτ-Πανόραμα,Imaret-Panorama,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.090560,23.544806
+OSM-N-1938457789,Καλλιθέα,Kallithea,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.093434,23.546443
+OSM-N-1938472849,Κάτω Καμενίκια - Νίκαια,Kato Kamenikia - Nikaia,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.083824,23.539377
+OSM-N-1938445733,Κέντρο,Kentro,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.091778,23.550450
+OSM-N-1938472853,Κιούπλια,Kiouplia,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.083072,23.545787
+OSM-N-13504403078,Λόφος Μαρούλη,Lofos Marouli,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.096776,23.564341
+OSM-N-1938491577,Μακεδονομάχων,Makedonomachon,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.083709,23.554058
+OSM-N-1938491514,Ομόνοια - Καλύβια,Omonoia - Kalyvia,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.081195,23.531789
+OSM-N-13504295155,Πλάτανος,Platanos,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.086882,23.555382
+OSM-N-1938501510,Προφήτης Ηλίας - Αγία Σοφία,Profitis Ilias - Agia Sofia,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.088691,23.556412
+OSM-N-13478740206,Πυροβολικά,Pyrovolika,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.086862,23.558748
+OSM-N-13504344968,Πυροσβεστική,Pyrosvestiki,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.082354,23.542663
+OSM-N-1938491476,Σαράντα Μάρτυρες,Saranta Martyres,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.079334,23.555609
+OSM-N-1938501516,Σιγής - Νέα Κηφισιά,Sigis - Nea Kifisia,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.091020,23.564470
+OSM-N-1938475928,Σφαγεία - Ιωνία,Sfageia - Ionia,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.078991,23.546265
+OSM-N-13504377149,Τζαμί,Tzami,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.088189,23.554248
+OSM-N-1938467422,Τιμίου Σταυρού,Timiou Stavrou,neighbourhood,Σέρρες,Σερρών,OTA-SET-01477,OTA-MUN-00049,41.087040,23.549601
+OSM-N-12453474548,Καλλιθέα,Kallithea,quarter,Τερπνή,Βισαλτίας,OTA-SET-01536,OTA-MUN-00051,40.913549,23.487030
+OSM-W-1422184302,Συνοικισμός Δάφνης,Synoikismos Dafnis,neighbourhood,Δάφνη,Βισαλτίας,OTA-SET-01540,OTA-MUN-00051,40.864972,23.657226
+OSM-N-13370926486,Πύργος,Pyrgos,neighbourhood,Μαυροθάλασσα,Βισαλτίας,OTA-SET-01555,OTA-MUN-00051,40.897834,23.754399
+OSM-N-13370894632,Συνοικισμός Ζωγράφου (Κάτω Τράγιλος),Synoikismos Zografou (Kato Tragilos),neighbourhood,Μαυροθάλασσα,Βισαλτίας,OTA-SET-01555,OTA-MUN-00051,40.888109,23.755586
+OSM-N-13370908816,Κονιαραίικα,Koniaraiika,neighbourhood,Τράγιλος,Βισαλτίας,OTA-SET-01561,OTA-MUN-00051,40.885819,23.768213
+OSM-N-13370923224,Πάνω Τράγιλος,Pano Tragilos,neighbourhood,Τράγιλος,Βισαλτίας,OTA-SET-01561,OTA-MUN-00051,40.885297,23.765428
+OSM-N-11111469999,Κεσσάνη,Kessani,quarter,Ηράκλεια,Ηρακλείας,OTA-SET-01579,OTA-MUN-00053,41.188035,23.275317
+OSM-N-13242987258,Μαχαλάς,Machalas,neighbourhood,Ηράκλεια,Ηρακλείας,OTA-SET-01579,OTA-MUN-00053,41.179779,23.279777
+OSM-N-12170019599,Τσιγγάνικα,Tsinganika,neighbourhood,Ηράκλεια,Ηρακλείας,OTA-SET-01579,OTA-MUN-00053,41.176529,23.284264
+OSM-N-296703045,Αλή Πασά,Ali Pasa,quarter,Χρυσοχώραφα,Ηρακλείας,OTA-SET-01590,OTA-MUN-00053,41.189167,23.244029
+OSM-N-12530002503,Ζιάπκινο,Ziapkino,neighbourhood,Σκοτούσσα,Ηρακλείας,OTA-SET-01591,OTA-MUN-00053,41.128281,23.386844
+OSM-N-12529939098,Μακρόνησος,Makronisos,neighbourhood,Σκοτούσσα,Ηρακλείας,OTA-SET-01591,OTA-MUN-00053,41.126620,23.373645
+OSM-N-12529939100,Πάνω Μαχαλάς,Pano Machalas,neighbourhood,Σκοτούσσα,Ηρακλείας,OTA-SET-01591,OTA-MUN-00053,41.130575,23.380188
+OSM-N-12530002501,Πλατεία Αργύρη,Plateia Argyri,neighbourhood,Σκοτούσσα,Ηρακλείας,OTA-SET-01591,OTA-MUN-00053,41.128894,23.380525
+OSM-N-12530002502,Πλατεία Γκότση,Plateia Gotsi,neighbourhood,Σκοτούσσα,Ηρακλείας,OTA-SET-01591,OTA-MUN-00053,41.127343,23.384261
+OSM-N-12529939099,Σταθμός,Stathmos,neighbourhood,Σκοτούσσα,Ηρακλείας,OTA-SET-01591,OTA-MUN-00053,41.127239,23.378223
+OSM-N-12529939097,Συνοικισμός,Synoikismos,neighbourhood,Σκοτούσσα,Ηρακλείας,OTA-SET-01591,OTA-MUN-00053,41.123840,23.382358
+OSM-N-12804073362,Αράπικα,Arapika,neighbourhood,Σιδηρόκαστρο,Σιντικής,OTA-SET-01626,OTA-MUN-00055,41.235339,23.395478
+OSM-N-12530341775,Βαρόσι,Varosi,neighbourhood,Σιδηρόκαστρο,Σιντικής,OTA-SET-01626,OTA-MUN-00055,41.239765,23.392723
+OSM-N-12804073364,Μαχαλάς,Machalas,neighbourhood,Σιδηρόκαστρο,Σιντικής,OTA-SET-01626,OTA-MUN-00055,41.242629,23.394569
+OSM-N-12804073363,Μελενικιώτικα,Melenikiotika,neighbourhood,Σιδηρόκαστρο,Σιντικής,OTA-SET-01626,OTA-MUN-00055,41.234951,23.392753
+OSM-N-12804364671,Στρατώνες,Stratones,neighbourhood,Σιδηρόκαστρο,Σιντικής,OTA-SET-01626,OTA-MUN-00055,41.233870,23.391085
+OSM-N-12804073361,Συνοικισμός,Synoikismos,neighbourhood,Σιδηρόκαστρο,Σιντικής,OTA-SET-01626,OTA-MUN-00055,41.231465,23.385199
+OSM-N-12804073360,Ταμπάκικα,Tambakika,neighbourhood,Σιδηρόκαστρο,Σιντικής,OTA-SET-01626,OTA-MUN-00055,41.235307,23.388917
+OSM-N-11990187882,Τσερκέζικα,Tserkezika,neighbourhood,Σιδηρόκαστρο,Σιντικής,OTA-SET-01626,OTA-MUN-00055,41.240020,23.389176
+OSM-N-1748938526,Λούκι,Louki,suburb,Πολύγυρος,Πολυγύρου,OTA-SET-01670,OTA-MUN-00056,40.385110,23.442399
+OSM-N-2334235733,Ελαιώνες,Elaiones,suburb,Νέα Μουδανιά,Νέας Προποντίδας,OTA-SET-01778,OTA-MUN-00059,40.242345,23.278210
+OSM-N-2330593777,Ανθούπολη,Anthoupoli,neighbourhood,Νέα Καλλικράτεια,Νέας Προποντίδας,OTA-SET-01792,OTA-MUN-00059,40.306100,23.090108
+OSM-N-2349047994,Κηπούπολη,Kipoupoli,neighbourhood,Νέα Καλλικράτεια,Νέας Προποντίδας,OTA-SET-01792,OTA-MUN-00059,40.308694,23.084032
+OSM-N-8233628833,Μυκονιάτικα,Mykoniatika,neighbourhood,Νέα Καλλικράτεια,Νέας Προποντίδας,OTA-SET-01792,OTA-MUN-00059,40.301952,23.094631
+OSM-N-13002641737,Παλαιά Νικήτη,Palaia Nikiti,neighbourhood,Νικήτη,Σιθωνίας,OTA-SET-01809,OTA-MUN-00060,40.232384,23.672850
+OSM-N-6138246228,Οικισμός Οικοδομικού Συνεταιρισμού Αξιωματικών & Ανθυπασπιστών Ελληνικής Χωροφυλακής,Oikismos Oikodomikou Synetairismou Axiomatikon & Anthypaspiston Ellinikis Chorofylakis,neighbourhood,Σάρτη,Σιθωνίας,OTA-SET-01847,OTA-MUN-00060,40.019464,24.007371
+OSM-N-11871278152,Άγιοι Ανάργυροι,Agioi Anargyroi,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.304725,21.790803
+OSM-N-11871278161,Άγιος Αθανάσιος,Agios Athanasios,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.292235,21.787152
+OSM-N-11871278160,Άγιος Κωνσταντίνος,Agios Konstantinos,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.295971,21.788135
+OSM-N-11871289769,Αλώνια,Alonia,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.301188,21.793049
+OSM-N-11871278149,Γήπεδο,Gipedo,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.293939,21.783589
+OSM-N-11871278150,Γιτιά,Gitia,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.297144,21.789713
+OSM-N-11871289771,Εργατικές κατοικίες,Ergatikes katoikies,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.289223,21.781704
+OSM-N-11871278164,Ηπειρώτικα,Ipeirotika,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.306785,21.792154
+OSM-N-11871278148,Κεραμαριό,Keramario,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.298526,21.785333
+OSM-N-11871289770,Κρεβατάκια,Krevatakia,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.303701,21.803244
+OSM-N-11871278153,ΚΤΕΛ,KTEL,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.300834,21.798313
+OSM-N-11871278157,Λαϊκή Αγορά,Laiki Agora,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.296898,21.794238
+OSM-N-11871278155,Νομαρχία,Nomarchia,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.304857,21.784078
+OSM-N-11871278163,Ξενία,Xenia,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.302956,21.782339
+OSM-N-11871278154,Πανόραμα,Panorama,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.298233,21.798807
+OSM-N-11871278168,Πλατάνια,Platania,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.292462,21.796396
+OSM-N-11871278162,Πλατεία,Plateia,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.301374,21.787908
+OSM-N-11871278156,Σιδηροδρομικός Σταθμός,Sidirodromikos Stathmos,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.295023,21.792631
+OSM-N-11871278166,Σκ'ρκα,Sk'rka,neighbourhood,Κοζάνη,Κοζάνης,OTA-SET-01848,OTA-MUN-00061,40.300406,21.781846
+OSM-N-11911715750,Λάκκος,Lakkos,neighbourhood,Κρόκος,Κοζάνης,OTA-SET-01894,OTA-MUN-00061,40.261505,21.814432
+OSM-N-11497534115,Απόζαρι,Apozari,neighbourhood,Καστοριά,Καστοριάς,OTA-SET-02186,OTA-MUN-00067,40.520839,21.271390
+OSM-N-13245265166,Καλλιθέα,Kallithea,neighbourhood,Καστοριά,Καστοριάς,OTA-SET-02186,OTA-MUN-00067,40.524798,21.261467
+OSM-N-13245265168,ΛΥΒ,LYV,neighbourhood,Καστοριά,Καστοριάς,OTA-SET-02186,OTA-MUN-00067,40.516121,21.253886
+OSM-N-13245265167,Νταηλάκη,Dailaki,neighbourhood,Καστοριά,Καστοριάς,OTA-SET-02186,OTA-MUN-00067,40.511908,21.250308
+OSM-N-11176162156,Ντολτσό,Doltso,neighbourhood,Καστοριά,Καστοριάς,OTA-SET-02186,OTA-MUN-00067,40.516978,21.271661
+OSM-N-2695237456,Νέες Εργατικές Κατοικίες,Nees Ergatikes Katoikies,neighbourhood,Χλόη,Καστοριάς,OTA-SET-02189,OTA-MUN-00067,40.542006,21.265213
+OSM-N-2695237460,Παλιές Εργατικές Κατοικίες,Palies Ergatikes Katoikies,neighbourhood,Χλόη,Καστοριάς,OTA-SET-02189,OTA-MUN-00067,40.542762,21.262422
+OSM-N-2691947811,Κάτω Νεστόριο,Kato Nestorio,neighbourhood,Νεστόριο,Νεστορίου,OTA-SET-02243,OTA-MUN-00068,40.409847,21.065490
+OSM-N-12867020835,Βαρόσι,Varosi,neighbourhood,Φλώρινα,Φλώρινας,OTA-SET-02300,OTA-MUN-00070,40.777605,21.406759
+OSM-N-9165842564,Εργατικές Κατοικίες,Ergatikes Katoikies,neighbourhood,Φλώρινα,Φλώρινας,OTA-SET-02300,OTA-MUN-00070,40.779721,21.377665
+OSM-N-10932462668,Συνοικισμός Νεοφώτιστων,Synoikismos Neofotiston,neighbourhood,Φλώρινα,Φλώρινας,OTA-SET-02300,OTA-MUN-00070,40.788978,21.416487
+OSM-N-9531221982,Αμπελάκια,Ambelakia,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.690891,20.817505
+OSM-N-5806660446,Αμπελόκηποι,Ambelokipoi,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.679194,20.835537
+OSM-N-5854591057,Ανθούπολη,Anthoupoli,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.644488,20.838310
+OSM-N-5806660442,Βοτανικός,Votanikos,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.651846,20.861584
+OSM-N-13092430866,Δροσιά,Drosia,suburb,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.662658,20.839149
+OSM-N-5800870172,Καλούτσιανη,Kaloutsiani,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.660836,20.854679
+OSM-N-5800870174,Καραβατιά,Karavatia,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.670781,20.842270
+OSM-N-5854602535,Κάστρο,Kastro,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.671195,20.860131
+OSM-N-5800870171,Κιάφα,Kiafa,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.654133,20.851273
+OSM-N-5806660448,Κολχίδα,Kolchida,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.673318,20.838240
+OSM-N-4342730178,Κουρμανιό,Kourmanio,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.670724,20.856784
+OSM-N-5869391550,Λακκώματα,Lakkomata,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.658129,20.852492
+OSM-N-6167987510,Λασπότοπος,Laspotopos,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.655536,20.860217
+OSM-N-5806660444,Λούτσα,Loutsa,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.660820,20.848396
+OSM-N-6443652073,Μάτσικας,Matsikas,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.674562,20.853443
+OSM-N-1787572479,Σεισμόπληκτα,Seismoplikta,suburb,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.646924,20.844690
+OSM-N-5806660449,Σιαράβα,Siarava,neighbourhood,Ιωάννινα,Ιωαννιτών,OTA-SET-02405,OTA-MUN-00073,39.666388,20.858188
+OSM-N-9531221981,Νέα Ζωή,Nea Zoi,neighbourhood,Εξοχή,Ιωαννιτών,OTA-SET-02406,OTA-MUN-00073,39.685611,20.825048
+OSM-N-5806660443,Βρυσούλα,Vrysoula,neighbourhood,Ανατολή,Ιωαννιτών,OTA-SET-02418,OTA-MUN-00073,39.644013,20.859599
+OSM-N-5779712469,Βραχάκια,Vrachakia,neighbourhood,Ηγουμενίτσα,Ηγουμενίτσας,OTA-SET-03184,OTA-MUN-00085,39.507978,20.261259
+OSM-N-5320243924,Ελβετικά,Elvetika,neighbourhood,Ηγουμενίτσα,Ηγουμενίτσας,OTA-SET-03184,OTA-MUN-00085,39.502846,20.268919
+OSM-N-5320705863,Πανόραμα,Panorama,neighbourhood,Ηγουμενίτσα,Ηγουμενίτσας,OTA-SET-03184,OTA-MUN-00085,39.504578,20.269655
+OSM-N-5320705855,Πλατάνια,Platania,neighbourhood,Ηγουμενίτσα,Ηγουμενίτσας,OTA-SET-03184,OTA-MUN-00085,39.505160,20.262790
+OSM-N-6304386957,Ιστορικό κέντρο Παραμυθιάς,Istoriko kentro Paramythias,neighbourhood,Παραμυθιά,Σουλίου,OTA-SET-03237,OTA-MUN-00086,39.467483,20.511486
+OSM-W-534250896,40 Μαρτύρων,40 Martyron,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.641781,22.425896
+OSM-W-534214483,Αβέρωφ,Averof,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.606327,22.430707
+OSM-N-3839445997,Άγιος Αθανάσιος,Agios Athanasios,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.636893,22.410030
+OSM-N-3839445998,Άγιος Αχίλλειος,Agios Achilleios,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.639983,22.415241
+OSM-W-534250894,Άγιος Γεώργιος,Agios Georgios,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.630471,22.444876
+OSM-N-13184102085,Άγιος Θωμάς,Agios Thomas,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.632254,22.389370
+OSM-W-534250897,Άγιος Κωνσταντίνος,Agios Konstantinos,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.636356,22.425120
+OSM-W-533572754,Άγιος Νικόλαος,Agios Nikolaos,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.633314,22.417656
+OSM-W-411076210,Αμπελόκηποι,Ambelokipoi,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.645890,22.417074
+OSM-W-479197850,Ανθούπολη,Anthoupoli,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.624342,22.419193
+OSM-N-8566133845,Ηπειρώτικα,Ipeirotika,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.620578,22.407414
+OSM-N-6431861599,Ιπποκράτης,Ippokratis,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.643041,22.406144
+OSM-W-534250895,Λαχανόκηποι,Lachanokipoi,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.638555,22.435349
+OSM-W-54580635,Λειβαδάκι,Leivadaki,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.625708,22.392818
+OSM-N-3868029229,Μεζούρλο,Mezourlo,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.614345,22.392636
+OSM-W-511853297,Νέα Πολιτεία,Nea Politeia,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.614288,22.414909
+OSM-W-534250898,Νέα Σμύρνη,Nea Smyrni,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.649408,22.434028
+OSM-W-533572766,Νεάπολη,Neapoli,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.622938,22.398752
+OSM-N-8566133846,Νεράιδα,Neraida,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.628282,22.413863
+OSM-N-3839532135,Παπασταύρου,Papastavrou,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.650481,22.413482
+OSM-W-534214484,Πυροβολικά,Pyrovolika,suburb,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.617075,22.426917
+OSM-W-533642609,Σταθμός,Stathmos,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.631754,22.425540
+OSM-N-8566119746,Φιλιππούπολη,Filippoupoli,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.632764,22.396523
+OSM-W-533778790,Χαραυγή,Charavgi,neighbourhood,Λάρισα,Λαρισαίων,OTA-SET-03498,OTA-MUN-00091,39.626311,22.429630
+OSM-W-1567176766,Εργατικές Κατοικίες Αμπελώνα,Ergatikes Katoikies Ambelona,neighbourhood,Αμπελώνας,Τυρνάβου,OTA-SET-03719,OTA-MUN-00096,39.738350,22.376215
+OSM-N-1780451321,Άγιοι Απόστολοι,Agioi Apostoloi,suburb,Καρδίτσα,Καρδίτσας,OTA-SET-03781,OTA-MUN-00098,39.374185,21.899192
+OSM-N-8542801504,Αγία Κυριακή,Agia Kyriaki,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.383800,22.955289
+OSM-N-9727430188,Άγιοι Ανάργυροι,Agioi Anargyroi,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.367128,22.926184
+OSM-N-9727934155,Άγιος Βασίλειος,Agios Vasileios,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.369379,22.952796
+OSM-N-5762474095,Άγιος Κωνσταντίνος,Agios Konstantinos,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.357735,22.959159
+OSM-N-5570013301,Άγιος Νικόλαος,Agios Nikolaos,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.359753,22.951343
+OSM-N-10718925398,Άγιος Στέφανος,Agios Stefanos,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.303927,22.936857
+OSM-N-9729650302,Αϊβαλιώτικα,Aivaliotika,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.346491,22.925232
+OSM-N-5569991282,Ανάληψη,Analipsi,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.362899,22.953821
+OSM-N-8554551918,Καραγάτς,Karagats,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.365884,22.960993
+OSM-N-9729583436,Μεταμόρφωση,Metamorfosi,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.363659,22.945998
+OSM-N-5762619652,Νέα Δημητριάδα,Nea Dimitriada,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.359106,22.967894
+OSM-N-9727430189,Νεάπολη,Neapoli,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.362455,22.927765
+OSM-N-9729650301,Νέες Παγασές,Nees Pagases,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.326686,22.925785
+OSM-N-8551618608,Οξυγόνο,Oxygono,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.367994,22.940451
+OSM-W-921414140,Παληά,Palia,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.363233,22.934146
+OSM-N-8554611423,Παλιά,Palia,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.362882,22.934425
+OSM-N-9729564136,Χιλιαδού,Chiliadou,neighbourhood,Βόλος,Βόλου,OTA-SET-04066,OTA-MUN-00104,39.373315,22.948320
+OSM-N-9033111509,Αστέρια Αγριάς,Asteria Agrias,neighbourhood,Αγριά,Βόλου,OTA-SET-04067,OTA-MUN-00104,39.351310,22.994036
+OSM-N-8546830514,Νέο Δέλτα,Neo Delta,quarter,Νέα Ιωνία,Βόλου,OTA-SET-04102,OTA-MUN-00104,39.374329,22.915176
+OSM-N-14095427607,Αγία Παρασκευή,Agia Paraskevi,neighbourhood,Ζαγορά,Ζαγοράς - Μουρεσίου,OTA-SET-04158,OTA-MUN-00106,39.434752,23.097803
+OSM-N-1827940542,Παπά Νερό,Papa Nero,neighbourhood,Άγιος Δημήτριος,Ζαγοράς - Μουρεσίου,OTA-SET-04170,OTA-MUN-00106,39.409038,23.167879
+OSM-N-10040427247,Κάμπος,Kambos,suburb,Σκόπελος,Σκοπέλου,OTA-SET-04298,OTA-MUN-00111,39.113996,23.727124
+OSM-N-353175348,Καρυές,Karyes,suburb,Τρίκαλα,Τρικκαίων,OTA-SET-04309,OTA-MUN-00112,39.529707,21.776535
+OSM-N-302930354,Λογγάκι,Longaki,suburb,Τρίκαλα,Τρικκαίων,OTA-SET-04309,OTA-MUN-00112,39.577289,21.778134
+OSM-N-302930915,Ριζαρειό,Rizareio,suburb,Τρίκαλα,Τρικκαίων,OTA-SET-04309,OTA-MUN-00112,39.539365,21.801320
+OSM-N-1606212277,Σωτήρα,Sotira,suburb,Τρίκαλα,Τρικκαίων,OTA-SET-04309,OTA-MUN-00112,39.586213,21.753501
+OSM-N-353175555,Φλαμούλι,Flamouli,suburb,Τρίκαλα,Τρικκαίων,OTA-SET-04309,OTA-MUN-00112,39.526321,21.765987
+OSM-N-8247451184,Αρόη,Aroi,neighbourhood,Καλαμπάκα,Μετεώρων,OTA-SET-04358,OTA-MUN-00113,39.707537,21.630932
+OSM-N-4220514944,Άγιοι Θεόδωροι,Agioi Theodoroi,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.902244,22.437240
+OSM-N-3833541264,Άγιος Λουκάς,Agios Loukas,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.900121,22.428708
+OSM-N-3833541273,Αμφιθέα,Amfithea,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.914129,22.432245
+OSM-N-3833541263,Ανθέων,Antheon,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.897039,22.427226
+OSM-N-3833641126,Άνοιξη,Anoixi,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.909109,22.429030
+OSM-N-3833641196,Αφανός,Afanos,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.903134,22.442463
+OSM-N-3833541266,Γαλανέικα,Galaneika,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.916456,22.427502
+OSM-N-3833549748,Εργατικές Κατοικίες Αγίου Κοσμά,Ergatikes Katoikies Agiou Kosma,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.896561,22.463886
+OSM-N-3838776158,Εργατικές Κατοικίες Γαλανέικων,Ergatikes Katoikies Galaneikon,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.919946,22.429764
+OSM-N-3833541278,Καλύβια,Kalyvia,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.889933,22.406188
+OSM-N-3833541049,Νέα Άμπλιανη,Nea Ambliani,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.888046,22.438791
+OSM-N-3833641127,Νέα Ευρυτανία,Nea Evrytania,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.923327,22.411518
+OSM-N-3833541265,Νέα Ιωνία,Nea Ionia,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.909299,22.425345
+OSM-N-357493615,Νέα Μαγνησία,Nea Magnisia,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.901431,22.458465
+OSM-N-3833541705,Νέα Πολιτεία (Δημοσιοϋπαλληλικά),Nea Politeia (Dimosioypallilika),neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.899417,22.401951
+OSM-N-3833549747,Νέα Σφαίρα,Nea Sfaira,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.908061,22.431719
+OSM-N-3833541692,Νεάπολη,Neapoli,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.892103,22.413606
+OSM-N-3833541262,Παγκράτι,Pangrati,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.890518,22.426718
+OSM-N-3833641128,Ταράτσα,Taratsa,neighbourhood,Λαμία,Λαμιέων,OTA-SET-04544,OTA-MUN-00116,38.929938,22.420110
+OSM-N-3836075807,Εργατικές Κατοικίες,Ergatikes Katoikies,neighbourhood,Ανθήλη,Λαμιέων,OTA-SET-04549,OTA-MUN-00116,38.846563,22.476053
+OSM-N-5589149582,Εργατικές Κατοικίες,Ergatikes Katoikies,neighbourhood,Λυγαριά,Λαμιέων,OTA-SET-04557,OTA-MUN-00116,38.935656,22.352128
+OSM-N-3838776157,Εργατικές Κατοικίες Ροδίτσας,Ergatikes Katoikies Roditsas,neighbourhood,Ροδίτσα,Λαμιέων,OTA-SET-04560,OTA-MUN-00116,38.892833,22.463550
+OSM-N-5172802371,Νέα Βράχα,Nea Vracha,neighbourhood,Σταυρός,Λαμιέων,OTA-SET-04561,OTA-MUN-00116,38.899032,22.370178
+OSM-N-5172802372,Σ. Σ. Λειανοκλαδίου,S. S. Leianokladiou,neighbourhood,Σταυρός,Λαμιέων,OTA-SET-04561,OTA-MUN-00116,38.891762,22.375302
+OSM-W-638866792,Παλιόμυλος,Paliomylos,neighbourhood,Λιβανάτες,Λοκρών,OTA-SET-04691,OTA-MUN-00119,38.743079,22.981517
+OSM-W-638866811,Μπαθίστρα,Bathistra,neighbourhood,Αγία Αικατερίνη,Λοκρών,OTA-SET-04693,OTA-MUN-00119,38.746658,22.956611
+OSM-W-638866802,Μαμάκα,Mamaka,neighbourhood,Άγιος Νικόλαος,Λοκρών,OTA-SET-04694,OTA-MUN-00119,38.741791,22.976212
+OSM-W-638866785,Πλατανάκος,Platanakos,neighbourhood,Άγιος Νικόλαος,Λοκρών,OTA-SET-04694,OTA-MUN-00119,38.742291,22.971123
+OSM-R-14778966,Πλάτανος Τριανταφυλλιάς,Platanos Triantafyllias,neighbourhood,Άγιος Νικόλαος,Λοκρών,OTA-SET-04694,OTA-MUN-00119,38.742849,22.962852
+OSM-R-14778965,Τριανταφυλλιά,Triantafyllia,neighbourhood,Άγιος Νικόλαος,Λοκρών,OTA-SET-04694,OTA-MUN-00119,38.741624,22.966193
+OSM-N-4209909264,Εργατικές Κατοικίες,Ergatikes Katoikies,suburb,Στυλίδα,Στυλίδος,OTA-SET-04801,OTA-MUN-00122,38.914271,22.601435
+OSM-N-10210239643,Κριμπάς,Krimbas,neighbourhood,Αλίαρτος,Αλιάρτου - Θεσπιέων,OTA-SET-04879,OTA-MUN-00124,38.372190,23.102785
+OSM-N-10210201355,Μούλκι,Moulki,neighbourhood,Αλίαρτος,Αλιάρτου - Θεσπιέων,OTA-SET-04879,OTA-MUN-00124,38.381614,23.114829
+OSM-N-9089019200,Πετρομαγούλα,Petromagoula,neighbourhood,Ορχομενός,Ορχομενού,OTA-SET-04931,OTA-MUN-00127,38.493275,22.983513
+OSM-N-9089019199,Σκριπού,Skripou,neighbourhood,Ορχομενός,Ορχομενού,OTA-SET-04931,OTA-MUN-00127,38.493106,22.974675
+OSM-N-8530441708,Συνοικισμός,Synoikismos,neighbourhood,Ορχομενός,Ορχομενού,OTA-SET-04931,OTA-MUN-00127,38.503496,22.993654
+OSM-N-5714037142,Βούρκος,Vourkos,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.458374,23.595472
+OSM-N-6838407092,Δέλτα,Delta,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.466673,23.604935
+OSM-N-5714037150,Δεξαμενή,Dexameni,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.465590,23.601702
+OSM-N-3402187609,Κάνηθος,Kanithos,quarter,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.469608,23.581125
+OSM-N-5714037141,Κέντρο,Kentro,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.464558,23.593702
+OSM-N-5714037148,Κουρέντι,Kourenti,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.470850,23.602698
+OSM-N-6838437084,Νεάπολη,Neapoli,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.468357,23.601150
+OSM-N-6838463286,Παπαθανασίου,Papathanasiou,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.474093,23.605306
+OSM-N-5714037149,Σαλέμη,Salemi,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.471302,23.608772
+OSM-N-5714037146,Σουβάλα,Souvala,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.468182,23.596077
+OSM-N-6838463285,Τέννις,Tennis,neighbourhood,Χαλκίδα,Χαλκιδέων,OTA-SET-04969,OTA-MUN-00129,38.470960,23.611252
+OSM-N-8478902838,Βατώντας,Vatontas,neighbourhood,Νέα Αρτάκη,Χαλκιδέων,OTA-SET-04998,OTA-MUN-00129,38.521550,23.651793
+OSM-N-6138272384,Πρότυπος Οικισμός Προσωπικού Ι.Κ.Α.,Protypos Oikismos Prosopikou I.K.A.,neighbourhood,Ιστιαία,Ιστιαίας - Αιδηψού,OTA-SET-05076,OTA-MUN-00132,38.985816,23.181508
+OSM-N-6139437699,Έκταση Παραθεριστικού Συνεταιρισμού Χωροφυλακής Καρύστου,Ektasi Paratheristikou Synetairismou Chorofylakis Karystou,neighbourhood,Κάρυστος,Καρύστου,OTA-SET-05140,OTA-MUN-00133,37.995320,24.470013
+OSM-N-6139563955,Οικισμός Παραθ. Οικοδ. Συνετ. Ιατρών,Oikismos Parath. Oikod. Synet. Iatron,neighbourhood,Μαρμάρι,Καρύστου,OTA-SET-05169,OTA-MUN-00133,38.063043,24.318878
+OSM-N-5784668910,Κρόκος,Krokos,neighbourhood,Σκύρος,Σκύρου,OTA-SET-05385,OTA-MUN-00136,38.907008,24.567919
+OSM-N-11283885711,Αγ. Αποστόλοι,Ag. Apostoloi,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.625413,19.921363
+OSM-N-11283885710,Αγ. Πατέρες,Ag. Pateres,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.624430,19.920466
+OSM-N-11283885701,Άγιος Αθανάσιος,Agios Athanasios,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.622203,19.920890
+OSM-N-11028551489,Αεροδρόμιο,Aerodromio,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.613175,19.911521
+OSM-N-10977341802,Ανεμόμυλος,Anemomylos,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.610198,19.926997
+OSM-N-11283885707,Αννουντσιάτα,Annountsiata,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.623750,19.921324
+OSM-N-10876462714,Βρυώνη,Vryoni,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.592469,19.892833
+OSM-N-10977341801,Γαρίτσα,Garitsa,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.613959,19.920177
+OSM-N-11047294295,Γυάλινος Πύργος,Gyalinos Pyrgos,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.619793,19.918093
+OSM-N-11283885712,Εβραϊκή,Evraiki,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.624028,19.919222
+OSM-N-10959617991,Εμπορικό,Emboriko,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.630012,19.893133
+OSM-N-10977341804,Καλόγριες,Kalogries,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.620193,19.906556
+OSM-N-12735401536,Καμπανιόλου,Kambaniolou,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.614844,19.903251
+OSM-N-10977341798,Καμπιέλο,Kambielo,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.626357,19.922283
+OSM-R-20367378,Κανόνι,Kanoni,suburb,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.599880,19.921216
+OSM-N-10977344607,Καπουτσίνοι,Kapoutsinoi,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.621900,19.902637
+OSM-N-11048016549,Κεφαλομάντουκο,Kefalomantouko,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.627066,19.897797
+OSM-N-11001948691,Κουλίνες,Koulines,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.615156,19.905827
+OSM-N-10977341803,Κωτσέλα,Kotsela,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.619746,19.910970
+OSM-N-11048016545,Λαϊκή,Laiki,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.623020,19.918178
+OSM-N-10977344605,Λόφος Κογεβίνα,Lofos Kogevina,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.619761,19.901385
+OSM-N-11174486855,Λύκεια,Lykeia,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.622100,19.914294
+OSM-N-1351370506,Μαντούκι,Mantouki,suburb,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.625011,19.906710
+OSM-R-20367377,Παλιά Πόλη Κέρκυρας,Palia Poli Kerkyras,suburb,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.624160,19.921694
+OSM-N-11047294294,Πανεπιστήμιο,Panepistimio,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.621330,19.916113
+OSM-N-11028551491,Πλατυτέρα,Platytera,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.622473,19.910603
+OSM-N-10977341799,Πόρτα Ρεμούντα,Porta Remounta,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.622104,19.922675
+OSM-N-10977344606,Σολάρι,Solari,suburb,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.623822,19.896645
+OSM-N-10977341800,Σπηλιά,Spilia,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.625357,19.919855
+OSM-N-11283885713,Τένεδος,Tenedos,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.624900,19.918173
+OSM-N-11048016546,Τένις,Tenis,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.619690,19.920776
+OSM-N-11028551490,Τρία Γεφύρια,Tria Gefyria,neighbourhood,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.610908,19.904283
+OSM-N-11177661083,Τσάρου,Tsarou,quarter,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.599666,19.893827
+OSM-N-1771656086,Χρυσηίδα,Chrysiida,suburb,Κέρκυρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05740,OTA-MUN-00329,39.590227,19.898781
+OSM-N-11028551492,Τζάβρος,Tzavros,quarter,Γουβιά,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05741,OTA-MUN-00329,39.660266,19.838850
+OSM-N-11048016547,Σωτηριώτισσα,Sotiriotissa,quarter,Κοντοκάλι,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05742,OTA-MUN-00329,39.643877,19.861008
+OSM-N-13821369935,Εκάτη,Ekati,neighbourhood,Ποταμός,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05746,OTA-MUN-00329,39.629121,19.887495
+OSM-N-11174486872,Καλλιθέα,Kallithea,neighbourhood,Αλεπού,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05749,OTA-MUN-00329,39.609363,19.899127
+OSM-N-1424891742,Κανάλια,Kanalia,quarter,Αλεπού,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05749,OTA-MUN-00329,39.608965,19.893417
+OSM-N-11951816439,Καρδάτικα,Kardatika,neighbourhood,Άγιος Προκόπιος,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05781,OTA-MUN-00329,39.571476,19.874068
+OSM-N-11028551487,Κάτω Γειτονιά Αγίου Προκοπίου,Kato Geitonia Agiou Prokopiou,quarter,Άγιος Προκόπιος,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05781,OTA-MUN-00329,39.568531,19.873825
+OSM-N-11951816441,Μαμαλάτικα,Mamalatika,neighbourhood,Άγιος Προκόπιος,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05781,OTA-MUN-00329,39.570067,19.876319
+OSM-N-11951816440,Φατουμάτικα,Fatoumatika,neighbourhood,Άγιος Προκόπιος,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05781,OTA-MUN-00329,39.570911,19.875076
+OSM-N-11256325807,Βασιλά,Vasila,neighbourhood,Βιρός,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05785,OTA-MUN-00329,39.580433,19.887207
+OSM-N-11028551488,Μαντούκι Καστελλάνων,Mantouki Kastellanon,quarter,Καστελλάνοι,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05793,OTA-MUN-00329,39.569677,19.866327
+OSM-N-761130087,Μηλιά,Milia,quarter,Κυνοπιάστες,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05798,OTA-MUN-00329,39.566849,19.886601
+OSM-N-10947526479,Παϊπέτη,Paipeti,quarter,Κυνοπιάστες,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05798,OTA-MUN-00329,39.565158,19.883257
+OSM-N-11048016548,Ποντή,Ponti,quarter,Κυνοπιάστες,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05798,OTA-MUN-00329,39.570648,19.892767
+OSM-N-11627620634,Άγιοι Θεόδωροι,Agioi Theodoroi,neighbourhood,Λευκίμμη,Νότιας Κέρκυρας,OTA-SET-05926,OTA-MUN-00331,39.423719,20.072083
+OSM-N-10019226850,Μελίκια,Melikia,neighbourhood,Λευκίμμη,Νότιας Κέρκυρας,OTA-SET-05926,OTA-MUN-00331,39.419083,20.083235
+OSM-N-11627620635,Παρακλάδι,Parakladi,neighbourhood,Λευκίμμη,Νότιας Κέρκυρας,OTA-SET-05926,OTA-MUN-00331,39.407401,20.094498
+OSM-N-7786778279,Ποτάμι,Potami,neighbourhood,Λευκίμμη,Νότιας Κέρκυρας,OTA-SET-05926,OTA-MUN-00331,39.421620,20.078476
+OSM-N-11627620633,Ριγγλάδες,Ringlades,neighbourhood,Λευκίμμη,Νότιας Κέρκυρας,OTA-SET-05926,OTA-MUN-00331,39.424107,20.062832
+OSM-N-11553891590,Φουκαριό,Foukario,neighbourhood,Λευκίμμη,Νότιας Κέρκυρας,OTA-SET-05926,OTA-MUN-00331,39.411655,20.094928
+OSM-N-11243110186,Κουκουρίτσα,Koukouritsa,quarter,Άφρα,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05982,OTA-MUN-00329,39.629821,19.857680
+OSM-N-11182152351,Τρίκλινο,Triklino,quarter,Κομπίτσι,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,OTA-SET-05989,OTA-MUN-00329,39.608159,19.863318
+OSM-N-11047768371,Κούντουρος,Kountouros,neighbourhood,Γάιος,Παξών,OTA-SET-06019,OTA-MUN-00142,39.195988,20.185009
+OSM-N-7881398604,Κατωχώρι,Katochori,neighbourhood,Καρδακάτα,Αργοστολίου,OTA-SET-06168,OTA-MUN-00332,38.277338,20.464037
+OSM-N-11043752072,Σπήλια,Spilia,suburb,Σπαρτοχώρι,Μεγανησίου,OTA-SET-06388,OTA-MUN-00147,38.661372,20.759114
+OSM-N-4955554293,Αγία Αικατερίνη,Agia Aikaterini,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.238538,21.741495
+OSM-N-1871401024,Αγία Βαρβάρα,Agia Varvara,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.238275,21.730837
+OSM-N-1796967158,Αγία Σοφία,Agia Sofia,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.257321,21.742034
+OSM-N-1767754178,Αγία Τριάδα,Agia Triada,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.234514,21.737536
+OSM-N-7624084979,Άγιος Ανδρέας,Agios Andreas,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.241503,21.728865
+OSM-N-1796971909,Άγιος Παντελεήμονας,Agios Panteleimonas,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.277180,21.760358
+OSM-N-1644634105,Αγυιά,Agyia,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.270001,21.747931
+OSM-N-1767769245,Αμπελόκηποι,Ambelokipoi,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.266144,21.761460
+OSM-N-1644640572,Ανθούπολη,Anthoupoli,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.260323,21.755334
+OSM-N-5004977216,Άνω Καστελόκαμπος,Ano Kastelokambos,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.289427,21.772503
+OSM-N-4147014458,Άνω Πόλη,Ano Poli,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.243237,21.740558
+OSM-N-2295815143,Άνω Συχαινά,Ano Sychaina,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.260114,21.771386
+OSM-N-1644640593,Αρόη,Aroi,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.242478,21.751949
+OSM-N-1871420693,Αστυνομικά,Astynomika,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.233253,21.753120
+OSM-N-2915137655,ΒΙΟΠΑ Γλαύκου Πάτρας,VIOPA Glafkou Patras,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.207391,21.745637
+OSM-N-2996244278,Βλατερό,Vlatero,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.247742,21.742163
+OSM-N-1871420727,Γηροκομείο,Girokomeio,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.234682,21.768969
+OSM-N-1871420711,Γλαράκη,Glaraki,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.238580,21.747989
+OSM-N-1796967161,Γλυφάδα,Glyfada,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.262195,21.740562
+OSM-N-1796967163,Γούβα,Gouva,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.251937,21.746485
+OSM-N-1767769216,Δάφνες,Dafnes,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.286343,21.764425
+OSM-N-1796977270,Δροσιά,Drosia,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.232760,21.744870
+OSM-N-1871420707,Εβραιομνήματα,Evraiomnimata,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.242243,21.746076
+OSM-N-1644640577,Εγλυκάδα,Eglykada,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.227579,21.764952
+OSM-N-8399433206,Εργατικές Κατοικίες Αγυιάς,Ergatikes Katoikies Agyias,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.260008,21.747115
+OSM-N-1767769237,Ζαβλάνι,Zavlani,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.257241,21.750257
+OSM-N-1767754180,Ζαρουχλέικα,Zarouchleika,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.221482,21.732490
+OSM-N-1657117740,Ιτιές,Ities,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.211143,21.719489
+OSM-N-2996319520,Καβουκάκι,Kavoukaki,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.250688,21.743806
+OSM-N-1644634103,Καστελόκαμπος,Kastelokambos,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.291207,21.770349
+OSM-N-5004977215,Κάτω Καστελόκαμπος,Kato Kastelokambos,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.291193,21.767776
+OSM-N-11962921774,Κάτω Ροΐτικα,Kato Roitika,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.185312,21.680263
+OSM-N-1767769206,Κάτω Συχαινά,Kato Sychaina,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.268458,21.769578
+OSM-N-1871375960,Κοτρώνι,Kotroni,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.272546,21.765091
+OSM-N-1767769225,Κουκούλι,Koukouli,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.219203,21.753691
+OSM-N-1871420708,Κούτσα,Koutsa,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.223210,21.769189
+OSM-N-1871401040,Κρητικά,Kritika,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.243478,21.745079
+OSM-N-1767769160,Κρύα Ιτεών,Krya Iteon,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.215831,21.721464
+OSM-N-1796977265,Κυψέλη,Kypseli,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.225335,21.734305
+OSM-N-1644648639,Λεύκα,Lefka,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.203880,21.725717
+OSM-N-1796977273,Μακρυγιάννη,Makrygianni,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.211430,21.741606
+OSM-N-1796967160,Μέσα Αγυιά,Mesa Agyia,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.265221,21.745791
+OSM-N-1796980120,Μεταμόρφωση Σωτήρος,Metamorfosi Sotiros,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.206746,21.735763
+OSM-N-1871401047,Μικρό Γύρι,Mikro Gyri,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.237081,21.734689
+OSM-N-1678184664,Μονοδένδρι,Monodendri,suburb,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.172345,21.677561
+OSM-N-1767769199,Μπεγουλάκι,Begoulaki,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.211939,21.752255
+OSM-N-1767769167,Νεάπολη,Neapoli,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.217357,21.731726
+OSM-N-1871420709,Παγώνα,Pagona,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.239759,21.755780
+OSM-N-1871375963,Παραλία Προαστίου,Paralia Proastiou,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.283462,21.760282
+OSM-N-1644648645,Περιβόλα,Perivola,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.211570,21.770028
+OSM-N-1796977274,Πόρτες,Portes,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.214123,21.735442
+OSM-N-1871375966,Προάστιο,Proastio,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.280381,21.769251
+OSM-N-1796977263,Προσφυγικά,Prosfygika,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.236400,21.742212
+OSM-N-9866438186,Πυροσβεστείο,Pyrosvesteio,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.251952,21.741971
+OSM-N-1678184663,Ροίτικα,Roitika,suburb,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.184761,21.682370
+OSM-N-9851418565,Ρομάντζα,Romantza,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.271064,21.741450
+OSM-N-1657117741,Σαραβάλι,Saravali,suburb,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.190186,21.765929
+OSM-N-1871420690,Σύνορα,Synora,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.235798,21.749622
+OSM-N-5922589385,Ταμπάχανα,Tambachana,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.240555,21.744294
+OSM-N-1796977268,Ταραμπούρα,Taramboura,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.217455,21.740579
+OSM-N-1796977275,Τέρψη,Terpsi,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.229676,21.728500
+OSM-N-1796967162,Τερψιθέα,Terpsithea,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.268013,21.741476
+OSM-N-5856102152,Τριτάκη,Tritaki,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.246073,21.741092
+OSM-N-4933448158,Τριών Ναυάρχων,Trion Navarchon,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.242650,21.730148
+OSM-N-1796977271,Τσιβδή,Tsivdi,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.244870,21.729284
+OSM-N-1871401055,Υψηλά Αλώνια,Ypsila Alonia,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.241238,21.735159
+OSM-N-1644648624,Χατζηλιάκο,Chatziliako,suburb,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.185229,21.712254
+OSM-N-1796977269,Ψαροφάι,Psarofai,quarter,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.223472,21.742210
+OSM-N-1796977272,Ψάχου,Psachou,neighbourhood,Πάτρα,Πατρέων,OTA-SET-06391,OTA-MUN-00148,38.226878,21.732449
+OSM-N-11962921775,Γουμενιτσάνικα,Goumenitsanika,neighbourhood,Θέα,Πατρέων,OTA-SET-06417,OTA-MUN-00148,38.176041,21.692172
+OSM-N-5928652675,Πανόραμα,Panorama,neighbourhood,Κρήνη,Πατρέων,OTA-SET-06422,OTA-MUN-00148,38.185120,21.754815
+OSM-N-2144876837,Πανόραμα Πλατανίου,Panorama Plataniou,neighbourhood,Άγιος Βασίλειος,Πατρέων,OTA-SET-06439,OTA-MUN-00148,38.310160,21.822387
+OSM-N-5030373127,Πάνορμος,Panormos,neighbourhood,Άγιος Βασίλειος,Πατρέων,OTA-SET-06439,OTA-MUN-00148,38.320292,21.831394
+OSM-N-7628134266,Άγιος Αθανάσιος,Agios Athanasios,suburb,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.237322,22.093320
+OSM-N-7843367644,Δεξαμενή,Dexameni,quarter,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.247084,22.078734
+OSM-N-7146903501,Εργατικές Κατοικίες Αγίου Αθανασίου,Ergatikes Katoikies Agiou Athanasiou,neighbourhood,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.240258,22.091220
+OSM-N-7146853772,Εργατικές Κατοικίες Αγίων Αποστόλων,Ergatikes Katoikies Agion Apostolon,neighbourhood,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.250769,22.098422
+OSM-N-7146845825,Εργατικές Κατοικίες Δεξαμενής,Ergatikes Katoikies Dexamenis,neighbourhood,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.244016,22.076339
+OSM-N-7146869215,Εργατικές Κατοικίες Ξηρολιθείων,Ergatikes Katoikies Xirolitheion,neighbourhood,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.246263,22.104853
+OSM-N-7628103169,Καλλιθέα,Kallithea,quarter,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.251368,22.077404
+OSM-N-7842672174,Καταυλισμός Σεισμοπλήκτων,Katavlismos Seismoplikton,neighbourhood,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.241536,22.084045
+OSM-N-14113510874,Μυρτιά,Myrtia,suburb,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.258132,22.067242
+OSM-N-7628108044,Οικισμος Μεσσηνέζη,Oikismos Messinezi,quarter,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.239997,22.079783
+OSM-N-7146949248,Σταφιδάλωνα,Stafidalona,suburb,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.253988,22.103822
+OSM-N-7628063240,Συνοικισμός,Synoikismos,suburb,Αίγιο,Αιγιαλείας,OTA-SET-06453,OTA-MUN-00149,38.247426,22.099214
+OSM-N-7627042056,Ρακίτα,Rakita,quarter,Λεόντιο,Ερυμάνθου,OTA-SET-06746,OTA-MUN-00151,38.143594,21.950030
+OSM-N-9291461117,Πλώσταινα,Plostaina,quarter,Μεσολόγγι,Ιεράς Πόλης Μεσολογγίου,OTA-SET-06919,OTA-MUN-00153,38.371214,21.422916
+OSM-N-10040448316,Κατοχινό,Katochino,neighbourhood,Βόνιτσα,Ακτίου - Βόνιτσας,OTA-SET-06983,OTA-MUN-00154,38.917627,20.811263
+OSM-N-2440080435,Εργατικές Κατοικίες,Ergatikes Katoikies,neighbourhood,Αγρίνιο,Αγρινίου,OTA-SET-07022,OTA-MUN-00155,38.612328,21.421122
+OSM-N-1206336988,Καραπανέικα,Karapaneika,neighbourhood,Αγρίνιο,Αγρινίου,OTA-SET-07022,OTA-MUN-00155,38.625554,21.413534
+OSM-N-2135170790,Παλιάμπελα,Paliambela,neighbourhood,Σπολάιτα,Αγρινίου,OTA-SET-07099,OTA-MUN-00155,38.693764,21.351015
+OSM-N-2135170803,Σπανόραχη,Spanorachi,neighbourhood,Σπολάιτα,Αγρινίου,OTA-SET-07099,OTA-MUN-00155,38.699779,21.348525
+OSM-N-9316289668,Αφροδίτη,Afroditi,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.396317,21.840701
+OSM-N-7590609910,Βαριά,Varia,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.388255,21.812944
+OSM-N-8095236538,Βαρναράχη,Varnarachi,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.394866,21.834958
+OSM-N-9316353564,Δένδρο,Dendro,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.397827,21.850571
+OSM-N-8276659669,Δεύτερες Εργατικές Κατοικίες,Defteres Ergatikes Katoikies,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.397859,21.800541
+OSM-N-9371430978,Ελαιοστάσι,Elaiostasi,quarter,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.396170,21.805441
+OSM-N-9311106073,Καρελέϊκα,Kareleika,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.400916,21.786544
+OSM-N-7590609912,Κεφαλόβρυσο,Kefalovryso,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.394076,21.839185
+OSM-N-7590609909,Λαγκαδούλα,Langadoula,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.390307,21.820669
+OSM-N-7590609911,Μποτσαρέικα,Botsareika,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.393390,21.827017
+OSM-N-7549291060,Παλαιοπαναγιά,Palaiopanagia,quarter,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.380283,21.798074
+OSM-N-8276659650,Πρώτες Εργατικές Κατοικίες,Protes Ergatikes Katoikies,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.393699,21.810054
+OSM-N-7551676196,Στενοπάζαρο,Stenopazaro,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.393333,21.829726
+OSM-N-8276659686,Τρίτες Εργατικές Κατοικίες,Trites Ergatikes Katoikies,neighbourhood,Ναύπακτος,Ναυπακτίας,OTA-SET-07364,OTA-MUN-00158,38.394748,21.796941
+OSM-N-11941802937,Χοβολιό,Chovolio,neighbourhood,Αστακός,Ξηρομέρου,OTA-SET-07477,OTA-MUN-00159,38.531657,21.075549
+OSM-N-2413263733,Αγία Μαρίνα,Agia Marina,suburb,Πύργος,Πύργου,OTA-SET-07503,OTA-MUN-00160,37.657427,21.429627
+OSM-N-2413264673,Κατσικάρι,Katsikari,suburb,Πύργος,Πύργου,OTA-SET-07503,OTA-MUN-00160,37.664901,21.425739
+OSM-N-4323531401,Προσφυγικός καταυλισμός Μυρσίνης,Prosfygikos katavlismos Myrsinis,neighbourhood,Μυρσίνη,Ανδραβίδας - Κυλλήνης,OTA-SET-07672,OTA-MUN-00162,37.938456,21.206862
+OSM-N-9205501660,Μαμουσέϊκα,Mamouseika,neighbourhood,Αρχαία Ολυμπία,Αρχαίας Ολυμπίας,OTA-SET-07789,OTA-MUN-00164,37.650447,21.626222
+OSM-N-10036653010,Εργατικές Κατοικίες,Ergatikes Katoikies,neighbourhood,Τρίπολη,Τρίπολης,OTA-SET-07943,OTA-MUN-00167,37.508161,22.391654
+OSM-N-10932406654,Κάρτσοβα,Kartsova,neighbourhood,Τρίπολη,Τρίπολης,OTA-SET-07943,OTA-MUN-00167,37.503976,22.357603
+OSM-N-11483434640,Μπασιάκου,Basiakou,neighbourhood,Τρίπολη,Τρίπολης,OTA-SET-07943,OTA-MUN-00167,37.514487,22.380956
+OSM-N-9350768163,Σέχι,Sechi,neighbourhood,Τρίπολη,Τρίπολης,OTA-SET-07943,OTA-MUN-00167,37.523517,22.371839
+OSM-N-9178758767,Συνοικισμός Κολοκοτρώνη,Synoikismos Kolokotroni,quarter,Τρίπολη,Τρίπολης,OTA-SET-07943,OTA-MUN-00167,37.505302,22.394057
+OSM-N-9395714576,Χασαπέικα,Chasapeika,neighbourhood,Ξηροπήγαδο,Βόρειας Κυνουρίας,OTA-SET-08095,OTA-MUN-00168,37.485500,22.707437
+OSM-N-6198170446,Κάτω Βυτίνα,Kato Vytina,neighbourhood,Βυτίνα,Γορτυνίας,OTA-SET-08129,OTA-MUN-00169,37.672730,22.173747
+OSM-N-6198170445,Λασταίικα,Lastaiika,neighbourhood,Βυτίνα,Γορτυνίας,OTA-SET-08129,OTA-MUN-00169,37.672038,22.186750
+OSM-N-6198170447,Πυργάκι,Pyrgaki,neighbourhood,Βυτίνα,Γορτυνίας,OTA-SET-08129,OTA-MUN-00169,37.664862,22.182920
+OSM-W-325789365,Γακέϊκα,Gakeika,neighbourhood,Βυζίκι,Γορτυνίας,OTA-SET-08222,OTA-MUN-00169,37.718472,21.959884
+OSM-W-325789368,Γυφτέϊκα,Gyfteika,neighbourhood,Βυζίκι,Γορτυνίας,OTA-SET-08222,OTA-MUN-00169,37.718130,21.959570
+OSM-W-325789370,Καραπαναγέϊκα,Karapanageika,neighbourhood,Βυζίκι,Γορτυνίας,OTA-SET-08222,OTA-MUN-00169,37.718506,21.959377
+OSM-W-325789375,Κοτρώνια,Kotronia,neighbourhood,Βυζίκι,Γορτυνίας,OTA-SET-08222,OTA-MUN-00169,37.718858,21.957048
+OSM-W-325789364,Παλυβέϊκα,Palyveika,neighbourhood,Βυζίκι,Γορτυνίας,OTA-SET-08222,OTA-MUN-00169,37.718223,21.960356
+OSM-W-325789373,Παπέϊκα,Papeika,neighbourhood,Βυζίκι,Γορτυνίας,OTA-SET-08222,OTA-MUN-00169,37.719882,21.960293
+OSM-W-325789376,Πουρνάρι,Pournari,neighbourhood,Βυζίκι,Γορτυνίας,OTA-SET-08222,OTA-MUN-00169,37.719905,21.956997
+OSM-W-325789359,Σαββέϊκα,Savveika,neighbourhood,Βυζίκι,Γορτυνίας,OTA-SET-08222,OTA-MUN-00169,37.719053,21.961396
+OSM-N-8551039354,Ψαθί,Psathi,quarter,Μεγαλόπολη,Μεγαλόπολης,OTA-SET-08247,OTA-MUN-00170,37.395127,22.127643
+OSM-N-7640769024,Βραχατέικα,Vrachateika,quarter,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.565012,22.798482
+OSM-N-7667937261,Γιαλός,Gialos,quarter,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.566754,22.798398
+OSM-N-7637991161,Ενδεκάτη,Endekati,neighbourhood,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.565947,22.806916
+OSM-N-8443894016,Εργατικές Κατοικίες,Ergatikes Katoikies,neighbourhood,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.582883,22.803865
+OSM-N-9008724967,Κατεβασιά,Katevasia,neighbourhood,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.585533,22.814914
+OSM-N-8443686875,Κούρτη,Kourti,quarter,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.576728,22.803276
+OSM-N-7779310112,Κουτσούρια,Koutsouria,quarter,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.568669,22.814053
+OSM-N-7782302629,Μπολάτι,Bolati,neighbourhood,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.610010,22.787261
+OSM-N-8086484941,Νέα Πολιτεία,Nea Politeia,quarter,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.585765,22.826155
+OSM-N-7638899782,Νέα Σπίτια,Nea Spitia,neighbourhood,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.590167,22.803809
+OSM-N-8443894015,Νέες Εργατικές Κατοικίες,Nees Ergatikes Katoikies,neighbourhood,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.583872,22.801755
+OSM-N-7530161589,Νέο Βυζάντιο,Neo Vyzantio,quarter,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.568344,22.808708
+OSM-N-7524076540,Πρόνοια,Pronoia,quarter,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.564636,22.809134
+OSM-N-8059429027,Ροδίου,Rodiou,quarter,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.570200,22.818167
+OSM-N-8972372757,Ρώσικα,Rosika,neighbourhood,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.565595,22.811529
+OSM-N-6975013132,Ψαρομαχαλάς,Psaromachalas,quarter,Ναύπλιο,Ναυπλιέων,OTA-SET-08373,OTA-MUN-00172,37.565389,22.795994
+OSM-N-11491880464,Κόμβος Αγίας Ελεούσας,Komvos Agias Eleousas,neighbourhood,Άρια,Ναυπλιέων,OTA-SET-08375,OTA-MUN-00172,37.574793,22.841828
+OSM-N-9010146400,Πολύγωνο,Polygono,neighbourhood,Άρια,Ναυπλιέων,OTA-SET-08375,OTA-MUN-00172,37.573431,22.822678
+OSM-N-295236850,Δενδρά,Dendra,quarter,Μάνεσης,Ναυπλιέων,OTA-SET-08407,OTA-MUN-00172,37.655523,22.827950
+OSM-N-7510981668,Αγία Σωτήρα,Agia Sotira,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.624286,22.714192
+OSM-N-7569509330,Άγιος Βασίλειος,Agios Vasileios,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.628352,22.737881
+OSM-N-7569509328,Αϊ-Γιάννης,Ai-Giannis,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.636863,22.722959
+OSM-W-802732712,Γεφύρια,Gefyria,quarter,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.629347,22.732312
+OSM-N-7504735593,Γούβα,Gouva,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.635638,22.726673
+OSM-N-7968984822,Κόμβος Μαλαχιά,Komvos Malachia,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.674258,22.719340
+OSM-W-802692699,Λαγκαδιανά,Langadiana,quarter,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.630712,22.716585
+OSM-N-9860611342,Μπάθρα,Bathra,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.660277,22.710461
+OSM-N-3268751952,Νέες Εργατικές Κατοικίες,Nees Ergatikes Katoikies,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.618083,22.716625
+OSM-N-7508946686,Νέος Κόσμος,Neos Kosmos,quarter,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.641513,22.733442
+OSM-N-3263942877,Ξηρόβρυση,Xirovrysi,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.619623,22.712493
+OSM-W-802701088,Παλιές Εργατικές Κατοικίες,Palies Ergatikes Katoikies,quarter,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.624328,22.730243
+OSM-N-7511181297,Παλιόπυργα,Paliopyrga,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.621160,22.721289
+OSM-N-7511321816,Πέντε Δρόμοι,Pente Dromoi,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.639374,22.730935
+OSM-N-9278891288,Πορτίτσες,Portitses,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.643726,22.718170
+OSM-N-7508629295,Συνοικισμός,Synoikismos,quarter,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.629084,22.718346
+OSM-N-7508946687,Τσαμέϊκα,Tsameika,quarter,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.634697,22.736846
+OSM-N-7518100511,Φυστικιές,Fystikies,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.648620,22.727842
+OSM-N-7511181298,Χαλέπα,Chalepa,neighbourhood,Άργος,Άργους - Μυκηνών,OTA-SET-08422,OTA-MUN-00173,37.619409,22.727093
+OSM-N-9834091053,Μπομπέικα,Bombeika,neighbourhood,Νέα Κίος,Άργους - Μυκηνών,OTA-SET-08496,OTA-MUN-00173,37.589586,22.753848
+OSM-N-9757646641,Τσολέϊκα,Tsoleika,neighbourhood,Επάνω Επίδαυρος,Επιδαύρου,OTA-SET-08517,OTA-MUN-00174,37.635386,23.142540
+OSM-N-1234961363,Παραλία Νέας Επιδαύρου,Paralia Neas Epidavrou,neighbourhood,Νέα Επίδαυρος,Επιδαύρου,OTA-SET-08522,OTA-MUN-00174,37.678744,23.150634
+OSM-N-8640410057,Ποδάρι,Podari,quarter,Ερμιόνη,Ερμιονίδας,OTA-SET-08561,OTA-MUN-00175,37.383795,23.219047
+OSM-N-9046306067,Καψοσπίτι,Kapsospiti,neighbourhood,Ηλιόκαστρο,Ερμιονίδας,OTA-SET-08566,OTA-MUN-00175,37.440523,23.290670
+OSM-N-14246137275,Διόνη,Dioni,neighbourhood,Κόρινθος,Κορινθίων,OTA-SET-08575,OTA-MUN-00176,37.939743,22.957158
+OSM-N-7618877140,Καραβοστάσι,Karavostasi,neighbourhood,Κόρινθος,Κορινθίων,OTA-SET-08575,OTA-MUN-00176,37.928353,22.870130
+OSM-N-11378087549,Ποσειδωνία,Poseidonia,neighbourhood,Κόρινθος,Κορινθίων,OTA-SET-08575,OTA-MUN-00176,37.946082,22.957981
+OSM-N-9469414823,Συνοικισμός,Synoikismos,quarter,Κόρινθος,Κορινθίων,OTA-SET-08575,OTA-MUN-00176,37.938282,22.946468
+OSM-N-14207952375,Νέες Εργατικές Κατοικίες,Nees Ergatikes Katoikies,neighbourhood,Γύθειο,Ανατολικής Μάνης,OTA-SET-08902,OTA-MUN-00183,36.761931,22.558818
+OSM-N-14207952374,Παλιές Εργατικές Κατοικίες,Palies Ergatikes Katoikies,neighbourhood,Γύθειο,Ανατολικής Μάνης,OTA-SET-08902,OTA-MUN-00183,36.763313,22.560444
+OSM-W-1462550868,Αμιγδαλίτσα,Amigdalitsa,neighbourhood,Βλαχιώτης,Ευρώτα,OTA-SET-09110,OTA-MUN-00185,36.861830,22.715527
+OSM-W-1462550869,Παλαιοβλαχιώτη,Palaiovlachioti,neighbourhood,Βλαχιώτης,Ευρώτα,OTA-SET-09110,OTA-MUN-00185,36.862627,22.709769
+OSM-N-3464449413,Πέρα Μεριά,Pera Meria,neighbourhood,Μολάοι,Μονεμβασίας,OTA-SET-09139,OTA-MUN-00186,36.800418,22.852273
+OSM-N-3464443205,Σπαναίικα,Spanaiika,neighbourhood,Μολάοι,Μονεμβασίας,OTA-SET-09139,OTA-MUN-00186,36.809604,22.852114
+OSM-N-4582881273,Ροβατσέικα,Rovatseika,neighbourhood,Παραλία,Μονεμβασίας,OTA-SET-09152,OTA-MUN-00186,36.971943,22.990811
+OSM-N-6772847192,Γαβριλέϊκα,Gavrileika,neighbourhood,Κυπαρίσσι,Μονεμβασίας,OTA-SET-09199,OTA-MUN-00186,36.960160,22.988393
+OSM-N-4582873670,Ηλιοπουλέικα,Iliopouleika,neighbourhood,Κυπαρίσσι,Μονεμβασίας,OTA-SET-09199,OTA-MUN-00186,36.961544,22.989875
+OSM-N-4510894547,Καστέλι,Kasteli,neighbourhood,Κυπαρίσσι,Μονεμβασίας,OTA-SET-09199,OTA-MUN-00186,36.964741,22.990972
+OSM-N-4582874744,Κολομβοτέικα,Kolomvoteika,neighbourhood,Κυπαρίσσι,Μονεμβασίας,OTA-SET-09199,OTA-MUN-00186,36.963315,22.988170
+OSM-N-4582932010,Κουτσέικα,Koutseika,neighbourhood,Κυπαρίσσι,Μονεμβασίας,OTA-SET-09199,OTA-MUN-00186,36.961575,22.988901
+OSM-N-4582886259,Ξυπολέικα,Xypoleika,neighbourhood,Κυπαρίσσι,Μονεμβασίας,OTA-SET-09199,OTA-MUN-00186,36.959381,22.989233
+OSM-N-4582870555,Προντζέικα,Prontzeika,neighbourhood,Κυπαρίσσι,Μονεμβασίας,OTA-SET-09199,OTA-MUN-00186,36.961982,22.990025
+OSM-N-4569959550,Τσιγκαρέικα,Tsingareika,neighbourhood,Κυπαρίσσι,Μονεμβασίας,OTA-SET-09199,OTA-MUN-00186,36.963242,22.991218
+OSM-N-4582877575,Χαραμέικα,Charameika,neighbourhood,Μητρόπολη,Μονεμβασίας,OTA-SET-09201,OTA-MUN-00186,36.978883,22.990160
+OSM-W-1430316682,Μπιρμπίτα,Birmbita,neighbourhood,Ασπρόχωμα,Καλαμάτας,OTA-SET-09253,OTA-MUN-00187,37.042070,22.036680
+OSM-N-5058371970,Βελανιδιά (Φουρτζή),Velanidia (Fourtzi),quarter,Κρεμμύδια,Πύλου - Νέστορος,OTA-SET-09711,OTA-MUN-00191,36.990397,21.792768
+OSM-N-8568283748,Εργατικές Κατοικίες,Ergatikes Katoikies,neighbourhood,Φιλιατρά,Τριφυλίας,OTA-SET-09814,OTA-MUN-00192,37.162825,21.587175
+OSM-N-2852866604,Άγιος Αρτέμιος,Agios Artemios,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.960393,23.742542
+OSM-N-2096077632,Άγιος Ελευθέριος,Agios Eleftherios,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.019121,23.728387
+OSM-N-2852848458,Άγιος Ιωάννης,Agios Ioannis,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.956385,23.735377
+OSM-N-13518354445,Άγιος Λουκάς,Agios Loukas,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.013953,23.735292
+OSM-N-2096073378,Άγιος Νικόλαος,Agios Nikolaos,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.007618,23.728389
+OSM-N-952058759,Άγιος Παντελεήμονας,Agios Panteleimonas,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.996564,23.726957
+OSM-N-2096054980,Ακαδημία,Akadimia,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.980424,23.734762
+OSM-N-651910976,Ακαδημία Πλάτωνος,Akadimia Platonos,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.991917,23.709771
+OSM-N-2096058929,Ακρόπολη,Akropoli,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.968435,23.725556
+OSM-N-13518354446,Αλεπότρυπα,Alepotrypa,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.005948,23.743463
+OSM-N-2860206685,Αμπελόκηποι,Ambelokipoi,suburb,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.988651,23.760679
+OSM-N-3828340298,Αναφιώτικα,Anafiotika,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.972407,23.728133
+OSM-N-2850586604,Άνω Κυψέλη,Ano Kypseli,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.006272,23.749772
+OSM-N-2096215702,Άνω Πατήσια,Ano Patisia,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.021802,23.735202
+OSM-N-7134345712,Άνω Πετράλωνα,Ano Petralona,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.972184,23.713899
+OSM-N-2096223672,Αστεροσκοπείο,Asteroskopeio,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.973125,23.719985
+OSM-N-6126535283,Ασύρματος,Asyrmatos,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.968333,23.715772
+OSM-N-2850425852,Αττική,Attiki,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.996078,23.722419
+OSM-N-2096231631,Βοτανικός,Votanikos,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.980438,23.703273
+OSM-N-2852874603,Γαργαρέττα,Gargaretta,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.966057,23.726619
+OSM-N-2851314423,Γηροκομείο,Girokomeio,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.997386,23.764556
+OSM-N-2096164822,Γκάζι,Gazi,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.977825,23.713883
+OSM-N-13518354444,Γκράβα,Grava,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.013704,23.741993
+OSM-N-1234101968,Γκύζη,Gyzi,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.991445,23.746801
+OSM-R-7268017,Γουδή,Goudi,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.988010,23.776902
+OSM-N-6694615077,Δουργούτι,Dourgouti,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.953936,23.723182
+OSM-N-2100233137,Ελληνορώσων,Ellinoroson,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.997683,23.774666
+OSM-N-5714184646,Εξάρχεια,Exarcheia,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.986705,23.734873
+OSM-N-2100233138,Ερυθρός Σταυρός,Erythros Stavros,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.992187,23.770531
+OSM-N-2096194561,Θησείο,Thiseio,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.976610,23.717961
+OSM-N-11806027625,Θυμαράκια,Thymarakia,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.004257,23.723803
+OSM-N-2103445759,Ιλίσια,Ilisia,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.975425,23.754530
+OSM-N-2096215696,Κάτω Πατήσια,Kato Patisia,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.012146,23.732304
+OSM-N-7140416350,Κάτω Πετράλωνα,Kato Petralona,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.968970,23.705469
+OSM-N-2096172464,Κεραμεικός,Kerameikos,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.978730,23.719506
+OSM-N-6339637249,Κολοκυνθού,Kolokynthou,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.002081,23.711220
+OSM-N-661193231,Κολωνάκι,Kolonaki,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.976975,23.740814
+OSM-N-952125497,Κολωνός,Kolonos,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.996069,23.716221
+OSM-N-2096167765,Κουκάκι,Koukaki,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.963456,23.722023
+OSM-N-2096237809,Κουντουριώτικα,Kountouriotika,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.985335,23.754196
+OSM-N-2852872288,Κυνοσάργους,Kynosargous,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.962715,23.729772
+OSM-N-2096148667,Κυψέλη,Kypseli,suburb,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.002788,23.741422
+OSM-N-2850425847,Λόφος Σκουζέ,Lofos Skouze,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.999671,23.718066
+OSM-R-21586830,Λυκαβηττός,Lykavittos,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.985760,23.745489
+OSM-N-14131878626,Μακρυγιάννη,Makrygianni,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.968229,23.730230
+OSM-N-2096169267,Μεταξουργείο,Metaxourgeio,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.983150,23.718824
+OSM-N-11802576885,Μετς,Mets,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.966398,23.737001
+OSM-N-2096080283,Μοναστηράκι,Monastiraki,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.976431,23.725905
+OSM-N-2851316563,Μουσείο,Mouseio,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.990116,23.732966
+OSM-N-2850589831,Νέα Κυψέλη,Nea Kypseli,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.000403,23.746963
+OSM-N-5713973029,Νεάπολη,Neapoli,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.983688,23.738759
+OSM-N-6681611766,Νέος Κόσμος,Neos Kosmos,suburb,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.961696,23.729841
+OSM-N-2096082898,Ομόνοια,Omonoia,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.984183,23.728302
+OSM-N-6451400978,Παγκράτι,Pangrati,suburb,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.968953,23.746429
+OSM-N-11802576886,Πατήσια,Patisia,suburb,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.015742,23.735390
+OSM-N-11802576887,Πετράλωνα,Petralona,suburb,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.969118,23.709489
+OSM-N-2852911844,Πευκάκια,Pefkakia,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.983142,23.739463
+OSM-N-952120095,Πλάκα,Plaka,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.972850,23.730056
+OSM-N-2865047692,Πλατεία Αμερικής,Plateia Amerikis,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.002516,23.733106
+OSM-N-2850438680,Πλατεία Βάθης,Plateia Vathis,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.987170,23.726753
+OSM-N-2865028775,Πλατεία Κολιάτσου,Plateia Koliatsou,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.010064,23.734934
+OSM-N-649290090,Πολύγωνο,Polygono,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.996629,23.754111
+OSM-N-2850671028,Προμπονά,Prombona,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.030609,23.739242
+OSM-N-2852812247,Προφήτης Δανιήλ,Profitis Daniil,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.984298,23.712947
+OSM-N-2103461136,Προφήτης Ηλίας,Profitis Ilias,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.965621,23.749648
+OSM-W-200021162,Ρηγίλλης,Rigillis,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.973000,23.741450
+OSM-N-6670501308,Ριζούπολη,Rizoupoli,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.028994,23.741462
+OSM-N-7647533822,Ρουφ,Rouf,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.973585,23.704518
+OSM-N-952120189,Σεπόλια,Sepolia,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.006603,23.716642
+OSM-N-2850425873,Σταθμός Λαρίσης,Stathmos Larisis,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.991387,23.721453
+OSM-R-10593241,Συνοικία Άνω Πετραλώνων,Synoikia Ano Petralonon,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.970361,23.713614
+OSM-R-9401918,Συνοικία Γκύζη,Synoikia Gyzi,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.991888,23.747457
+OSM-R-10600989,Συνοικία Κάτω Πετραλώνων,Synoikia Kato Petralonon,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.972133,23.709820
+OSM-R-9396485,Συνοικία Κολοκυνθούς,Synoikia Kolokynthous,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.001276,23.711037
+OSM-R-9550288,Συνοικία Κολωνακίου,Synoikia Kolonakiou,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.978764,23.744410
+OSM-R-9883207,Συνοικία Νέου Κόσμου,Synoikia Neou Kosmou,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.961492,23.728983
+OSM-R-9553240,Συνοικία Παγκρατίου,Synoikia Pangratiou,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.970635,23.745829
+OSM-R-9403888,Συνοικία Πολυγώνου,Synoikia Polygonou,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.997253,23.753559
+OSM-R-9401392,Συνοικία Προφήτη Ηλία,Synoikia Profiti Ilia,suburb,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.965571,23.750265
+OSM-R-9870641,Συνοικία Ριζουπόλεως,Synoikia Rizoupoleos,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.025763,23.745930
+OSM-R-11231110,Συνοικία Ρουφ,Synoikia Rouf,quarter,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.979870,23.713654
+OSM-N-658612778,Τρείς Γέφυρες,Treis Gefyres,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,38.014684,23.719596
+OSM-N-2852835713,Φιλοπάππου,Filopappou,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.965536,23.715980
+OSM-N-2096026721,Ψυρρή,Psyrri,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.978421,23.724942
+OSM-W-1174589042,Monastiràki,Monastiràki,neighbourhood,Αθήνα,Αθηναίων,OTA-SET-09831,OTA-MUN-00193,37.975770,23.726266
+OSM-N-3070037155,Ζωοδόχος Πηγή,Zoodochos Pigi,neighbourhood,Βύρωνας,Βύρωνος,OTA-SET-09832,OTA-MUN-00194,37.955322,23.767002
+OSM-N-2852848445,Καρέας,Kareas,neighbourhood,Βύρωνας,Βύρωνος,OTA-SET-09832,OTA-MUN-00194,37.946041,23.769513
+OSM-N-2852856681,Νέα Ελβετία,Nea Elvetia,neighbourhood,Βύρωνας,Βύρωνος,OTA-SET-09832,OTA-MUN-00194,37.954346,23.760088
+OSM-N-5013944023,Αγία Ειρήνη,Agia Eirini,neighbourhood,Γαλάτσι,Γαλατσίου,OTA-SET-09833,OTA-MUN-00195,38.022413,23.756140
+OSM-N-5013944021,Ακτημόνων,Aktimonon,neighbourhood,Γαλάτσι,Γαλατσίου,OTA-SET-09833,OTA-MUN-00195,38.017302,23.758281
+OSM-N-5013934626,Καραγιαννέικα,Karagianneika,neighbourhood,Γαλάτσι,Γαλατσίου,OTA-SET-09833,OTA-MUN-00195,38.010344,23.753054
+OSM-N-5013944020,Κρητικά,Kritika,neighbourhood,Γαλάτσι,Γαλατσίου,OTA-SET-09833,OTA-MUN-00195,38.016148,23.747676
+OSM-N-2851244203,Λαμπρινή,Lambrini,neighbourhood,Γαλάτσι,Γαλατσίου,OTA-SET-09833,OTA-MUN-00195,38.022667,23.750267
+OSM-N-5013944022,Μενιδιάτικα,Menidiatika,neighbourhood,Γαλάτσι,Γαλατσίου,OTA-SET-09833,OTA-MUN-00195,38.013863,23.756829
+OSM-N-3043159351,Πανόραμα,Panorama,neighbourhood,Γαλάτσι,Γαλατσίου,OTA-SET-09833,OTA-MUN-00195,38.009239,23.760147
+OSM-N-5013944019,Περιβόλια,Perivolia,neighbourhood,Γαλάτσι,Γαλατσίου,OTA-SET-09833,OTA-MUN-00195,38.012268,23.748504
+OSM-N-3070032883,Καλυκοποιείο,Kalykopoieio,neighbourhood,Δάφνη,Δάφνης - Υμηττού,OTA-SET-09834,OTA-MUN-00196,37.951464,23.740714
+OSM-W-199802804,Άνω Ιλίσια,Ano Ilisia,neighbourhood,Ζωγράφος,Ζωγράφου,OTA-SET-09836,OTA-MUN-00197,37.973736,23.766442
+OSM-N-2336938307,Ζωγράφου,Zografou,suburb,Ζωγράφος,Ζωγράφου,OTA-SET-09836,OTA-MUN-00197,37.977393,23.770726
+OSM-N-8733728881,Πανόραμα - Αστυνομικά,Panorama - Astynomika,neighbourhood,Ηλιούπολη,Ηλιουπόλεως,OTA-SET-09837,OTA-MUN-00198,37.922895,23.762335
+OSM-N-14204288123,Εργατικές Κατοικίες Καισαριανής,Ergatikes Katoikies Kaisarianis,neighbourhood,Καισαριανή,Καισαριανής,OTA-SET-09838,OTA-MUN-00199,37.970840,23.753354
+OSM-N-2861741660,Κοσμάς Αιτωλός,Kosmas Aitolos,neighbourhood,Νέα Φιλαδέλφεια,Νέας Φιλαδελφείας - Νέας Χαλκηδόνος,OTA-SET-09840,OTA-MUN-00200,38.047052,23.738388
+OSM-W-1264645963,Μάδυτος,Madytos,neighbourhood,Νέα Φιλαδέλφεια,Νέας Φιλαδελφείας - Νέας Χαλκηδόνος,OTA-SET-09840,OTA-MUN-00200,38.046075,23.742119
+OSM-N-5020011312,Νέα Μάδυτος,Nea Madytos,neighbourhood,Νέα Φιλαδέλφεια,Νέας Φιλαδελφείας - Νέας Χαλκηδόνος,OTA-SET-09840,OTA-MUN-00200,38.042023,23.738314
+OSM-N-2850528827,Νησίδα,Nisida,neighbourhood,Νέα Φιλαδέλφεια,Νέας Φιλαδελφείας - Νέας Χαλκηδόνος,OTA-SET-09840,OTA-MUN-00200,38.046078,23.734949
+OSM-R-2960459,Αγία Ανάργυρη,Agia Anargyri,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.050970,23.804134
+OSM-N-2850456184,Αγία Φιλοθέη,Agia Filothei,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.030406,23.784536
+OSM-N-11177367054,Άγιοι Ανάργυροι,Agioi Anargyroi,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.051392,23.803701
+OSM-N-2320828830,Άγιος Θωμάς,Agios Thomas,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.039721,23.796464
+OSM-N-11177367053,Άγιος Νικόλαος,Agios Nikolaos,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.060351,23.802176
+OSM-N-11182938570,Ανάβρυτα,Anavryta,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.055402,23.815834
+OSM-R-2960426,Ειρήνη,Eirini,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.038608,23.785712
+OSM-N-11177367051,Εργατικές κατοικίες,Ergatikes katoikies,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.047051,23.800860
+OSM-R-2961091,Κεντρική Αμαρουσίου,Kentriki Amarousiou,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.058228,23.807609
+OSM-N-11177367055,Κοκκινιά,Kokkinia,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.049808,23.814652
+OSM-N-11182865911,Νέα Λέσβος,Nea Lesvos,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.055328,23.825716
+OSM-R-2966227,Νέα Λέσβος - Αγγελοπούλου,Nea Lesvos - Angelopoulou,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.057228,23.825858
+OSM-N-11176233821,Νέο Μαρούσι,Neo Marousi,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.040217,23.821414
+OSM-N-11177367052,Νέο τέρμα,Neo terma,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.054895,23.797711
+OSM-N-2285534876,Νεραντζιώτισσα,Nerantziotissa,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.047727,23.796208
+OSM-N-11177367050,Παράδεισος,Paradeisos,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.037286,23.802096
+OSM-R-2961188,Πολύδροσο,Polydroso,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.035081,23.812084
+OSM-N-3007314679,Πολύδροσο Αμαρουσίου,Polydroso Amarousiou,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.033120,23.808929
+OSM-R-2961095,Σορός,Soros,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.042856,23.813124
+OSM-R-2966193,Στούντιο Α,Stountio A,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.050069,23.824837
+OSM-N-2285538195,Σωρός,Soros,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.043011,23.811690
+OSM-N-2860231691,Ψαλίδι,Psalidi,neighbourhood,Μαρούσι,Αμαρουσίου,OTA-SET-09842,OTA-MUN-00201,38.048890,23.790274
+OSM-N-2852924222,Κοντόπευκο,Kontopefko,neighbourhood,Αγία Παρασκευή,Αγίας Παρασκευής,OTA-SET-09843,OTA-MUN-00202,38.018311,23.828323
+OSM-N-5077137503,Νέα Ζωή,Nea Zoi,neighbourhood,Αγία Παρασκευή,Αγίας Παρασκευής,OTA-SET-09843,OTA-MUN-00202,38.009026,23.819909
+OSM-N-2852912655,Πευκάκια,Pefkakia,neighbourhood,Αγία Παρασκευή,Αγίας Παρασκευής,OTA-SET-09843,OTA-MUN-00202,38.020742,23.841231
+OSM-N-2865048974,Τσακός,Tsakos,neighbourhood,Αγία Παρασκευή,Αγίας Παρασκευής,OTA-SET-09843,OTA-MUN-00202,38.001692,23.814290
+OSM-N-2852927701,Άνω Βριλήσσια,Ano Vrilissia,neighbourhood,Βριλήσσια,Βριλησσίων,OTA-SET-09844,OTA-MUN-00203,38.047071,23.846365
+OSM-N-2861729758,Νέο Ηράκλειο,Neo Irakleio,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-09845,OTA-MUN-00204,38.042189,23.772156
+OSM-N-13038302071,Παλαιό Ηράκλειο,Palaio Irakleio,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-09845,OTA-MUN-00204,38.061891,23.775283
+OSM-N-2861735815,Πράσινος Λόφος,Prasinos Lofos,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-09845,OTA-MUN-00204,38.051270,23.773641
+OSM-N-8977629828,Αδάμες,Adames,neighbourhood,Κηφισιά,Κηφισιάς,OTA-SET-09846,OTA-MUN-00205,38.099087,23.790995
+OSM-N-2851227451,Ηλιακό Χωριό,Iliako Chorio,neighbourhood,Πεύκη,Λυκόβρυσης - Πεύκης,OTA-SET-09849,OTA-MUN-00206,38.067247,23.790653
+OSM-N-2861736157,Καναπίτσα,Kanapitsa,neighbourhood,Μεταμόρφωση,Μεταμορφώσεως,OTA-SET-09851,OTA-MUN-00207,38.053179,23.758057
+OSM-N-3089443619,Μποφίλια,Bofilia,neighbourhood,Μεταμόρφωση,Μεταμορφώσεως,OTA-SET-09851,OTA-MUN-00207,38.066819,23.754208
+OSM-N-2320823406,Αλσούπολη,Alsoupoli,neighbourhood,Νέα Ιωνία,Νέας Ιωνίας,OTA-SET-09852,OTA-MUN-00208,38.035149,23.777126
+OSM-N-2861731438,Ελευθερούπολη,Eleftheroupoli,neighbourhood,Νέα Ιωνία,Νέας Ιωνίας,OTA-SET-09852,OTA-MUN-00208,38.041020,23.756144
+OSM-N-2861728267,Ινέπολη,Inepoli,neighbourhood,Νέα Ιωνία,Νέας Ιωνίας,OTA-SET-09852,OTA-MUN-00208,38.037232,23.753196
+OSM-N-2860202947,Καλογρέζα,Kalogreza,neighbourhood,Νέα Ιωνία,Νέας Ιωνίας,OTA-SET-09852,OTA-MUN-00208,38.038534,23.765723
+OSM-N-2861717522,Νεάπολη,Neapoli,neighbourhood,Νέα Ιωνία,Νέας Ιωνίας,OTA-SET-09852,OTA-MUN-00208,38.033598,23.764160
+OSM-N-2860245609,Περισσός,Perissos,neighbourhood,Νέα Ιωνία,Νέας Ιωνίας,OTA-SET-09852,OTA-MUN-00208,38.032682,23.753445
+OSM-N-2861728486,Πευκάκια,Pefkakia,neighbourhood,Νέα Ιωνία,Νέας Ιωνίας,OTA-SET-09852,OTA-MUN-00208,38.037098,23.748707
+OSM-N-5009824272,Σαφράμπολη,Saframboli,neighbourhood,Νέα Ιωνία,Νέας Ιωνίας,OTA-SET-09852,OTA-MUN-00208,38.035799,23.758204
+OSM-N-10099560630,Καλλιθέα,Kallithea,quarter,Πεντέλη,Πεντέλης,OTA-SET-09857,OTA-MUN-00210,38.043571,23.880447
+OSM-N-2851310875,Φάρος,Faros,neighbourhood,Νέο Ψυχικό,Φιλοθέης - Ψυχικού,OTA-SET-09860,OTA-MUN-00211,38.004143,23.775501
+OSM-N-3441529431,Άνω Χαλάνδρι,Ano Chalandri,neighbourhood,Χαλάνδρι,Χαλανδρίου,OTA-SET-09862,OTA-MUN-00212,38.022499,23.806594
+OSM-N-3441523845,Κάτω Χαλάνδρι,Kato Chalandri,neighbourhood,Χαλάνδρι,Χαλανδρίου,OTA-SET-09862,OTA-MUN-00212,38.010792,23.795459
+OSM-N-3441529434,Μεταμόρφωση,Metamorfosi,neighbourhood,Χαλάνδρι,Χαλανδρίου,OTA-SET-09862,OTA-MUN-00212,38.025530,23.826489
+OSM-N-3441529430,Νέο Χαλάνδρι,Neo Chalandri,neighbourhood,Χαλάνδρι,Χαλανδρίου,OTA-SET-09862,OTA-MUN-00212,38.016327,23.811551
+OSM-N-3441529432,Πολύδροσο Χαλανδρίου,Polydroso Chalandriou,neighbourhood,Χαλάνδρι,Χαλανδρίου,OTA-SET-09862,OTA-MUN-00212,38.028244,23.802560
+OSM-N-2850698049,Σίδερα,Sidera,neighbourhood,Χαλάνδρι,Χαλανδρίου,OTA-SET-09862,OTA-MUN-00212,38.022586,23.793803
+OSM-N-3043427943,Συνοικισμός,Synoikismos,neighbourhood,Χαλάνδρι,Χαλανδρίου,OTA-SET-09862,OTA-MUN-00212,38.026251,23.792866
+OSM-N-3441516327,Τρίγωνο Αγίας Βαρβάρας,Trigono Agias Varvaras,neighbourhood,Χαλάνδρι,Χαλανδρίου,OTA-SET-09862,OTA-MUN-00212,38.015698,23.787780
+OSM-N-3441529433,Φραγκοκκλησιά,Frangokklisia,neighbourhood,Χαλάνδρι,Χαλανδρίου,OTA-SET-09862,OTA-MUN-00212,38.028176,23.818417
+OSM-N-2850545449,Άγιος Βασίλειος,Agios Vasileios,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.017668,23.684738
+OSM-N-2850541906,Άγιος Ιερόθεος,Agios Ierotheos,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.027422,23.682612
+OSM-N-2850403167,Ανθούπολη,Anthoupoli,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.024318,23.688521
+OSM-N-2850542653,Άσπρα Χώματα,Aspra Chomata,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.022619,23.680633
+OSM-N-2850548542,Λόφος Αξιωματικών,Lofos Axiomatikon,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.009032,23.679576
+OSM-N-4545369258,Μάσχα,Mascha,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.011392,23.691192
+OSM-N-668114233,Μπουρνάζι,Bournazi,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.014796,23.706349
+OSM-N-2850545450,Νέα Ζωή,Nea Zoi,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.016699,23.672767
+OSM-N-2851131979,Νέα Κολοκυνθού,Nea Kolokynthou,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.005776,23.706814
+OSM-N-660437659,Τσαλαβούτα,Tsalavouta,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.000054,23.697051
+OSM-N-2850539236,Χρυσούπολη,Chrysoupoli,neighbourhood,Περιστέρι,Περιστερίου,OTA-SET-09863,OTA-MUN-00213,38.026719,23.675356
+OSM-N-2850526688,Ανάκασα,Anakasa,neighbourhood,Άγιοι Ανάργυροι,Αγίων Αναργύρων - Καματερού,OTA-SET-09865,OTA-MUN-00215,38.036950,23.728917
+OSM-N-2850528109,Άνω Ανάκασα,Ano Anakasa,neighbourhood,Άγιοι Ανάργυροι,Αγίων Αναργύρων - Καματερού,OTA-SET-09865,OTA-MUN-00215,38.049060,23.732893
+OSM-N-2850489642,Μυκονιάτικα,Mykoniatika,neighbourhood,Άγιοι Ανάργυροι,Αγίων Αναργύρων - Καματερού,OTA-SET-09865,OTA-MUN-00215,38.018291,23.716463
+OSM-N-2850547039,Τσούμπα,Tsoumba,neighbourhood,Άγιοι Ανάργυροι,Αγίων Αναργύρων - Καματερού,OTA-SET-09865,OTA-MUN-00215,38.026804,23.716037
+OSM-N-2850577695,Άγιος Νικόλαος,Agios Nikolaos,neighbourhood,Καματερό,Αγίων Αναργύρων - Καματερού,OTA-SET-09866,OTA-MUN-00215,38.048467,23.696662
+OSM-N-2850583245,Άγιος Τρύφων,Agios Tryfon,neighbourhood,Καματερό,Αγίων Αναργύρων - Καματερού,OTA-SET-09866,OTA-MUN-00215,38.051892,23.703500
+OSM-N-2858029105,Ανθοκηπουροί,Anthokipouroi,neighbourhood,Καματερό,Αγίων Αναργύρων - Καματερού,OTA-SET-09866,OTA-MUN-00215,38.049965,23.702704
+OSM-N-2858026484,Γεροβουνό,Gerovouno,neighbourhood,Καματερό,Αγίων Αναργύρων - Καματερού,OTA-SET-09866,OTA-MUN-00215,38.053429,23.723581
+OSM-N-2850533810,Νέα Ολυμπία,Nea Olymbia,neighbourhood,Καματερό,Αγίων Αναργύρων - Καματερού,OTA-SET-09866,OTA-MUN-00215,38.052764,23.694151
+OSM-N-653477999,Ελαιώνας,Elaionas,neighbourhood,Αιγάλεω,Αιγάλεω,OTA-SET-09867,OTA-MUN-00216,37.988993,23.691304
+OSM-N-3070055557,Ιεράπολη,Ierapoli,neighbourhood,Αιγάλεω,Αιγάλεω,OTA-SET-09867,OTA-MUN-00216,37.992050,23.674941
+OSM-N-2850618854,Σωτηράκη,Sotiraki,neighbourhood,Αιγάλεω,Αιγάλεω,OTA-SET-09867,OTA-MUN-00216,37.998371,23.688629
+OSM-N-2850571070,Άγιος Φανούριος,Agios Fanourios,neighbourhood,Ίλιον,Ιλίου,OTA-SET-09868,OTA-MUN-00217,38.023932,23.711835
+OSM-N-2858024083,Εργατικές Κατοικίες Ιλίου,Ergatikes Katoikies Iliou,neighbourhood,Ίλιον,Ιλίου,OTA-SET-09868,OTA-MUN-00217,38.045606,23.725541
+OSM-N-2850426731,Ζωοδόχος Πηγή,Zoodochos Pigi,neighbourhood,Ίλιον,Ιλίου,OTA-SET-09868,OTA-MUN-00217,38.024041,23.700547
+OSM-N-2850411270,Μιχελή,Micheli,neighbourhood,Ίλιον,Ιλίου,OTA-SET-09868,OTA-MUN-00217,38.038837,23.701105
+OSM-N-2850405221,Παλατιανή,Palatiani,neighbourhood,Ίλιον,Ιλίου,OTA-SET-09868,OTA-MUN-00217,38.030959,23.691708
+OSM-N-2850400033,Πολυτέκνων,Polyteknon,neighbourhood,Ίλιον,Ιλίου,OTA-SET-09868,OTA-MUN-00217,38.028868,23.701744
+OSM-N-2850530853,Ραδιοφωνία,Radiofonia,neighbourhood,Ίλιον,Ιλίου,OTA-SET-09868,OTA-MUN-00217,38.040536,23.710372
+OSM-N-2850408446,Ριμινιτών,Riminiton,neighbourhood,Ίλιον,Ιλίου,OTA-SET-09868,OTA-MUN-00217,38.035823,23.711336
+OSM-N-2851151025,Φλέβα,Fleva,neighbourhood,Ίλιον,Ιλίου,OTA-SET-09868,OTA-MUN-00217,38.030118,23.714309
+OSM-N-2850398936,Αγία Τριάδα - Πεύκα Βέρδη,Agia Triada - Pefka Verdi,neighbourhood,Πετρούπολη,Πετρουπόλεως,OTA-SET-09869,OTA-MUN-00218,38.039867,23.671160
+OSM-N-2850408197,Άγιος Δημήτριος,Agios Dimitrios,neighbourhood,Πετρούπολη,Πετρουπόλεως,OTA-SET-09869,OTA-MUN-00218,38.043107,23.684742
+OSM-W-42699612,Άνω Πετρούπολη,Ano Petroupoli,neighbourhood,Πετρούπολη,Πετρουπόλεως,OTA-SET-09869,OTA-MUN-00218,38.045329,23.679322
+OSM-N-2850399822,Κηπούπολη,Kipoupoli,neighbourhood,Πετρούπολη,Πετρουπόλεως,OTA-SET-09869,OTA-MUN-00218,38.034078,23.679001
+OSM-N-2850400042,Νησάκι,Nisaki,neighbourhood,Πετρούπολη,Πετρουπόλεως,OTA-SET-09869,OTA-MUN-00218,38.033687,23.686361
+OSM-N-2850338464,Πανόραμα,Panorama,neighbourhood,Πετρούπολη,Πετρουπόλεως,OTA-SET-09869,OTA-MUN-00218,38.047543,23.690602
+OSM-N-2850620115,Δάσος,Dasos,quarter,Χαϊδάρι,Χαϊδαρίου,OTA-SET-09870,OTA-MUN-00219,38.016566,23.648979
+OSM-N-2864211406,Δαφνί,Dafni,neighbourhood,Χαϊδάρι,Χαϊδαρίου,OTA-SET-09870,OTA-MUN-00219,38.016001,23.635358
+OSM-N-4322779013,Skaramangas Camp,Skaramangas Camp,suburb,Σκαραμαγκάς,Χαϊδαρίου,OTA-SET-09871,OTA-MUN-00219,38.014471,23.595813
+OSM-N-2774128108,Αγία Ελεούσα,Agia Eleousa,neighbourhood,Καλλιθέα,Καλλιθέας,OTA-SET-09872,OTA-MUN-00220,37.952853,23.694178
+OSM-N-2774128117,Λόφος Σικελίας,Lofos Sikelias,neighbourhood,Καλλιθέα,Καλλιθέας,OTA-SET-09872,OTA-MUN-00220,37.959580,23.716903
+OSM-N-3070042882,Λόφος Φιλαρέτου,Lofos Filaretou,neighbourhood,Καλλιθέα,Καλλιθέας,OTA-SET-09872,OTA-MUN-00220,37.949669,23.696246
+OSM-N-2730655556,Τζιτζιφιές,Tzitzifies,neighbourhood,Καλλιθέα,Καλλιθέας,OTA-SET-09872,OTA-MUN-00220,37.943091,23.685398
+OSM-N-2774128124,Χαροκόπου,Charokopou,neighbourhood,Καλλιθέα,Καλλιθέας,OTA-SET-09872,OTA-MUN-00220,37.958717,23.706889
+OSM-N-11771605157,Ανθέων,Antheon,neighbourhood,Άγιος Δημήτριος,Αγίου Δημητρίου,OTA-SET-09873,OTA-MUN-00221,37.938237,23.740591
+OSM-N-11771605156,Ασύρματος,Asyrmatos,neighbourhood,Άγιος Δημήτριος,Αγίου Δημητρίου,OTA-SET-09873,OTA-MUN-00221,37.932368,23.722508
+OSM-N-11886464174,Μεσονήσι,Mesonisi,neighbourhood,Άγιος Δημήτριος,Αγίου Δημητρίου,OTA-SET-09873,OTA-MUN-00221,37.931535,23.730243
+OSM-N-11771605155,Χαραυγή,Charavgi,neighbourhood,Άγιος Δημήτριος,Αγίου Δημητρίου,OTA-SET-09873,OTA-MUN-00221,37.944468,23.741047
+OSM-N-6863857499,Άλιμος,Alimos,suburb,Καλαμάκι,Αλίμου,OTA-SET-09874,OTA-MUN-00222,37.911212,23.713107
+OSM-N-11771605158,Άνω Καλαμάκι,Ano Kalamaki,quarter,Καλαμάκι,Αλίμου,OTA-SET-09874,OTA-MUN-00222,37.917507,23.734256
+OSM-N-2860196951,Κεφαλλήνων,Kefallinon,neighbourhood,Καλαμάκι,Αλίμου,OTA-SET-09874,OTA-MUN-00222,37.905686,23.727969
+OSM-N-3070041570,Κυθηρίων,Kythirion,neighbourhood,Καλαμάκι,Αλίμου,OTA-SET-09874,OTA-MUN-00222,37.909804,23.734297
+OSM-N-2857995502,Τράχωνες,Trachones,neighbourhood,Καλαμάκι,Αλίμου,OTA-SET-09874,OTA-MUN-00222,37.923483,23.741689
+OSM-N-3070067758,Αιξωνή,Aixoni,neighbourhood,Γλυφάδα,Γλυφάδας,OTA-SET-09875,OTA-MUN-00223,37.861317,23.766139
+OSM-N-5682783917,Άνω Γλυφάδα,Ano Glyfada,quarter,Γλυφάδα,Γλυφάδας,OTA-SET-09875,OTA-MUN-00223,37.881465,23.765690
+OSM-N-3070049305,Ευρυάλη,Evryali,neighbourhood,Γλυφάδα,Γλυφάδας,OTA-SET-09875,OTA-MUN-00223,37.883768,23.748766
+OSM-N-5682783916,Πανιωνία,Panionia,neighbourhood,Γλυφάδα,Γλυφάδας,OTA-SET-09875,OTA-MUN-00223,37.875812,23.755039
+OSM-N-5682798758,Πυρνάρι,Pyrnari,neighbourhood,Γλυφάδα,Γλυφάδας,OTA-SET-09875,OTA-MUN-00223,37.869214,23.761928
+OSM-N-3069910099,Τερψιθέα,Terpsithea,neighbourhood,Γλυφάδα,Γλυφάδας,OTA-SET-09875,OTA-MUN-00223,37.901840,23.770941
+OSM-N-6090648925,Αγία Παρασκευή,Agia Paraskevi,neighbourhood,Αργυρούπολη,Ελληνικού - Αργυρούπολης,OTA-SET-09876,OTA-MUN-00224,37.904762,23.742268
+OSM-N-3070065069,Νέα Αλεξάνδρεια,Nea Alexandreia,neighbourhood,Αργυρούπολη,Ελληνικού - Αργυρούπολης,OTA-SET-09876,OTA-MUN-00224,37.909410,23.740501
+OSM-N-5595261463,Πατητήρι,Patitiri,neighbourhood,Αργυρούπολη,Ελληνικού - Αργυρούπολης,OTA-SET-09876,OTA-MUN-00224,37.909481,23.761019
+OSM-N-11771605160,Κάτω Ελληνικό,Kato Elliniko,neighbourhood,Ελληνικό,Ελληνικού - Αργυρούπολης,OTA-SET-09877,OTA-MUN-00224,37.883728,23.730211
+OSM-N-11771605159,Σούρμενα,Sourmena,neighbourhood,Ελληνικό,Ελληνικού - Αργυρούπολης,OTA-SET-09877,OTA-MUN-00224,37.892009,23.756127
+OSM-N-5971962033,Αγία Βαρβάρα,Agia Varvara,neighbourhood,Παλαιό Φάληρο,Παλαιού Φαλήρου,OTA-SET-09881,OTA-MUN-00227,37.922455,23.717376
+OSM-N-2774128113,Αμφιθέα,Amfithea,neighbourhood,Παλαιό Φάληρο,Παλαιού Φαλήρου,OTA-SET-09881,OTA-MUN-00227,37.938709,23.698361
+OSM-N-5971962034,Κοψαχείλα,Kopsacheila,neighbourhood,Παλαιό Φάληρο,Παλαιού Φαλήρου,OTA-SET-09881,OTA-MUN-00227,37.925229,23.722589
+OSM-N-5971964975,Μπάτης,Batis,neighbourhood,Παλαιό Φάληρο,Παλαιού Φαλήρου,OTA-SET-09881,OTA-MUN-00227,37.922489,23.695622
+OSM-N-5971967426,Παλμύρα,Palmyra,neighbourhood,Παλαιό Φάληρο,Παλαιού Φαλήρου,OTA-SET-09881,OTA-MUN-00227,37.924689,23.692597
+OSM-N-5971963466,Πικροδάφνη,Pikrodafni,neighbourhood,Παλαιό Φάληρο,Παλαιού Φαλήρου,OTA-SET-09881,OTA-MUN-00227,37.922210,23.703379
+OSM-N-5713930413,Τροκαντερό,Trokantero,neighbourhood,Παλαιό Φάληρο,Παλαιού Φαλήρου,OTA-SET-09881,OTA-MUN-00227,37.931346,23.690064
+OSM-N-5713930414,Φλοίσβος,Floisvos,neighbourhood,Παλαιό Φάληρο,Παλαιού Φαλήρου,OTA-SET-09881,OTA-MUN-00227,37.926208,23.692393
+OSM-N-4545352460,Κόκκινος Μύλος,Kokkinos Mylos,neighbourhood,Αχαρνές,Αχαρνών,OTA-SET-09882,OTA-MUN-00228,38.058143,23.737284
+OSM-N-12769000270,Μονομάτι,Monomati,neighbourhood,Αχαρνές,Αχαρνών,OTA-SET-09882,OTA-MUN-00228,38.092134,23.775973
+OSM-N-1953284267,Χαραυγή,Charavgi,neighbourhood,Αχαρνές,Αχαρνών,OTA-SET-09882,OTA-MUN-00228,38.071563,23.742140
+OSM-N-1153344614,Πανόραμα,Panorama,neighbourhood,Βούλα,Βάρης - Βούλας - Βουλιαγμένης,OTA-SET-09886,OTA-MUN-00229,37.857537,23.781919
+OSM-N-13236518402,Apollo Hills,Apollo Hills,neighbourhood,Βούλα,Βάρης - Βούλας - Βουλιαγμένης,OTA-SET-09886,OTA-MUN-00229,37.845102,23.777928
+OSM-N-2316795193,Βάρκιζα,Varkiza,suburb,Βάρη,Βάρης - Βούλας - Βουλιαγμένης,OTA-SET-09887,OTA-MUN-00229,37.822489,23.803808
+OSM-N-3070030862,Καβούρι,Kavouri,neighbourhood,Βουλιαγμένη,Βάρης - Βούλας - Βουλιαγμένης,OTA-SET-09888,OTA-MUN-00229,37.816959,23.774540
+OSM-N-3070021204,Λαιμός,Laimos,neighbourhood,Βουλιαγμένη,Βάρης - Βούλας - Βουλιαγμένης,OTA-SET-09888,OTA-MUN-00229,37.803795,23.770654
+OSM-N-9065841119,Κυπριανός,Kyprianos,quarter,Λαύριο,Λαυρεωτικής,OTA-SET-09904,OTA-MUN-00232,37.720512,24.050993
+OSM-N-8930870526,Νεάπολη,Neapoli,quarter,Λαύριο,Λαυρεωτικής,OTA-SET-09904,OTA-MUN-00232,37.710119,24.049321
+OSM-N-8930714269,Νυχτοχώρι,Nychtochori,quarter,Λαύριο,Λαυρεωτικής,OTA-SET-09904,OTA-MUN-00232,37.717988,24.058457
+OSM-N-9065820224,Σαντορινέϊκα,Santorineika,quarter,Λαύριο,Λαυρεωτικής,OTA-SET-09904,OTA-MUN-00232,37.718409,24.050103
+OSM-N-1337199529,Ζούμπερι,Zoumberi,suburb,Νέα Μάκρη,Μαραθώνος,OTA-SET-09992,OTA-MUN-00233,38.069351,23.992893
+OSM-N-4411670542,ΚΑΑΥ Αγίου Ανδρέα,KAAF Agiou Andrea,suburb,Νέα Μάκρη,Μαραθώνος,OTA-SET-09992,OTA-MUN-00233,38.058059,23.998345
+OSM-N-1337199512,Μάτι,Mati,suburb,Νέα Μάκρη,Μαραθώνος,OTA-SET-09992,OTA-MUN-00233,38.049322,23.992466
+OSM-N-2850701363,Γαργηττός,Gargittos,neighbourhood,Γέρακας,Παλλήνης,OTA-SET-10004,OTA-MUN-00236,38.021268,23.851324
+OSM-N-10099560631,Δέση,Desi,quarter,Γέρακας,Παλλήνης,OTA-SET-10004,OTA-MUN-00236,38.038007,23.868362
+OSM-N-358795016,Λεοντάριο,Leontario,suburb,Παλλήνη,Παλλήνης,OTA-SET-10006,OTA-MUN-00236,37.997411,23.873629
+OSM-N-4411670541,Στρατόπεδο Ραφήνα,Stratopedo Rafina,suburb,Ραφήνα,Ραφήνας - Πικερμίου,OTA-SET-10008,OTA-MUN-00237,38.007535,23.995510
+OSM-N-8640809590,Αίολος,Aiolos,neighbourhood,Ανάβυσσος,Σαρωνικού,OTA-SET-10014,OTA-MUN-00238,37.678708,23.943412
+OSM-N-8640809589,Απόλλων,Apollon,neighbourhood,Ανάβυσσος,Σαρωνικού,OTA-SET-10014,OTA-MUN-00238,37.679565,23.945436
+OSM-N-8074528237,Καταφυγή,Katafygi,quarter,Ανάβυσσος,Σαρωνικού,OTA-SET-10014,OTA-MUN-00238,37.680004,23.943861
+OSM-N-8640809588,Μαϊστράλι,Maistrali,neighbourhood,Ανάβυσσος,Σαρωνικού,OTA-SET-10014,OTA-MUN-00238,37.681147,23.943892
+OSM-N-6577660399,Αλκυονίδες,Alkyonides,neighbourhood,Σαρωνίδα,Σαρωνικού,OTA-SET-10020,OTA-MUN-00238,37.763279,23.903313
+OSM-N-6140346332,Νηρηίδες,Niriides,neighbourhood,Σαρωνίδα,Σαρωνικού,OTA-SET-10020,OTA-MUN-00238,37.753780,23.904250
+OSM-N-6138298095,"Οικισμός Αστικού Οικοδ. Συνετ. ""Η Υγεία""","Oikismos Astikou Oikod. Synet. ""I Ygeia""",neighbourhood,Σαρωνίδα,Σαρωνικού,OTA-SET-10020,OTA-MUN-00238,37.750990,23.920006
+OSM-N-12851829694,Αλώνια,Alonia,neighbourhood,Ωρωπός,Ωρωπού,OTA-SET-10040,OTA-MUN-00240,38.305859,23.760209
+OSM-N-4323529621,Καταυλισμός Μαλακάσας,Katavlismos Malakasas,neighbourhood,Μαλακάσα,Ωρωπού,OTA-SET-10057,OTA-MUN-00240,38.240148,23.779691
+OSM-N-2022351751,Ήμερος Τόπος,Imeros Topos,suburb,Ασπρόπυργος,Ασπροπύργου,OTA-SET-10076,OTA-MUN-00242,38.100779,23.563375
+OSM-N-8941691947,Νέα Ζωή,Nea Zoi,suburb,Ασπρόπυργος,Ασπροπύργου,OTA-SET-10076,OTA-MUN-00242,38.076141,23.636122
+OSM-N-2275994479,Νεράκι,Neraki,quarter,Βλυχάδα,Μεγαρέων,OTA-SET-10107,OTA-MUN-00244,38.023499,23.447262
+OSM-N-12245917304,Κάτω Βλυχάδα,Kato Vlychada,quarter,Νέα Πέραμος,Μεγαρέων,OTA-SET-10119,OTA-MUN-00244,38.014788,23.427893
+OSM-N-2275994478,Λουτρόπυργος,Loutropyrgos,quarter,Νέα Πέραμος,Μεγαρέων,OTA-SET-10119,OTA-MUN-00244,38.026832,23.467228
+OSM-N-2801670603,Άγιος Γεώργιος,Agios Georgios,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.088558,23.695383
+OSM-N-2801540071,Άγιος Ιωάννης,Agios Ioannis,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.088206,23.688042
+OSM-N-2804180172,Άγιος Νικόλαος,Agios Nikolaos,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.074456,23.698865
+OSM-N-2801540072,Δροσούπολη,Drosoupoli,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.088142,23.711164
+OSM-N-2806481592,Ζωφριά Ι,Zofria I,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.068273,23.704664
+OSM-N-2806481593,Ζωφριά ΙΙ,Zofria II,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.069752,23.691736
+OSM-N-2806481594,Ζωφριά ΙΙΙ,Zofria III,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.066640,23.681366
+OSM-N-2801540073,Λίμνη,Limni,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.083346,23.712700
+OSM-N-2736953291,Πανόραμα,Panorama,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.098347,23.688515
+OSM-N-2804180173,Τσουκλίδι,Tsouklidi,neighbourhood,Άνω Λιόσια,Φυλής,OTA-SET-10120,OTA-MUN-00245,38.079068,23.684303
+OSM-N-2672976988,Αγία Σοφία,Agia Sofia,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.956008,23.643005
+OSM-N-2716636974,Άγιος Βασίλειος,Agios Vasileios,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.930246,23.641949
+OSM-N-2707145516,Άγιος Διονύσιος,Agios Dionysios,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.949766,23.637144
+OSM-N-2718260282,Άγιος Νείλος,Agios Neilos,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.934342,23.635541
+OSM-N-2720059222,Απόλλωνας,Apollonas,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.953200,23.666493
+OSM-N-2707208872,Βρυώνη,Vryoni,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.937686,23.641520
+OSM-N-2710407078,Ευαγγελίστρια,Evangelistria,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.945261,23.654357
+OSM-N-3913960180,Ζέα (Πασαλιμάνι),Zea (Pasalimani),neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.938808,23.647538
+OSM-N-2672976990,Καλλίπολη,Kallipoli,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.929960,23.636507
+OSM-N-2673077146,Καμίνια,Kaminia,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.953479,23.658465
+OSM-N-2720059227,Καραβάς,Karavas,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.961289,23.648552
+OSM-N-2672976991,Καστέλλα,Kastella,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.940675,23.659299
+OSM-N-2861923914,Κοπή,Kopi,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.952267,23.630632
+OSM-N-2718260283,Λεύκα,Lefka,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.954261,23.651282
+OSM-N-2858021293,Λόφος Βώκου,Lofos Vokou,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.960782,23.644152
+OSM-N-2774128121,Μανιάτικα,Maniatika,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.959586,23.640360
+OSM-N-3913960255,Μικρολίμανο,Mikrolimano,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.938376,23.659484
+OSM-N-2673077148,Μυρτιδιώτισσα,Myrtidiotissa,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.944174,23.660588
+OSM-N-1702620963,Νέο Φάληρο,Neo Faliro,suburb,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.948571,23.667095
+OSM-N-2673077149,Παλαιά Κοκκινιά,Palaia Kokkinia,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.960971,23.653517
+OSM-N-2718260284,Παπαστράτος,Papastratos,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.951721,23.641720
+OSM-N-2672976992,Πειραϊκή,Peiraiki,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.930680,23.629867
+OSM-N-2672976993,Πηγάδα,Pigada,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.934312,23.640164
+OSM-N-2673077150,Προφήτης Ηλίας,Profitis Ilias,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.939501,23.654821
+OSM-N-2718295199,Ρετσίνα,Retsina,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.951754,23.647705
+OSM-N-2672976994,Ταμπούρια,Tambouria,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.958229,23.630613
+OSM-N-2707208875,Τερψιθέα,Terpsithea,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.940392,23.644646
+OSM-N-3913960256,Τρούμπα,Troumba,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.940807,23.642322
+OSM-N-2672976995,Υδραίικα,Ydraiika,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.935765,23.637940
+OSM-N-2672976996,Φρεαττύδα,Freattyda,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.933057,23.644406
+OSM-N-2672976997,Χατζηκυριάκειο,Chatzikyriakeio,neighbourhood,Πειραιάς,Πειραιώς,OTA-SET-10124,OTA-MUN-00246,37.936823,23.631486
+OSM-N-2718295197,Αμφιάλη,Amfiali,neighbourhood,Κερατσίνι,Κερατσινίου - Δραπετσώνας,OTA-SET-10126,OTA-MUN-00247,37.970601,23.619107
+OSM-N-2718295198,Ευγένεια,Evgeneia,neighbourhood,Κερατσίνι,Κερατσινίου - Δραπετσώνας,OTA-SET-10126,OTA-MUN-00247,37.958071,23.617312
+OSM-N-2718295200,Χαραυγή,Charavgi,neighbourhood,Κερατσίνι,Κερατσινίου - Δραπετσώνας,OTA-SET-10126,OTA-MUN-00247,37.951585,23.614666
+OSM-N-2718295196,Άγιος Φανούριος,Agios Fanourios,neighbourhood,Δραπετσώνα,Κερατσινίου - Δραπετσώνας,OTA-SET-10127,OTA-MUN-00247,37.947334,23.630040
+OSM-N-8571359395,Άνω Κορυδαλλός,Ano Korydallos,neighbourhood,Κορυδαλλός,Κορυδαλλού,OTA-SET-10128,OTA-MUN-00248,37.997202,23.643099
+OSM-N-2850613578,Νεάπολη,Neapoli,neighbourhood,Νίκαια,Νίκαιας - Αγίου Ιωάννη Ρέντη,OTA-SET-10129,OTA-MUN-00249,37.985077,23.631614
+OSM-N-2858017931,Νέο Ικόνιο,Neo Ikonio,neighbourhood,Πέραμα,Περάματος,OTA-SET-10131,OTA-MUN-00250,37.963534,23.605632
+OSM-N-2851407563,Ασκέλι,Askeli,quarter,Πόρος,Πόρου,OTA-SET-10278,OTA-MUN-00256,37.509963,23.471202
+OSM-N-2360267479,Ακλείδι,Akleidi,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.087475,26.565276
+OSM-N-2365763763,Άνω Χάλικας,Ano Chalikas,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.085413,26.550560
+OSM-N-2360262980,Βουναράκι,Vounaraki,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.102861,26.549295
+OSM-N-2360264934,Επάνω Σκάλα,Epano Skala,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.112440,26.554479
+OSM-N-2360263479,Καλλιθέα,Kallithea,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.095531,26.550380
+OSM-N-2365824567,ΚΑΡΑ ΤΕΠΕ,KARA TEPE,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.129526,26.542470
+OSM-N-2365766604,Κάτω Χάλικας,Kato Chalikas,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.089160,26.546563
+OSM-N-2360264116,Κιόσκι,Kioski,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.108244,26.561313
+OSM-N-2360266377,Λόφος Ξενία,Lofos Xenia,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.085430,26.569521
+OSM-N-2847735219,Μακρύς Γιαλός,Makrys Gialos,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.096551,26.555978
+OSM-N-2365763851,Μεσαίος Χάλικας,Mesaios Chalikas,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.087926,26.548328
+OSM-N-2365477484,ΠΟΤΑΜΟΣ,POTAMOS,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.105045,26.544245
+OSM-N-601101697,Πυργέλια,Pyrgelia,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.100249,26.549054
+OSM-N-2365771120,Ράχη,Rachi,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.082417,26.555549
+OSM-N-2365423252,Συνοικισμός,Synoikismos,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.113927,26.551157
+OSM-N-253791266,Χρυσομαλλούσα,Chrysomallousa,neighbourhood,Μυτιλήνη,Μυτιλήνης,OTA-SET-10325,OTA-MUN-00335,39.094515,26.557349
+OSM-N-2360267020,Ακρωτήρι,Akrotiri,neighbourhood,Βαρειά,Μυτιλήνης,OTA-SET-10326,OTA-MUN-00335,39.076310,26.572181
+OSM-N-2360266469,Βίγλα,Vigla,neighbourhood,Βαρειά,Μυτιλήνης,OTA-SET-10326,OTA-MUN-00335,39.076335,26.581483
+OSM-N-2365456909,ΚΟΥΚΟΣ,KOUKOS,neighbourhood,Αγία Μαρίνα,Μυτιλήνης,OTA-SET-10329,OTA-MUN-00335,39.064263,26.574525
+OSM-N-2407546674,Κουντουρουδιά,Kountouroudia,neighbourhood,Λουτρά,Μυτιλήνης,OTA-SET-10337,OTA-MUN-00335,39.045592,26.518137
+OSM-N-6779114342,Κατσούνι,Katsouni,neighbourhood,Σάμος,Ανατολικής Σάμου,OTA-SET-10693,OTA-MUN-00337,37.759346,26.972316
+OSM-N-6779114341,Μελεμενέικα,Melemeneika,neighbourhood,Σάμος,Ανατολικής Σάμου,OTA-SET-10693,OTA-MUN-00337,37.758718,26.975118
+OSM-N-12230533404,Ευαγγελίστρια,Evangelistria,neighbourhood,Χίος,Χίου,OTA-SET-10814,OTA-MUN-00265,38.363980,26.138272
+OSM-N-2688546888,Άγιος Κωνσταντίνος,Agios Konstantinos,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.431706,24.933481
+OSM-N-1844838132,Βαπόρια,Vaporia,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.447435,24.947557
+OSM-N-1845431680,Βροντάδο,Vrontado,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.447838,24.942595
+OSM-N-2684104757,Δήλι,Dili,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.449901,24.941565
+OSM-N-2685145120,Δόξα,Doxa,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.451696,24.947603
+OSM-N-2685121637,Εργατικές Κατοικίες,Ergatikes Katoikies,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.445959,24.936585
+OSM-N-2685138301,Καμίνια,Kaminia,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.441719,24.932713
+OSM-N-2685106697,Λιβοχώρι,Livochori,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.450405,24.945873
+OSM-N-2685104384,Μύλοι,Myloi,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.446994,24.948574
+OSM-N-2687094596,Νεάπολη,Neapoli,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.441197,24.935672
+OSM-N-2682216758,Νησάκι,Nisaki,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.441537,24.945507
+OSM-N-2684107734,Ταξιάρχης,Taxiarchis,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.445049,24.933795
+OSM-N-6312216175,Φλέβα,Fleva,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.444258,24.932721
+OSM-N-2685081243,Φύλακας,Fylakas,neighbourhood,Ερμούπολη,Σύρου - Ερμούπολης,OTA-SET-10973,OTA-MUN-00268,37.436889,24.929408
+OSM-N-3454709740,Χώνες,Chones,neighbourhood,Μάννα,Σύρου - Ερμούπολης,OTA-SET-10976,OTA-MUN-00268,37.417695,24.948782
+OSM-N-11417835498,Μετόχι,Metochi,neighbourhood,Βαθύς,Καλυμνίων,OTA-SET-11183,OTA-MUN-00275,36.983211,26.999078
+OSM-N-11413627859,Πλάτανος,Platanos,neighbourhood,Βαθύς,Καλυμνίων,OTA-SET-11183,OTA-MUN-00275,36.980692,27.007414
+OSM-N-11413627854,Ρίνα,Rina,neighbourhood,Βαθύς,Καλυμνίων,OTA-SET-11183,OTA-MUN-00275,36.974956,27.025730
+OSM-N-311472326,Ελιές,Elies,neighbourhood,Πάνορμος,Καλυμνίων,OTA-SET-11194,OTA-MUN-00275,36.976541,26.935980
+OSM-N-4584337899,Skinari,Skinari,neighbourhood,Λουτρά,Κύθνου,OTA-SET-11375,OTA-MUN-00284,37.445630,24.427501
+OSM-N-451583424,Αμπάβρης,Ambavris,suburb,Κως,Κω,OTA-SET-11389,OTA-MUN-00285,36.884866,27.284730
+OSM-N-13246793517,Κακό Πρινάρι,Kako Prinari,neighbourhood,Κως,Κω,OTA-SET-11389,OTA-MUN-00285,36.885292,27.293829
+OSM-N-4603307468,Λαγκάδα,Langada,neighbourhood,Κως,Κω,OTA-SET-11389,OTA-MUN-00285,36.888481,27.280940
+OSM-N-4603319842,Πλατεία Διαγόρα,Plateia Diagora,neighbourhood,Κως,Κω,OTA-SET-11389,OTA-MUN-00285,36.891438,27.285848
+OSM-W-881072447,Φωκαλια,Fokalia,quarter,Κως,Κω,OTA-SET-11389,OTA-MUN-00285,36.890756,27.231990
+OSM-W-408269977,Σελβερι,Selveri,quarter,Ζηπάρι,Κω,OTA-SET-11390,OTA-MUN-00285,36.887805,27.209399
+OSM-N-4592036865,Άγιος Γεώργιος,Agios Georgios,neighbourhood,Πυλί,Κω,OTA-SET-11396,OTA-MUN-00285,36.849428,27.160633
+OSM-N-4592032033,Άγιος Νικόλαος,Agios Nikolaos,neighbourhood,Πυλί,Κω,OTA-SET-11396,OTA-MUN-00285,36.842212,27.157586
+OSM-N-4592037838,Πηγή,Pigi,neighbourhood,Πυλί,Κω,OTA-SET-11396,OTA-MUN-00285,36.841620,27.153402
+OSM-N-4592035656,Ταπαχανά,Tapachana,neighbourhood,Πυλί,Κω,OTA-SET-11396,OTA-MUN-00285,36.844077,27.154405
+OSM-N-2928336197,Κάστρο,Kastro,neighbourhood,Μήλος,Μήλου,OTA-SET-11417,OTA-MUN-00287,36.745743,24.421778
+OSM-N-2963714581,Πίσω Πλάκα,Piso Plaka,neighbourhood,Μήλος,Μήλου,OTA-SET-11417,OTA-MUN-00287,36.742108,24.422739
+OSM-N-2990867829,Βούρλα,Vourla,neighbourhood,Αδάμας,Μήλου,OTA-SET-11431,OTA-MUN-00287,36.722142,24.459858
+OSM-N-2990867827,Νεοχώρι,Neochori,neighbourhood,Αδάμας,Μήλου,OTA-SET-11431,OTA-MUN-00287,36.726737,24.451641
+OSM-N-3592619813,Περιβόλια,Perivolia,neighbourhood,Αδάμας,Μήλου,OTA-SET-11431,OTA-MUN-00287,36.726087,24.457960
+OSM-N-1846318776,Καρόδρομος,Karodromos,neighbourhood,Τριοβασάλος,Μήλου,OTA-SET-11435,OTA-MUN-00287,36.741067,24.432378
+OSM-N-1861569865,Κατήφορα,Katifora,neighbourhood,Τριοβασάλος,Μήλου,OTA-SET-11435,OTA-MUN-00287,36.736166,24.442474
+OSM-N-2928105195,Πελεκούδα,Pelekouda,neighbourhood,Απολλώνια,Μήλου,OTA-SET-11438,OTA-MUN-00287,36.767138,24.523512
+OSM-N-2738153061,Βάτος,Vatos,neighbourhood,Τρυπητή,Μήλου,OTA-SET-11447,OTA-MUN-00287,36.736876,24.432767
+OSM-N-2964816703,Κληματοβούνι,Klimatovouni,neighbourhood,Τρυπητή,Μήλου,OTA-SET-11447,OTA-MUN-00287,36.733791,24.428517
+OSM-N-2964816704,Λίμνη,Limni,neighbourhood,Τρυπητή,Μήλου,OTA-SET-11447,OTA-MUN-00287,36.740014,24.425946
+OSM-N-9841725913,Κάμπος,Kambos,neighbourhood,Κίμωλος,Κιμώλου,OTA-SET-11454,OTA-MUN-00288,36.792819,24.574721
+OSM-N-9841725914,Κάστρο,Kastro,neighbourhood,Κίμωλος,Κιμώλου,OTA-SET-11454,OTA-MUN-00288,36.791834,24.574593
+OSM-N-3696610087,Αλευκάντρα,Alefkantra,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.445510,25.326164
+OSM-N-3696514259,Αμυγδαλίδι,Amygdalidi,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.451588,25.339837
+OSM-N-3696543977,Αργύραινα,Argyraina,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.447218,25.339129
+OSM-N-3696514278,Βόθωνας,Vothonas,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.448870,25.345268
+OSM-N-3710063716,Βούγλι,Vougli,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.441351,25.335437
+OSM-N-3696514279,Βρύση,Vrysi,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.434931,25.331415
+OSM-N-3696610095,Γιαλός,Gialos,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.447311,25.327880
+OSM-N-3696514264,Γλάστρος,Glastros,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.429738,25.333308
+OSM-N-3696514263,Δρακούρι,Drakouri,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.455681,25.342681
+OSM-N-3696514262,Δραφάκι,Drafaki,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.438567,25.333844
+OSM-N-3696840128,Ευαγγελιστράκι,Evangelistraki,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.449206,25.335605
+OSM-N-3704497210,Καμαλαύκα,Kamalafka,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.440695,25.340922
+OSM-N-3696514265,Καμινάκια,Kaminakia,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.451230,25.331900
+OSM-N-3696514266,Κανάλια,Kanalia,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.435761,25.307333
+OSM-N-3696514267,Καντούνια,Kantounia,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.475978,25.345118
+OSM-N-3699630409,Λαγκάδα,Langada,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.434326,25.335640
+OSM-N-3696514273,Μεγάλη Άμμος,Megali Ammos,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.438155,25.326908
+OSM-N-9094421623,Μικρή Βενετία,Mikri Venetia,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.446739,25.325902
+OSM-N-3696514276,Σκαλάδο,Skalado,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.432639,25.341818
+OSM-N-3696514277,Ταγκού,Tangou,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.456554,25.329324
+OSM-N-3696610089,Φάμπρικα,Fambrika,neighbourhood,Μύκονος,Μυκόνου,OTA-SET-11497,OTA-MUN-00291,37.442380,25.327854
+OSM-N-3696514258,Αλεομάντρα,Aleomantra,neighbourhood,Άγιος Ιωάννης Διακόφτης,Μυκόνου,OTA-SET-11498,OTA-MUN-00291,37.409874,25.307948
+OSM-N-3702192268,Άνω Διακόφτης,Ano Diakoftis,neighbourhood,Άγιος Ιωάννης Διακόφτης,Μυκόνου,OTA-SET-11498,OTA-MUN-00291,37.429770,25.303562
+OSM-N-3705032987,Γλυφάδι,Glyfadi,neighbourhood,Άγιος Ιωάννης Διακόφτης,Μυκόνου,OTA-SET-11498,OTA-MUN-00291,37.408962,25.311522
+OSM-N-3696514275,Παραδείσια,Paradeisia,neighbourhood,Άγιος Στέφανος,Μυκόνου,OTA-SET-11499,OTA-MUN-00291,37.475767,25.321916
+OSM-N-3696514257,Άγιος Λάζαρος,Agios Lazaros,neighbourhood,Ορνός,Μυκόνου,OTA-SET-11506,OTA-MUN-00291,37.417683,25.331049
+OSM-N-3696514268,Κόρφος,Korfos,neighbourhood,Ορνός,Μυκόνου,OTA-SET-11506,OTA-MUN-00291,37.426330,25.322729
+OSM-N-3705032988,Κόστα Ήλιος,Kosta Ilios,neighbourhood,Ορνός,Μυκόνου,OTA-SET-11506,OTA-MUN-00291,37.412405,25.317177
+OSM-N-3702943483,Αγράρι,Agrari,neighbourhood,Άνω Μερά,Μυκόνου,OTA-SET-11514,OTA-MUN-00291,37.426550,25.378750
+OSM-N-3696514269,Κουκουλού,Koukoulou,neighbourhood,Άνω Μερά,Μυκόνου,OTA-SET-11514,OTA-MUN-00291,37.444286,25.387644
+OSM-N-3696514270,Μαού,Maou,neighbourhood,Άνω Μερά,Μυκόνου,OTA-SET-11514,OTA-MUN-00291,37.460984,25.409882
+OSM-N-3702943484,Χάλαρα,Chalara,neighbourhood,Άνω Μερά,Μυκόνου,OTA-SET-11514,OTA-MUN-00291,37.433430,25.371553
+OSM-N-4804243149,Ανάσταση,Anastasi,quarter,Λεύκες,Πάρου,OTA-SET-11693,OTA-MUN-00294,37.055543,25.208237
+OSM-N-4804243130,Βρύση,Vrysi,quarter,Λεύκες,Πάρου,OTA-SET-11693,OTA-MUN-00294,37.056014,25.207300
+OSM-N-4804243139,Πηγάδα,Pigada,quarter,Λεύκες,Πάρου,OTA-SET-11693,OTA-MUN-00294,37.056297,25.206565
+OSM-N-1855634423,Λογαράς,Logaras,neighbourhood,Πίσω Λιβάδι,Πάρου,OTA-SET-11702,OTA-MUN-00294,37.032431,25.254579
+OSM-N-10961078252,Άγιος Νικόλαος,Agios Nikolaos,neighbourhood,Ρόδος,Ρόδου,OTA-SET-11740,OTA-MUN-00296,36.435114,28.233449
+OSM-N-2286658095,Μεσαιωνική πόλη της Ρόδου,Mesaioniki poli tis Rodou,quarter,Ρόδος,Ρόδου,OTA-SET-11740,OTA-MUN-00296,36.442807,28.226308
+OSM-N-10960136539,Νεοχώρι,Neochori,neighbourhood,Ρόδος,Ρόδου,OTA-SET-11740,OTA-MUN-00296,36.449961,28.221531
+OSM-N-793101120,Kalithea Therme,Kalithea Therme,suburb,Κοσκινού,Ρόδου,OTA-SET-11763,OTA-MUN-00296,36.377613,28.237237
+OSM-N-5360931212,Γυαλός,Gyalos,suburb,Σύμη,Σύμης,OTA-SET-11820,OTA-MUN-00298,36.616682,27.834903
+OSM-N-5360931211,Χωριό,Chorio,suburb,Σύμη,Σύμης,OTA-SET-11820,OTA-MUN-00298,36.611846,27.838432
+OSM-N-2406721433,Παραγγεριά,Parangeria,neighbourhood,Τήνος,Τήνου,OTA-SET-11856,OTA-MUN-00301,37.540310,25.158266
+OSM-N-2406721440,Πασά ακρωτήρι,Pasa akrotiri,neighbourhood,Τήνος,Τήνου,OTA-SET-11856,OTA-MUN-00301,37.531813,25.162894
+OSM-N-12199286013,Σταυρουδάκι,Stavroudaki,neighbourhood,Τήνος,Τήνου,OTA-SET-11856,OTA-MUN-00301,37.538744,25.165467
+OSM-N-12842225884,Ατσαλένιο,Atsalenio,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.323113,25.136746
+OSM-N-6124515950,Καμίνια,Kaminia,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.339084,25.122293
+OSM-N-3994530157,Κατσαμπάς,Katsambas,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.335070,25.150926
+OSM-N-4340370962,Μασταμπάς,Mastambas,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.324727,25.129750
+OSM-N-9509431438,Μεσαμπελιές,Mesambelies,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.313331,25.142330
+OSM-N-13198048888,Νέα Αλάτσατα,Nea Alatsata,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.307679,25.149577
+OSM-N-742381407,Νέα Φορτέτσα,Nea Fortetsa,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.304653,25.149603
+OSM-N-2334226229,Παλαιά Φορτέτσα,Palaia Fortetsa,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.300269,25.148366
+OSM-N-4017100589,Πατέλες,Pateles,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.332110,25.142618
+OSM-N-4003157601,Πόρος,Poros,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.336686,25.145658
+OSM-N-4449603743,Φιλοθέη,Filothei,neighbourhood,Ηράκλειο,Ηρακλείου,OTA-SET-11920,OTA-MUN-00302,35.323881,25.154350
+OSM-N-825965018,Αγία Μαρίνα,Agia Marina,suburb,Γάζι,Μαλεβιζίου,OTA-SET-12159,OTA-MUN-00306,35.327437,25.089731
+OSM-N-4741917022,Παραθεριστικός Οικοδομικός Συνεταιρισμός Υπαλλήλων Α.Τ.Ε. Κρήτης (ΠΟΣΥΠΑΤΕ),Paratheristikos Oikodomikos Synetairismos Ypallilon A.T.E. Kritis (POSYPATE),neighbourhood,Λυγαριά,Μαλεβιζίου,OTA-SET-12169,OTA-MUN-00306,35.394446,25.039786
+OSM-N-8224276966,Διαβαϊδέ,Diavaide,quarter,Καστέλλι,Μινώα Πεδιάδας,OTA-SET-12205,OTA-MUN-00307,35.204486,25.346046
+OSM-N-6138245488,Οικισμός Β' Παραθ. Οικοδ. Συνετ. Δασκάλων & Νηπιαγωγών Ν. Ηρακλείου,Oikismos V' Parath. Oikod. Synet. Daskalon & Nipiagogon N. Irakleiou,neighbourhood,Γούρνες,Χερσονήσου,OTA-SET-12348,OTA-MUN-00309,35.313199,25.289051
+OSM-N-6139487405,Έκταση Παραθ. Οικοδ. Συνετ. Υπαλλήλων Δ.Ε.Η. Ν. Ηρακλείου,Ektasi Parath. Oikod. Synet. Ypallilon D.E.I. N. Irakleiou,neighbourhood,Σταυρωμένο,Χερσονήσου,OTA-SET-12355,OTA-MUN-00309,35.325498,25.235695
+OSM-N-6139418225,Έκταση Συνεταιρισμού Μηχανικών Ηρακλείου,Ektasi Synetairismou Michanikon Irakleiou,neighbourhood,Χερσόνησος,Χερσονήσου,OTA-SET-12392,OTA-MUN-00309,35.295979,25.350028
+OSM-N-8868918188,Αλευρικό,Alevriko,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.192946,25.697399
+OSM-N-8868894642,Αμμούδα,Ammouda,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.190324,25.707506
+OSM-N-8868888844,Αμμούδι,Ammoudi,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.198602,25.711922
+OSM-N-6699330147,Κοπράνες,Kopranes,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.196136,25.709685
+OSM-N-7866584464,Λαγκός,Langos,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.193683,25.710713
+OSM-N-6699330146,Μπουζούκια,Bouzoukia,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.197509,25.711015
+OSM-N-8715307961,Νόμια,Nomia,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.185622,25.710314
+OSM-N-8868888843,Όρμος,Ormos,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.204649,25.714789
+OSM-W-489675458,Πλακάλωνα,Plakalona,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.186520,25.700032
+OSM-N-8715234305,Σταυρός,Stavros,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.186090,25.708057
+OSM-N-8868850186,Χαβάνια,Chavania,neighbourhood,Άγιος Νικόλαος,Αγίου Νικολάου,OTA-SET-12399,OTA-MUN-00310,35.213785,25.711372
+OSM-N-7875544573,Καββούσα,Kavvousa,neighbourhood,Κριτσά,Αγίου Νικολάου,OTA-SET-12439,OTA-MUN-00310,35.155400,25.643923
+OSM-N-7875544574,Καμάρι,Kamari,neighbourhood,Κριτσά,Αγίου Νικολάου,OTA-SET-12439,OTA-MUN-00310,35.159546,25.644772
+OSM-N-6823923970,Γραμπέλλες,Grambelles,neighbourhood,Νεάπολη,Αγίου Νικολάου,OTA-SET-12480,OTA-MUN-00310,35.258202,25.602684
+OSM-N-14214405630,Αγ. Χαράλαμπος,Ag. Charalambos,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.510339,24.041251
+OSM-W-1556847705,Αγία Φωτεινή,Agia Foteini,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.515838,24.044159
+OSM-N-14285223325,Άη Γιάννης,Ai Giannis,suburb,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.506991,24.037641
+OSM-N-14214405631,Αμπεριά,Amberia,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.511757,24.037744
+OSM-N-14196235951,Βάρδια,Vardia,suburb,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.512879,24.062721
+OSM-N-2530100171,Εβραϊκή,Evraiki,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.515857,24.016641
+OSM-N-14214405632,Εκάλη,Ekali,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.512717,24.047550
+OSM-N-14196564647,Καλυκάς,Kalykas,quarter,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.498187,24.030316
+OSM-W-1551586663,Κασσιοπεία,Kassiopeia,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.508383,24.057900
+OSM-N-293123934,Καστέλλι,Kastelli,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.517300,24.019451
+OSM-N-14196232760,Κάτω Προφήτης Ηλίας,Kato Profitis Ilias,suburb,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.518973,24.048961
+OSM-W-1559195333,Κέντρο Χαλέπας,Kentro Chalepas,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.517181,24.037850
+OSM-N-14285223326,Κουλούρα,Kouloura,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.520804,24.041351
+OSM-N-7685972962,Κούμ Καπί,Koum Kapi,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.515369,24.026918
+OSM-N-7698603481,Κουμπελής,Koumbelis,suburb,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.534654,24.049852
+OSM-N-14196235952,Λενταριανά,Lentariana,suburb,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.509843,24.042461
+OSM-W-1551304838,Λιθέα,Lithea,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.509763,24.056901
+OSM-W-1559194527,Μεϊντάνι,Meintani,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.515830,24.041382
+OSM-N-14211767671,Νέα Φρούδια,Nea Froudia,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.521008,24.050548
+OSM-N-5956707602,Νέα Χώρα,Nea Chora,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.513879,24.009685
+OSM-W-1556482100,Πύργος,Pyrgos,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.514649,24.047889
+OSM-N-14312761594,Σανατώρι,Sanatori,suburb,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.494375,24.040992
+OSM-N-14224756873,Σόδυ,Sody,suburb,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.527690,24.055270
+OSM-N-1410373774,Σπλάντζια,Splantzia,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.516697,24.022451
+OSM-N-2530100205,Τοπανάς,Topanas,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.518258,24.015309
+OSM-N-14285223323,Φρούδια,Froudia,neighbourhood,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.521598,24.059254
+OSM-N-14285223324,Χρυσοπηγή,Chrysopigi,suburb,Χανία,Χανίων,OTA-SET-13029,OTA-MUN-00319,35.493472,24.028304
+OSM-N-7297094091,Άγιοι Απόστολοι,Agioi Apostoloi,neighbourhood,Δαράτσος,Χανίων,OTA-SET-13083,OTA-MUN-00319,35.511278,23.966333
+OSM-N-7297094092,Κάτω Γαλατάς,Kato Galatas,neighbourhood,Γαλατάς,Χανίων,OTA-SET-13086,OTA-MUN-00319,35.512833,23.958458
+OSM-N-14285223320,Κάτω Σούδα,Kato Souda,quarter,Σούδα,Χανίων,OTA-SET-13088,OTA-MUN-00319,35.489028,24.061309
+OSM-N-3361231160,Καβρός,Kavros,suburb,Δράμια,Αποκορώνου,OTA-SET-13152,OTA-MUN-00320,35.350320,24.297707
+OSM-N-304575468,Άνω Καλαθένες,Ano Kalathenes,neighbourhood,Καλάθενες,Κισσάμου,OTA-SET-13265,OTA-MUN-00323,35.432823,23.667783
+OSM-N-304575663,Κάτω Καλαθένες,Kato Kalathenes,neighbourhood,Καλάθενες,Κισσάμου,OTA-SET-13265,OTA-MUN-00323,35.434210,23.671576
+OSM-N-304575547,Ροτόντα,Rotonta,neighbourhood,Καλάθενες,Κισσάμου,OTA-SET-13265,OTA-MUN-00323,35.435917,23.667842
+OSM-N-256922693,Λιμάνι Κολυμβαρίου,Limani Kolymvariou,neighbourhood,Κολυμβάρι,Πλατανιά,OTA-SET-13412,OTA-MUN-00324,35.544700,23.779122
+OSM-N-7297603088,Κάτω Καμισιανά,Kato Kamisiana,neighbourhood,Καμισιανά,Πλατανιά,OTA-SET-13442,OTA-MUN-00324,35.530805,23.808683
+OSM-N-7297603087,Πάνω Καμισιανά,Pano Kamisiana,neighbourhood,Καμισιανά,Πλατανιά,OTA-SET-13442,OTA-MUN-00324,35.525708,23.806983
+OSM-N-11767392228,Αγία Τριάδα,Agia Triada,suburb,Καλαμάτα,Καλαμάτας,OTA-SET-13622,OTA-MUN-00187,37.042163,22.093849
+OSM-N-12177660551,Ανατολικός Συνοικισμός,Anatolikos Synoikismos,suburb,Καλαμάτα,Καλαμάτας,OTA-SET-13622,OTA-MUN-00187,37.025238,22.129512
+OSM-N-12177660552,Γιαννιτσάνικα,Giannitsanika,suburb,Καλαμάτα,Καλαμάτας,OTA-SET-13622,OTA-MUN-00187,37.030283,22.135402
+OSM-N-8972266740,Διασπορά,Diaspora,neighbourhood,Καλαμάτα,Καλαμάτας,OTA-SET-13622,OTA-MUN-00187,37.031760,22.083565
+OSM-N-12177660547,Εργατικές Κατοικίες,Ergatikes Katoikies,neighbourhood,Καλαμάτα,Καλαμάτας,OTA-SET-13622,OTA-MUN-00187,37.040785,22.122442
+OSM-N-9152503729,Κορδίας,Kordias,suburb,Καλαμάτα,Καλαμάτας,OTA-SET-13622,OTA-MUN-00187,37.027802,22.093318
+OSM-N-12177660548,Νέες Εργατικές Κατοικίες Αγίας Τριάδος,Nees Ergatikes Katoikies Agias Triados,neighbourhood,Καλαμάτα,Καλαμάτας,OTA-SET-13622,OTA-MUN-00187,37.039211,22.096784
+OSM-N-12177660549,Παλιάμπελα,Paliambela,neighbourhood,Καλαμάτα,Καλαμάτας,OTA-SET-13622,OTA-MUN-00187,37.044850,22.089461
+OSM-N-9786795452,Παναγίτσα,Panagitsa,neighbourhood,Καλαμάτα,Καλαμάτας,OTA-SET-13622,OTA-MUN-00187,37.046765,22.130330
+OSM-N-9095096081,Αλμπάνη Μετόχι,Almbani Metochi,quarter,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.361127,24.515252
+OSM-N-9101406248,Καλλιθέα,Kallithea,quarter,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.364493,24.487168
+OSM-N-9095096077,Καστελλάκια,Kastellakia,suburb,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.359387,24.499243
+OSM-N-9095096083,Κουμπές,Koumbes,quarter,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.363666,24.456556
+OSM-N-9095096085,Μασταμπάς,Mastambas,quarter,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.359645,24.474515
+OSM-N-9095096078,Μισίρια,Misiria,suburb,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.366492,24.515165
+OSM-N-9095096084,Παλιά Πόλη,Palia Poli,quarter,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.369141,24.473276
+OSM-N-9095096076,Περιβόλια,Perivolia,suburb,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.366089,24.498388
+OSM-N-962310803,Πλατανιάς,Platanias,quarter,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.368271,24.532762
+OSM-N-9095096079,Τσεσμές,Tsesmes,quarter,Ρέθυμνο,Ρεθύμνης,OTA-SET-13699,OTA-MUN-00314,35.367248,24.534322
+OSM-N-14246848345,Άγιος Ονούφριος,Agios Onoufrios,suburb,Κουνουπιδιανά,Χανίων,OTA-SET-13702,OTA-MUN-00319,35.543208,24.062232

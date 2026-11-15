@@ -44,3 +44,48 @@ English version:
 >
 > This data has been modified from its original published form. ELSTAT bears no
 > responsibility for the result of the modification.
+
+# Neighbourhood data
+
+`greek-neighbourhoods.csv` lists ~1.2k neighbourhoods (Κολωνάκι, Λαδάδικα, …) from OpenStreetMap,
+each tied to the settlement in `greek-locations.csv` it belongs to, for the neighbourhood dropdown
+shown after a location is picked. ELSTAT's smallest unit is the settlement, so a city like Αθήνα is
+one row there; this file fills in the level below it. Coverage follows OSM: good in Athens and
+Patras, thinner in Thessaloniki and most smaller towns, none in about half the municipalities.
+
+| column            | notes                                                                 |
+|-------------------|-----------------------------------------------------------------------|
+| `id`              | OSM object: `OSM-N-<node>`, `OSM-W-<way>` or `OSM-R-<relation>`        |
+| `name`            | `name:el`, else `name`, with Latin lookalike letters in Greek names fixed ("Iλίσια" → "Ιλίσια") |
+| `name_latin`      | `name` transliterated per ELOT 743 (OSM `name:en` is ignored)         |
+| `place`           | OSM `place` tag: `suburb`, `quarter` or `neighbourhood`               |
+| `settlement`, `municipality` | readable names for reviewing the file by eye                |
+| `location_id`     | the settlement (`OTA-SET-…`) it belongs to                            |
+| `municipality_id` | that settlement's municipality (`OTA-MUN-…`)                          |
+| `lat`, `lon`      | the OSM point, or an area's centroid                                  |
+
+Regenerate with `node scripts/build-neighbourhoods.js` (needs GDAL's `ogr2ogr`; takes ~3 min). It reads a
+Geofabrik Greece extract, which is git-ignored because of its size; download it first:
+
+```bash
+mkdir -p db/data/osm
+curl -L -o db/data/osm/greece-latest.osm.pbf https://download.geofabrik.de/europe/greece-latest.osm.pbf
+```
+
+The committed file was built from the extract of 2026-11-14. How the script builds it:
+
+- each OSM municipality boundary (`admin_level=7`) is matched to its `greek-locations.csv` row by name,
+  with overrides in the script where the spelling differs; a place goes to the municipality it falls in
+- places named after one of that municipality's own settlements are dropped (OSM tags Χολαργός, Γαλάτσι
+  and others as suburbs; the location picker already has them), as are administrative areas and
+  same-name duplicates within a settlement (a place mapped as both a point and an area)
+- the settlement is the one whose OSM point is nearest relative to its size (distance / √population),
+  within 10 km, so a city's outer quarters go to the city rather than to a village on its edge. Places
+  that can't be placed are printed; fix them with `SETTLEMENT_OVERRIDES` in the script, or edit the CSV
+
+## Attribution (required wherever the data is shown to users)
+
+OpenStreetMap data is © OpenStreetMap contributors, available under the Open Database License (ODbL):
+show "© OpenStreetMap contributors" with a link to https://www.openstreetmap.org/copyright alongside the
+ELSTAT credit. This file is a derived database, so if it is ever published as data (not just shown in
+the app), it must be offered under the ODbL too.
