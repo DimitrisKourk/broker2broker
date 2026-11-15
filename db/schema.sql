@@ -55,7 +55,9 @@ CREATE TABLE neighbourhoods (
     place            varchar(16) NOT NULL CONSTRAINT neighbourhoods_place_check
                          CHECK (place IN ('suburb', 'quarter', 'neighbourhood')),
     lat              numeric(8,6) NOT NULL,
-    lon              numeric(9,6) NOT NULL
+    lon              numeric(9,6) NOT NULL,
+    -- redundant with the primary key, but lets properties check its neighbourhood belongs to its settlement
+    CONSTRAINT neighbourhoods_id_location_key UNIQUE (neighbourhood_id, location_id)
 );
 CREATE INDEX neighbourhoods_location_id_idx ON neighbourhoods (location_id);
 
@@ -199,7 +201,15 @@ CREATE TABLE properties (
     property_owner_phone  varchar(10),
     city                  varchar(100),
     hero_image            varchar(255) DEFAULT '/property-default.png',
-    neighborhood          varchar(30),
+    neighborhood          varchar(100),
+    -- the picked settlement and neighbourhood; the free-text columns above still hold their display names.
+    -- The composite FK keeps neighbourhood_id inside location_id; it skips the check when either is null,
+    -- so the CHECK makes a neighbourhood require a settlement
+    location_id           varchar(16) CONSTRAINT properties_location_id_fk REFERENCES locations (location_id),
+    neighbourhood_id      varchar(24),
+    CONSTRAINT properties_neighbourhood_needs_location_check CHECK (neighbourhood_id IS NULL OR location_id IS NOT NULL),
+    CONSTRAINT properties_neighbourhood_fk FOREIGN KEY (neighbourhood_id, location_id)
+        REFERENCES neighbourhoods (neighbourhood_id, location_id),
     -- normalized "everything about where it is" for fuzzy, accent-insensitive address search
     search_address        text GENERATED ALWAYS AS (
         normalize_text(
@@ -212,6 +222,8 @@ CREATE TABLE properties (
     ) STORED
 );
 CREATE INDEX properties_user_id_idx ON properties (user_id);
+CREATE INDEX properties_location_id_idx ON properties (location_id);
+CREATE INDEX properties_neighbourhood_id_idx ON properties (neighbourhood_id);
 CREATE INDEX properties_search_address_trgm_idx ON properties USING gin (search_address gin_trgm_ops);
 
 CREATE TABLE propertyimages (

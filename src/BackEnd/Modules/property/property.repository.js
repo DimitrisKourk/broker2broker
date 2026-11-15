@@ -122,7 +122,7 @@ const createProperty=async(database,propertyData,userId)=>{
 
         console.log(values);
         console.log("length:",values.length);
-        const sql=  'INSERT INTO properties(property_type,rental,construction_date,kaek,country,region,regional_unit,municipality,city,neighborhood,property_address,last_update,upload_date,square_meters,price,floor,elevator,beds,baths,parking_space,property_state,balcony,balcony_square_meters,property_orientation,heating_type,heating_means,energy_class,description,visibility,user_id,property_owner_name,property_owner_phone) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW(),$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30) RETURNING property_id';
+        const sql=  'INSERT INTO properties(property_type,rental,construction_date,kaek,country,region,regional_unit,municipality,city,neighborhood,property_address,last_update,upload_date,square_meters,price,floor,elevator,beds,baths,parking_space,property_state,balcony,balcony_square_meters,property_orientation,heating_type,heating_means,energy_class,description,visibility,user_id,property_owner_name,property_owner_phone,location_id,neighbourhood_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW(),$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32) RETURNING property_id';
         const result=await database.query(sql,values);
         if(result.rowCount){
             return {success:true,propertyId:result.rows[0].property_id,message:"Property data uploaded successfully"};
@@ -185,7 +185,7 @@ const updateProperty=async(database,propertyData,userId)=>{
         console.log(values);
         if('property_id' in propertyData)(values.push(propertyData.property_id));
         values.push(userId)
-        const sql=  'UPDATE properties SET property_type=$1,rental=$2,construction_date=$3,kaek=$4,country=$5,region=$6,regional_unit=$7,municipality=$8,city=$9,neighborhood=$10,property_address=$11,last_update=NOW(),square_meters=$12,price=$13,floor=$14,elevator=$15,beds=$16,baths=$17,parking_space=$18,property_state=$19,balcony=$20,balcony_square_meters=$21,property_orientation=$22,heating_type=$23,heating_means=$24,energy_class=$25,description=$26,visibility=$27,property_owner_name=$28,property_owner_phone=$29 WHERE property_id=$30 AND user_id=$31';
+        const sql=  'UPDATE properties SET property_type=$1,rental=$2,construction_date=$3,kaek=$4,country=$5,region=$6,regional_unit=$7,municipality=$8,city=$9,neighborhood=$10,property_address=$11,last_update=NOW(),square_meters=$12,price=$13,floor=$14,elevator=$15,beds=$16,baths=$17,parking_space=$18,property_state=$19,balcony=$20,balcony_square_meters=$21,property_orientation=$22,heating_type=$23,heating_means=$24,energy_class=$25,description=$26,visibility=$27,property_owner_name=$28,property_owner_phone=$29,location_id=$30,neighbourhood_id=$31 WHERE property_id=$32 AND user_id=$33';
         console.log(values);
 
         const result=await database.query(sql,values);
@@ -196,6 +196,15 @@ const updateProperty=async(database,propertyData,userId)=>{
         else{
             return {success:false,message:"Property data update failed"};
         }
+}
+
+//settlement and neighbourhood ids sent with a property, checked before the write so a bad pair is a 400
+//rather than a foreign key error; the composite FK on properties still backs this up
+const getLocationCheck= async (database,locationId,neighbourhoodId)=>{
+    const sql = `SELECT EXISTS (SELECT 1 FROM locations WHERE location_id = $1 AND level = 'settlement') AS settlement_exists,
+                        EXISTS (SELECT 1 FROM neighbourhoods WHERE neighbourhood_id = $2 AND location_id = $1) AS neighbourhood_matches`;
+    const {rows} = await database.query(sql,[locationId,neighbourhoodId]);
+    return rows[0];
 }
 
 const getFavouriteStatus= async (database,propertyId,userId)=>{
@@ -272,4 +281,4 @@ const getPropertiesCount= async (database,userId)=>{
 }
 
 
-export {createProperty,createPropertyImageReferences,createPropertyHeroImageReference,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+export {getLocationCheck,createProperty,createPropertyImageReferences,createPropertyHeroImageReference,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

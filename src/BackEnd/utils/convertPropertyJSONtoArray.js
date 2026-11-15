@@ -34,6 +34,9 @@ const convertPropertyJSONtoArray=(operation,property,userId)=>{
         //userId
         if('property_owner_name' in property)(propertyArray[28]=property.property_owner_name);
         if('property_owner_phone' in property)(propertyArray[29]=property.property_owner_phone);
+        //null rather than '' so the foreign keys accept an unpicked location
+        propertyArray[30]=property.location_id || null;
+        propertyArray[31]=property.neighbourhood_id || null;
         
         propertyArray=convertArrayBooltoInt(propertyArray);
         return propertyArray;
@@ -71,6 +74,8 @@ const convertPropertyJSONtoArray=(operation,property,userId)=>{
         if('visibility' in property)(propertyArray[26]=property.visibility);
         if('property_owner_name' in property)(propertyArray[27]=property.property_owner_name);
         if('property_owner_phone' in property)(propertyArray[28]=property.property_owner_phone);
+        propertyArray[29]=property.location_id || null;
+        propertyArray[30]=property.neighbourhood_id || null;
 
         propertyArray=convertArrayBooltoInt(propertyArray);
         return propertyArray;

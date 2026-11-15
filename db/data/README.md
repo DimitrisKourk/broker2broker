@@ -55,7 +55,7 @@ Patras, thinner in Thessaloniki and most smaller towns, none in about half the m
 
 | column            | notes                                                                 |
 |-------------------|-----------------------------------------------------------------------|
-| `id`              | OSM object: `OSM-N-<node>`, `OSM-W-<way>` or `OSM-R-<relation>`        |
+| `id`              | OSM object: `OSM-N-<node>`, `OSM-W-<way>` or `OSM-R-<relation>`; `CTR-<location_id>` for a generated "Κέντρο" |
 | `name`            | `name:el`, else `name`, with Latin lookalike letters in Greek names fixed ("Iλίσια" → "Ιλίσια") |
 | `name_latin`      | `name` transliterated per ELOT 743 (OSM `name:en` is ignored)         |
 | `place`           | OSM `place` tag: `suburb`, `quarter` or `neighbourhood`               |
@@ -87,6 +87,10 @@ The committed file was built from the extract of 2026-11-14. How the script buil
 - the settlement is the one whose OSM point is nearest relative to its size (distance / √population),
   within 10 km, so a city's outer quarters go to the city rather than to a village on its edge. Places
   that can't be placed are printed; fix them with `SETTLEMENT_OVERRIDES` in the script, or edit the CSV
+- every settlement that ends up with neighbourhoods also gets a generated "Κέντρο" (city centre), which OSM
+  rarely maps but listings use all the time. Its id is `CTR-<location_id>` rather than an OSM id, so it stays
+  put however OSM redraws things; its `place` is `quarter`. An OSM "Κέντρο" in that settlement is replaced by
+  it and lends it its point; otherwise it takes the settlement's OSM point
 
 ## Attribution (required wherever the data is shown to users)
 

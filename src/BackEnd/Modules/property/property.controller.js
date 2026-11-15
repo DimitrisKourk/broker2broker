@@ -1,5 +1,6 @@
 import * as propertyService from './property.service.js';
 import { trimImagePaths } from '../../utils/trimImagePaths.js';
+import { ValidationError } from '../../utils/validationError.js';
 
 const uploadPropertyData=async (req,res)=>{
     try{
@@ -16,6 +17,9 @@ const uploadPropertyData=async (req,res)=>{
         
     }
     catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
         let result={success:false,message:"Error uploading property data "}
         res.status(500).json(result);
         console.log(e)
@@ -141,6 +145,9 @@ const updatePropertyData=async (req,res)=>{
         
     }
     catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
         let result={success:false,message:"Error updating property data "}
         res.status(500).json(result);
         console.log(e)

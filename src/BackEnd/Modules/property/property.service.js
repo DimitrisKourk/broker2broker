@@ -1,6 +1,37 @@
 import * as propertyRepository from './property.repository.js';
+import { ValidationError } from '../../utils/validationError.js';
+
+const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
+//an OSM place, or the generated "Κέντρο" of a settlement (CTR-<location_id>)
+const NEIGHBOURHOOD_ID=/^(OSM-[NWR]-\d+|CTR-OTA-SET-\d{5})$/;
+
+//both ids are optional, but a neighbourhood needs a settlement and has to be one of its neighbourhoods
+const validateLocation= async (database,propertyData)=>{
+    const locationId=propertyData.location_id || null;
+    const neighbourhoodId=propertyData.neighbourhood_id || null;
+    if(locationId===null && neighbourhoodId===null) return;
+
+    if(locationId===null){
+        throw new ValidationError("Invalid location", {location_id:"Pick a settlement before a neighbourhood"});
+    }
+    if(typeof locationId!=="string" || !SETTLEMENT_ID.test(locationId)){
+        throw new ValidationError("Invalid location", {location_id:"A settlement id (OTA-SET-…) is required"});
+    }
+    if(neighbourhoodId!==null && (typeof neighbourhoodId!=="string" || !NEIGHBOURHOOD_ID.test(neighbourhoodId))){
+        throw new ValidationError("Invalid location", {neighbourhood_id:"A neighbourhood id (OSM-… or CTR-…) is required"});
+    }
+
+    const check=await propertyRepository.getLocationCheck(database,locationId,neighbourhoodId);
+    if(!check.settlement_exists){
+        throw new ValidationError("Invalid location", {location_id:"Unknown settlement"});
+    }
+    if(neighbourhoodId!==null && !check.neighbourhood_matches){
+        throw new ValidationError("Invalid location", {neighbourhood_id:"The neighbourhood is not in the picked settlement"});
+    }
+}
 
 const createProperty= async (payload)=>{
+    await validateLocation(payload.database,payload.propertyData);
     return await propertyRepository.createProperty(payload.database,payload.propertyData,payload.userId);
 }
 
@@ -53,6 +84,7 @@ const getPropertyImages=async(payload)=>{
 }
 
 const updateProperty= async (payload)=>{
+    await validateLocation(payload.database,payload.propertyData);
     return await propertyRepository.updateProperty(payload.database,payload.propertyData,payload.userId);
 }
 

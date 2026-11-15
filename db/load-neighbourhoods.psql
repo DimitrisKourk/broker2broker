@@ -1,7 +1,9 @@
 -- Loads db/data/greek-neighbourhoods.csv into the neighbourhoods table. Needs the locations table loaded first
 -- (npm run db:locations). Safe to re-run after regenerating the CSV: rows are upserted by id, and rows dropped
 -- from the CSV are deleted, since an OSM id changes when a place is redrawn (a point mapped again as an area)
--- and keeping the old row would list the neighbourhood twice.
+-- and keeping the old row would list the neighbourhood twice. A dropped row that a property still uses is kept
+-- and reported in a NOTICE: point those properties at the new id, then re-run to delete it.
+-- An upsert that moves a used neighbourhood to another settlement fails the load (properties_neighbourhood_fk).
 -- Run from the project root, as the app role:
 --   npm run db:neighbourhoods
 
@@ -24,8 +26,27 @@ CREATE TEMP TABLE neighbourhoods_staging (
 
 \copy neighbourhoods_staging FROM 'db/data/greek-neighbourhoods.csv' WITH (FORMAT csv, HEADER true)
 
-DELETE FROM neighbourhoods
-WHERE neighbourhood_id NOT IN (SELECT neighbourhood_id FROM neighbourhoods_staging);
+DO $$
+DECLARE
+    leftover record;
+BEGIN
+    FOR leftover IN
+        SELECT n.neighbourhood_id, n.name, l.short_name AS settlement, count(*) AS properties
+        FROM neighbourhoods n
+        JOIN locations l ON l.location_id = n.location_id
+        JOIN properties p ON p.neighbourhood_id = n.neighbourhood_id
+        WHERE n.neighbourhood_id NOT IN (SELECT neighbourhood_id FROM neighbourhoods_staging)
+        GROUP BY n.neighbourhood_id, n.name, l.short_name
+        ORDER BY n.neighbourhood_id
+    LOOP
+        RAISE NOTICE 'kept %: % · % (no longer in the CSV, used by % properties)',
+            leftover.neighbourhood_id, leftover.name, leftover.settlement, leftover.properties;
+    END LOOP;
+END $$;
+
+DELETE FROM neighbourhoods n
+WHERE n.neighbourhood_id NOT IN (SELECT neighbourhood_id FROM neighbourhoods_staging)
+  AND NOT EXISTS (SELECT 1 FROM properties p WHERE p.neighbourhood_id = n.neighbourhood_id);
 
 INSERT INTO neighbourhoods (neighbourhood_id, location_id, name, name_latin, place, lat, lon)
 SELECT neighbourhood_id, location_id, name, name_latin, place, lat, lon

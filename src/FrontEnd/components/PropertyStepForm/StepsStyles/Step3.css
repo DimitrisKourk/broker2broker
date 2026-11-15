@@ -12,3 +12,16 @@
     color: #ccc;
     font-size: 14px;
 }
+
+.PropertyStepFormStep3-neighbourhood{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 50%;
+    padding-top: 25px;
+}
+.PropertyStepFormStep3-neighbourhood label{
+    width: fit-content;
+    padding-right: .5em;
+    white-space: nowrap;
+}

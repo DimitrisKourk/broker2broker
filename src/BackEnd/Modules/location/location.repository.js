@@ -24,12 +24,13 @@ const searchSettlements= async (database,query,limit)=>{
 }
 
 //normalize_text() ordering: the database's C.UTF-8 collation sorts accented capitals ("Άγιος") before
-//every unaccented letter, while an ICU collation like "el-x-icu" would tie the schema to an ICU build
+//every unaccented letter, while an ICU collation like "el-x-icu" would tie the schema to an ICU build.
+//The generated "Κέντρο" (CTR-…) goes first, as the most common pick
 const listNeighbourhoods= async (database,locationId)=>{
     const sql = `SELECT neighbourhood_id, name
                  FROM neighbourhoods
                  WHERE location_id = $1
-                 ORDER BY normalize_text(name), name`;
+                 ORDER BY neighbourhood_id LIKE 'CTR-%' DESC, normalize_text(name), name`;
     const {rows} = await database.query(sql,[locationId]);
     return rows;
 }
