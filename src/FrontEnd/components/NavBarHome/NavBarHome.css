@@ -48,10 +48,10 @@
 .home-nav li.active {
     border-bottom-color: var(--color-accent);
 }
-.home-nav li.active a {
+.home-nav li.active > a {
     color: var(--color-accent);
 }
 
-.home-nav li:hover a {
+.home-nav li:hover > a {
     color: var(--color-accent-hover);
 }

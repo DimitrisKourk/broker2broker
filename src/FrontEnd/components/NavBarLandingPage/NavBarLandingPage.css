@@ -50,10 +50,10 @@
 .landing-page-nav li.active {
     border-bottom-color: var(--color-accent);
 }
-.landing-page-nav li.active a {
+.landing-page-nav li.active > a {
     color: var(--color-accent);
 }
 
-.landing-page-nav li:hover a {
+.landing-page-nav li:hover > a {
     color: var(--color-accent-hover);
 }
