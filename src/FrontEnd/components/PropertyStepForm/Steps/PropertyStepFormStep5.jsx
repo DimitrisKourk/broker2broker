@@ -9,6 +9,8 @@ const customStyles = {
     marginLeft: "1em"
 
   }),
+    //the menu is portaled to body so the text inputs (z-index 100) can never cover it
+    menuPortal: provided => ({...provided, zIndex: 1000}),
     control: (provided,state)=>({
         ...provided,
         backgroundColor:"none",
@@ -63,6 +65,7 @@ const PropertyStepFormStep5 = () => {
             <label htmlFor="heatingType">Heating Type:</label>
             <Select
                 styles={customStyles}
+                menuPortalTarget={document.body}
                 value={heatingType && {value: heatingType, label: heatingType}}
                 onChange={handleHeatingTypeChange}
                 options={heatingTypeOptions}
@@ -73,6 +76,7 @@ const PropertyStepFormStep5 = () => {
             <label htmlFor="heatingMeans">Heating Means:</label>
             <Select 
                 styles={customStyles}
+                menuPortalTarget={document.body}
                 value={heatingMeans && {value: heatingMeans, label: heatingMeans}}
                 onChange={handleHeatingMeansChange}
                 options={heatingMeansOptions}
@@ -83,6 +87,7 @@ const PropertyStepFormStep5 = () => {
             <label htmlFor="EnergyClass">Energy Class:</label>
             <Select 
                 styles={customStyles}
+                menuPortalTarget={document.body}
                 value={energyClass && {value: energyClass, label: energyClass}}
                 onChange={(option)=>{handleEnergyClassChange(option)}}
                 options={energyClassOptions}

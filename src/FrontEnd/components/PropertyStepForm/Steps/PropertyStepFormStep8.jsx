@@ -11,6 +11,8 @@ const customStyles = {
     marginLeft: "1em"
 
   }),
+    //the menu is portaled to body so the text inputs (z-index 100) can never cover it
+    menuPortal: provided => ({...provided, zIndex: 1000}),
     control: (provided,state)=>({
         ...provided,
         backgroundColor:"none",
@@ -68,6 +70,7 @@ const PropertyStepFormStep9 = () => {
             <label htmlFor="orientation">Property Visibility:</label>
             <Select
                 styles={customStyles}
+                menuPortalTarget={document.body}
                 value={context.property?.visibility && {value: context.property?.visibility , label: context.property?.visibility }}
                 onChange={handleVisibilityChange}
                 options={propertyVisibilityOptions}

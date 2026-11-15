@@ -14,6 +14,8 @@ const customStyles = {
     marginLeft: "1em"
 
   }),
+    //the menu is portaled to body so the text inputs (z-index 100) can never cover it
+    menuPortal: provided => ({...provided, zIndex: 1000}),
     control: (provided,state)=>({
         ...provided,
         backgroundColor:"none",
@@ -84,6 +86,7 @@ const PropertyStepFormStep6 = () => {
             <label htmlFor="propertyState">Property State:</label>
             <Select
                 styles={customStyles}
+                menuPortalTarget={document.body}
                 value={propertyState && {value: propertyState, label: propertyState}}
                 onChange={handlePropertyStateChange}
                 options={propertyStateOptions}
@@ -95,6 +98,7 @@ const PropertyStepFormStep6 = () => {
             <label htmlFor="parkingSpaces">Parking Spaces:</label>
             <Select
                 styles={customStyles}
+                menuPortalTarget={document.body}
                 value={parkingSpaces && {value: parkingSpaces, label: parkingSpaces.toString()}}
                 onChange={(value)=>{handleParkingSpacesChange(value)}}
                 options={numericOptions}
@@ -106,6 +110,7 @@ const PropertyStepFormStep6 = () => {
             <label htmlFor="orientation">Orientation:</label>
             <Select
                 styles={customStyles}
+                menuPortalTarget={document.body}
                 value={oriantation && {value: oriantation, label: oriantation}}
                 onChange={handleOrientationChange}
                 options={oriantationOptions}

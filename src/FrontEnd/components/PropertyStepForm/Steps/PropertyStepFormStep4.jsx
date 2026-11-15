@@ -9,6 +9,8 @@ const customStyles = {
     ...provided,
     width:"50%",
   }),
+    //the menu is portaled to body so the text inputs (z-index 100) can never cover it
+    menuPortal: provided => ({...provided, zIndex: 1000}),
     control: (provided,state)=>({
         ...provided,
         backgroundColor:"none",
@@ -83,6 +85,7 @@ const PropertyStepFormStep4 = () => {
                             placeholder="Select Bedrooms..." 
                             onChange={(value)=>{handleBedsChange(value)}}
                             styles={customStyles}
+                            menuPortalTarget={document.body}
                     />
                 </div>
 
@@ -96,6 +99,7 @@ const PropertyStepFormStep4 = () => {
                             placeholder="Select Bathrooms..." 
                             onChange={(value)=>{handleBathsChange(value)}}
                             styles={customStyles}
+                            menuPortalTarget={document.body}
                     />
                 </div>
 
@@ -108,6 +112,7 @@ const PropertyStepFormStep4 = () => {
                             placeholder="Select bedrooms..." 
                             onChange={(value)=>{handleFloorChange(value)}}
                             styles={customStyles}
+                            menuPortalTarget={document.body}
                     />
                 </div>
 

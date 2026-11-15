@@ -12,6 +12,8 @@ const customStyles = {
     ...provided,
     width:"100%",
   }),
+    //the menu is portaled to body so the text inputs (z-index 100) can never cover it
+    menuPortal: provided => ({...provided, zIndex: 1000}),
     control: (provided,state)=>({
         ...provided,
         backgroundColor:"none",
@@ -146,6 +148,7 @@ const PropertyStepFormStep3 = () => {
                         isLoading={loadingNeighbourhoods}
                         onChange={handleNeighbourhoodChange}
                         styles={customStyles}
+                        menuPortalTarget={document.body}
                 />
             </div>
             <TextInputComponent mode="text" label="Address" inputId="address" value={context.property.property_address} handler={()=>handleAddressChange}/>    
