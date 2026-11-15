@@ -8,6 +8,7 @@ import process from 'node:process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {transliterate} from './transliterate.js';
 
 const PBF = process.argv[2] ?? fileURLToPath(new URL('../db/data/osm/greece-latest.osm.pbf', import.meta.url));
 const LOCATIONS = new URL('../db/data/greek-locations.csv', import.meta.url);
@@ -117,43 +118,6 @@ const normalize = s => (s ?? '').normalize('NFD').replace(/\p{Mn}/gu, '').toLowe
 // OSM names sometimes mix in a Latin lookalike ("Iλίσια"); in a Greek name, swap them for the Greek letter
 const LOOKALIKES = Object.fromEntries([...'ABEHIKMNOPTXYZoi'].map((c, i) => [c, 'ΑΒΕΗΙΚΜΝΟΡΤΧΥΖοι'[i]]));
 const fixScript = name => /\p{Script=Greek}/u.test(name) ? name.replace(/[ABEHIKMNOPTXYZoi]/g, c => LOOKALIKES[c]) : name;
-
-// name_latin: the name transliterated per ELOT 743 (ISO 843), not OSM's name:en, which mixes in translations
-// ("Refuge Help Camp"). Accents are dropped; a diaeresis splits a digraph ("Παϊπέτη" → "Paipeti")
-const LETTERS = {α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm',
-    ν: 'n', ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o'};
-// αυ/ευ/ηυ are av/ev/iv before a vowel or voiced consonant, af/ef/if otherwise
-const VOICED = new Set([...'αεηιουωβγδζλμνρ']);
-function transliterate(name) {
-    return name.split(/(\s+|-)/).map(word => {
-        const letters = [...word.normalize('NFD').replace(/́/g, '')].reduce((acc, c) => {
-            if (c === '̈') acc.at(-1).diaeresis = true;
-            else acc.push({c: c.toLowerCase(), upper: c !== c.toLowerCase(), diaeresis: false});
-            return acc;
-        }, []);
-        if (!letters.some(l => LETTERS[l.c])) return word;
-        const greek = i => LETTERS[letters[i]?.c] !== undefined;
-        let out = '';
-        for (let i = 0; i < letters.length; i++) {
-            const {c, upper} = letters[i], next = letters[i + 1];
-            const pair = next && !next.diaeresis ? c + next.c : '';
-            const edge = !greek(i - 1) || !greek(i + 2);
-            let latin, take = 1;
-            if (pair === 'ου') [latin, take] = ['ou', 2];
-            else if (['αυ', 'ευ', 'ηυ'].includes(pair)) {
-                [latin, take] = [LETTERS[c] + (VOICED.has(letters[i + 2]?.c) ? 'v' : 'f'), 2];
-            } else if (pair === 'μπ') [latin, take] = [edge ? 'b' : 'mb', 2];
-            else if (pair === 'ντ') [latin, take] = [!greek(i - 1) ? 'd' : 'nt', 2];
-            else if (pair === 'γκ') [latin, take] = [!greek(i - 1) ? 'g' : 'ng', 2];
-            else if (c === 'γ' && 'γξχ'.includes(next?.c)) latin = 'n';
-            else latin = LETTERS[c] ?? c;
-            out += upper ? latin[0].toUpperCase() + latin.slice(1) : latin;
-            i += take - 1;
-        }
-        // all-caps words (ΠΟΣΥΠΑΤΕ) stay all caps
-        return letters.length > 1 && letters.every((l, i) => !greek(i) || l.upper) ? out.toUpperCase() : out;
-    }).join('');
-}
 
 // GDAL's other_tags: "key"=>"value","key2"=>"value2"
 const parseTags = s => Object.fromEntries([...(s ?? '').matchAll(/"((?:[^"\\]|\\.)*)"=>"((?:[^"\\]|\\.)*)"/g)]
@@ -300,6 +264,7 @@ for (const {id, f, point} of candidates.sort((a, b) => PLACE_RANK[a.f.properties
     if (!NAME_OVERRIDES[id] && !/\p{Script=Greek}/u.test(name)) latinNames.push(`${id} ${name} · ${settlement.short_name}`);
     // an override can move a place across a municipality boundary, so take the municipality from the settlement
     const settlementMunicipality = byId.get(settlement.municipality_id);
+    // name_latin is transliterated rather than OSM's name:en, which mixes in translations ("Refuge Help Camp")
     kept.set(key, [id, name, transliterate(name), f.properties.place,
         settlement.short_name, settlementMunicipality.short_name, settlement.id, settlementMunicipality.id,
         point[1].toFixed(6), point[0].toFixed(6)]);

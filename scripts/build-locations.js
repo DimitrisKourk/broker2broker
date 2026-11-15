@@ -3,6 +3,7 @@
 // Source: the pinned AchillesKal/greek-ota release (ELSTAT data, see db/data/README.md).
 // Usage: node scripts/build-locations.js
 import {writeFile, mkdir} from 'node:fs/promises';
+import {transliterate} from './transliterate.js';
 
 const RELEASE = 'https://github.com/AchillesKal/greek-ota/releases/download/v1.0.0';
 const OUT = new URL('../db/data/greek-locations.csv', import.meta.url);
@@ -40,11 +41,13 @@ const quote = value => /[",]/.test(value) ? `"${value.replaceAll('"', '""')}"` :
 // ("Δήμος Κομοτηνής" → "Κομοτηνής"; the UI adds a level label), since the nominative can't be
 // derived reliably. Settlements get their modern form ("Μεσοχώριον" → "Μεσοχώρι"), by rule plus
 // word overrides where the rules get a well-known place wrong. The official name stays searchable.
+// name_latin is short_name per ELOT 743 (genitive for admin levels: "Ampelokipon - Menemenis"), not
+// ELSTAT's own nameLatin, which uses an older phonetic scheme ("Abelokipi", "Aghios", "Lagonissi").
 const ADMIN_PREFIXES = {region: 'Περιφέρεια ', regional_unit: 'Περιφερειακή ενότητα ', municipality: 'Δήμος '};
 
 // checked before the rules; keyed by word so compound names ("Κάτω Σούλιον") are covered too
 const MODERN_WORDS = new Map(Object.entries({
-    'Αθήναι': 'Αθήνα', 'Πάτραι': 'Πάτρα', 'Πειραιεύς': 'Πειραιάς', 'Χαλκίς': 'Χαλκίδα',
+    'Αθήναι': 'Αθήνα', 'Πάτραι': 'Πάτρα', 'Θήβαι': 'Θήβα', 'Πειραιεύς': 'Πειραιάς', 'Χαλκίς': 'Χαλκίδα',
     'Βύρων': 'Βύρωνας', 'Ελευσίς': 'Ελευσίνα', 'Σαλαμίς': 'Σαλαμίνα', 'Πτολεμαΐς': 'Πτολεμαΐδα',
     'Ορεστιάς': 'Ορεστιάδα', 'Αμαλιάς': 'Αμαλιάδα', 'Λεβάδεια': 'Λιβαδειά', 'Στυλίς': 'Στυλίδα',
     'Σαρωνίς': 'Σαρωνίδα', 'Ελασσών': 'Ελασσόνα', 'Μαραθών': 'Μαραθώνας', 'Πλαταμών': 'Πλαταμώνας',
@@ -135,8 +138,9 @@ const add = (level, row) => {
     };
     // closest ancestor that's in the file (a settlement's raw parentId is a community, which isn't)
     const parent = chain.municipality ?? chain.regional_unit ?? chain.region;
+    const short = shortName(level, row.name);
     rows.push([
-        row.id, level, row.name, shortName(level, row.name), row.nameLatin,
+        row.id, level, row.name, short, transliterate(short),
         level === 'settlement' ? row.qualifier : '', level === 'settlement' ? communityName(row) : '',
         chain.municipality?.name, chain.regional_unit?.name, chain.region?.name, row.population2021,
         parent?.id, chain.municipality?.id, chain.regional_unit?.id, chain.region?.id,

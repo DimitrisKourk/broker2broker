@@ -11,7 +11,7 @@ sharing a name (e.g. 91 × "Άγιος Γεώργιος") can be told apart.
 | `level`           | `region`, `regional_unit`, `municipality` or `settlement`             |
 | `name`            | official Greek name (some settlements use the katharevousa form, e.g. "Νεοχώριον") |
 | `short_name`      | display name: admin levels without their prefix, still genitive ("Δήμος Κομοτηνής" → "Κομοτηνής"); settlements in modern form ("Νεοχώριον" → "Νεοχώρι"), by rule plus overrides in the build script |
-| `name_latin`      | ELSTAT transliteration                                                 |
+| `name_latin`      | `short_name` transliterated per ELOT 743 (`scripts/transliterate.js`), so admin levels stay genitive ("Ampelokipon - Menemenis"); ELSTAT's own Latin names use an older scheme ("Abelokipi", "Aghios") |
 | `qualifier`       | settlements only: ELSTAT qualifier, mostly `νησίς` for an islet that shares a nearby village's name |
 | `community`       | settlements only: the community (κοινότητα) it belongs to, without the "Δημοτική Κοινότητα" prefix, genitive; empty for municipalities that have no real communities. With `qualifier`, tells apart same-name settlements in one municipality |
 | `municipality`, `regional_unit`, `region` | parent names; empty at and above the row's own level |
