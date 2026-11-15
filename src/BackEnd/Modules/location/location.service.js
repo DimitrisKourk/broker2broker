@@ -6,10 +6,11 @@ const QUERY_MAX_LENGTH=50;
 const RESULT_LIMIT=10;
 const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
 
-//short name · community (only when a sibling shares the name) · (qualifier) · Δ. municipality
+//[neighbourhood ·] short name · community (only when a sibling shares the name) · (qualifier) · Δ. municipality
 //municipality names are genitive ("Κοζάνης"), so they read as "Δ. Κοζάνης"
 const buildLabel=(settlement)=>{
-    let parts=[settlement.short_name];
+    let parts=settlement.neighbourhood_name ? [settlement.neighbourhood_name] : [];
+    parts.push(settlement.short_name);
     if(settlement.ambiguous && settlement.community){
         parts.push(settlement.community);
     }
@@ -26,9 +27,18 @@ const searchLocations= async (payload)=>{
         throw new ValidationError("Invalid search query", {q:`A query of ${QUERY_MIN_LENGTH}-${QUERY_MAX_LENGTH} characters is required`});
     }
 
-    const rows= await locationRepository.searchSettlements(payload.database,query,RESULT_LIMIT);
+    //punctuation splits words too, so "Αγ. Νικόλαος" and "Αμπελοκήπων - Μενεμένης" don't need it typed
+    const words= query.split(/[\s,.·-]+/).filter(Boolean);
+    if(!words.length){
+        throw new ValidationError("Invalid search query", {q:"The query needs at least one word"});
+    }
+
+    const rows= await locationRepository.searchPlaces(payload.database,query,words,RESULT_LIMIT);
     const locations= rows.map(settlement=>({
         location_id: settlement.location_id,
+        //both null for a settlement
+        neighbourhood_id: settlement.neighbourhood_id,
+        neighbourhood_name: settlement.neighbourhood_name,
         label: buildLabel(settlement),
         //short names, ready for the free-text properties columns until they get a locations FK
         settlement_name: settlement.short_name,

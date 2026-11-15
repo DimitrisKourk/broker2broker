@@ -5,10 +5,10 @@ import './LocationPicker.css'
 const QUERY_MIN_LENGTH=2;
 const DEBOUNCE_MS=250;
 
-//settlement autocomplete over /api/location/search; hands the picked location to onSelect.
-//initialValue is the already-picked location, read once on mount (the step remounts on return)
-function LocationPicker({label,inputId,initialValue,onSelect}) {
-    const [query,setQuery]=useState(initialValue || "");
+//settlement and neighbourhood autocomplete over /api/location/search; hands the picked location to onSelect.
+//value is the picked location's label, which the parent rebuilds from its own state
+function LocationPicker({label,inputId,value,onSelect}) {
+    const [query,setQuery]=useState(value || "");
     const [locations,setLocations]=useState([]);
     const [open,setOpen]=useState(false);
     const [activeIndex,setActiveIndex]=useState(-1);
@@ -17,8 +17,15 @@ function LocationPicker({label,inputId,initialValue,onSelect}) {
     //apiFetch can't abort, so responses older than the latest request are ignored instead
     const latestRequest=useRef(0);
     //the picked label is shown in the input; don't search for it again
-    const selectedLabel=useRef(initialValue || null);
+    const selectedLabel=useRef(value || null);
     const listRef=useRef(null);
+
+    //follow the parent's label when it changes outside a pick here (e.g. its neighbourhood dropdown);
+    //after a pick it replaces the search label with the parent's rebuilt one, as on returning to the step
+    useEffect(()=>{
+        selectedLabel.current=value || null;
+        setQuery(value || "");
+    },[value]);
 
     useEffect(()=>{
         const trimmed=query.trim();
@@ -99,7 +106,7 @@ function LocationPicker({label,inputId,initialValue,onSelect}) {
     let status=null;
     if(loading && !locations.length) status="Searching...";
     else if(error) status="Search failed, try again";
-    else if(!locations.length) status="No matching settlements";
+    else if(!locations.length) status="No matching places";
 
     return (
     <div className='location-picker'>
@@ -115,7 +122,8 @@ function LocationPicker({label,inputId,initialValue,onSelect}) {
         {showList &&
             <ul id={listId} ref={listRef} className="location-picker-list" role="listbox">
                 {locations.map((location,index)=>
-                    <li key={location.location_id} id={`${listId}-${index}`} role="option"
+                    //a settlement and its neighbourhoods share a location_id
+                    <li key={location.neighbourhood_id ?? location.location_id} id={`${listId}-${index}`} role="option"
                         aria-selected={index===activeIndex}
                         className={index===activeIndex ? "active" : ""}
                         //mousedown fires before the input's blur closes the list

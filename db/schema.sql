@@ -56,6 +56,9 @@ CREATE TABLE neighbourhoods (
                          CHECK (place IN ('suburb', 'quarter', 'neighbourhood')),
     lat              numeric(8,6) NOT NULL,
     lon              numeric(9,6) NOT NULL,
+    -- no trigram index: the place search matches it OR'd with its settlement's, municipality's and regional unit's
+    -- names, which an index can't serve, and the table is small enough to scan
+    search_name      text GENERATED ALWAYS AS (normalize_text(name || ' ' || coalesce(name_latin, ''))) STORED,
     -- redundant with the primary key, but lets properties check its neighbourhood belongs to its settlement
     CONSTRAINT neighbourhoods_id_location_key UNIQUE (neighbourhood_id, location_id)
 );

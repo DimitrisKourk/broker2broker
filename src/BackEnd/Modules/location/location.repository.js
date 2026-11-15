@@ -1,8 +1,38 @@
-//settlements only: the user picks the settlement and types the street address by hand.
-//LIKE + similarity() ordering: the GIN trigram index serves the LIKE, while the % operator
-//makes the planner seq-scan the whole table (~110 ms vs ~8 ms)
-const searchSettlements= async (database,query,limit)=>{
-    const sql = `SELECT l.location_id, l.short_name, l.qualifier, l.community,
+//settlements and neighbourhoods in one ranked list: the user picks a place and types the street address by hand.
+//Every word has to match the place or anything it sits in (neighbourhood, settlement, municipality, regional unit),
+//so "Αμπελόκηποι Αθ" narrows to the Athens neighbourhood and "Νεοχώρι Άρτα" to the Arta village. A place also
+//needs a word of its own, or typing "Τρίπολη" would list every village and neighbourhood in Δ. Τρίπολης.
+//The generated "Κέντρο" (CTR-…) rows are left to the neighbourhood dropdown.
+//Matching the parents' names means scanning every settlement (~25 ms), as an OR across joined tables can't use
+//the trigram index; similarity() orders by how close the place's own name is
+const searchPlaces= async (database,query,words,limit)=>{
+    //one placeholder per word, from $3 on
+    const wordParams=words.map((word,index)=>`'%' || normalize_text($${index+3}) || '%'`);
+    const anyMatch=(word,columns)=>'('+columns.map(column=>`${column} LIKE ${word}`).join(' OR ')+')';
+    const settlementOwnMatch=wordParams.map(word=>`l.search_name LIKE ${word}`).join(' OR ');
+    const settlementMatch=wordParams.map(word=>anyMatch(word,['l.search_name','m.search_name','ru.search_name'])).join(' AND ');
+    const neighbourhoodOwnMatch=wordParams.map(word=>`n.search_name LIKE ${word}`).join(' OR ');
+    const neighbourhoodMatch=wordParams.map(word=>anyMatch(word,['n.search_name','l.search_name','m.search_name','ru.search_name'])).join(' AND ');
+    const sql = `WITH matches AS (
+                     SELECT l.location_id, NULL::varchar AS neighbourhood_id, NULL::varchar AS neighbourhood_name,
+                            similarity(l.search_name, normalize_text($1)) AS score
+                     FROM locations l
+                     JOIN locations m ON m.location_id = l.municipality_id
+                     JOIN locations ru ON ru.location_id = l.regional_unit_id
+                     WHERE l.level = 'settlement'
+                       AND (${settlementOwnMatch}) AND ${settlementMatch}
+                     UNION ALL
+                     SELECT n.location_id, n.neighbourhood_id, n.name,
+                            similarity(n.search_name, normalize_text($1))
+                     FROM neighbourhoods n
+                     JOIN locations l ON l.location_id = n.location_id
+                     JOIN locations m ON m.location_id = l.municipality_id
+                     JOIN locations ru ON ru.location_id = l.regional_unit_id
+                     WHERE n.neighbourhood_id NOT LIKE 'CTR-%'
+                       AND (${neighbourhoodOwnMatch}) AND ${neighbourhoodMatch}
+                 )
+                 SELECT l.location_id, matches.neighbourhood_id, matches.neighbourhood_name,
+                        l.short_name, l.qualifier, l.community,
                         l.municipality_id, l.regional_unit_id, l.region_id,
                         m.short_name AS municipality_name,
                         ru.short_name AS regional_unit_name,
@@ -10,16 +40,15 @@ const searchSettlements= async (database,query,limit)=>{
                         EXISTS (SELECT 1 FROM locations d
                                 WHERE d.parent_id = l.parent_id AND d.short_name = l.short_name
                                   AND d.location_id <> l.location_id) AS ambiguous
-                 FROM locations l
+                 FROM matches
+                 JOIN locations l ON l.location_id = matches.location_id
                  JOIN locations m ON m.location_id = l.municipality_id
                  JOIN locations ru ON ru.location_id = l.regional_unit_id
                  JOIN locations r ON r.location_id = l.region_id
-                 WHERE l.level = 'settlement'
-                   AND l.search_name LIKE '%' || normalize_text($1) || '%'
-                 ORDER BY similarity(l.search_name, normalize_text($1)) DESC,
+                 ORDER BY matches.score DESC,
                           l.population_2021 DESC NULLS LAST
                  LIMIT $2`;
-    const {rows} = await database.query(sql,[query,limit]);
+    const {rows} = await database.query(sql,[query,limit,...words]);
     return rows;
 }
 
@@ -35,4 +64,4 @@ const listNeighbourhoods= async (database,locationId)=>{
     return rows;
 }
 
-export {searchSettlements,listNeighbourhoods}
+export {searchPlaces,listNeighbourhoods}

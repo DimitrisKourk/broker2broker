@@ -73,20 +73,23 @@ const PropertyStepFormStep3 = () => {
     },[locationId]);
     
     
-    const handleCountryChange=(event)=>{
-        context.setProperty({...context.property,country:event.target.value});
-    }
-    //a neighbourhood belongs to one settlement, so picking another settlement clears it
+    //a picked neighbourhood sets both; a neighbourhood belongs to one settlement, so picking another settlement clears it
     const handleLocationSelect=(location)=>{
         const sameLocation=location.location_id===context.property.location_id;
+        let neighbourhood={neighbourhood_id:null,neighborhood:""};
+        if(location.neighbourhood_id){
+            neighbourhood={neighbourhood_id:location.neighbourhood_id,neighborhood:location.neighbourhood_name};
+        }
+        else if(sameLocation){
+            neighbourhood={neighbourhood_id:context.property.neighbourhood_id,neighborhood:context.property.neighborhood};
+        }
         context.setProperty({...context.property,
             location_id:location.location_id,
             region:location.region_name,
             regional_unit:location.regional_unit_name,
             municipality:location.municipality_name,
             city:location.settlement_name,
-            neighbourhood_id:sameLocation ? context.property.neighbourhood_id : null,
-            neighborhood:sameLocation ? context.property.neighborhood : ""});
+            ...neighbourhood});
     }
     //neighborhood keeps the name as free text, for search_address and the listing pages
     const handleNeighbourhoodChange=(option)=>{
@@ -104,9 +107,6 @@ const PropertyStepFormStep3 = () => {
         context.setProperty({...context.property,property_owner_phone:event.target.value});
     }
 
-    
-
-    //<TextInputComponent mode="text" label="Country" inputId="country" value={context.property.country} handler={()=>handleCountryChange}/>
 
     //older listings may hold free-text values that aren't in locations, so show whatever is stored
     //the stored short names are genitive ("Κοζάνης"), so they read as "Δ. Κοζάνης", "Π.Ε. Κοζάνης"
@@ -116,9 +116,11 @@ const PropertyStepFormStep3 = () => {
         context.property.regional_unit && `Π.Ε. ${context.property.regional_unit}`,
         context.property.region && `Περιφέρεια ${context.property.region}`
     ].filter(Boolean).join(" · ");
-    //same "settlement · Δ. municipality" shape as the search labels, rebuilt from the stored columns
+    //same "[neighbourhood ·] settlement · Δ. municipality" shape as the search labels, rebuilt from the stored columns
     const pickerValue=context.property.city
-        ? [context.property.city,context.property.municipality && `Δ. ${context.property.municipality}`].filter(Boolean).join(" · ")
+        ? [context.property.neighbourhood_id && context.property.neighborhood,
+           context.property.city,
+           context.property.municipality && `Δ. ${context.property.municipality}`].filter(Boolean).join(" · ")
         : "";
 
     const neighbourhoodOptions=[NO_NEIGHBOURHOOD,...neighbourhoods.map(n=>({value:n.neighbourhood_id,label:n.name}))];
@@ -132,7 +134,7 @@ const PropertyStepFormStep3 = () => {
 
     return (
         <div className='PropertyStepFormStep3'>
-            <LocationPicker label="Search a place" inputId="settlement" initialValue={pickerValue} onSelect={handleLocationSelect}/>
+            <LocationPicker label="Search a place" inputId="settlement" value={pickerValue} onSelect={handleLocationSelect}/>
             <p className="PropertyStepFormStep3-current-location">{currentLocation || "No location selected"}</p>
             <div className="PropertyStepFormStep3-neighbourhood">
                 <label htmlFor="neighbourhood">Neighbourhood:</label>
