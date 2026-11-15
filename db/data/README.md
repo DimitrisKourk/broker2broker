@@ -64,6 +64,9 @@ Patras, thinner in Thessaloniki and most smaller towns, none in about half the m
 | `municipality_id` | that settlement's municipality (`OTA-MUN-…`)                          |
 | `lat`, `lon`      | the OSM point, or an area's centroid                                  |
 
+Load it into the `neighbourhoods` table (see `db/schema.sql`) with `npm run db:neighbourhoods`, after
+`npm run db:locations`. It upserts by id and deletes rows no longer in the CSV, so it's safe to re-run.
+
 Regenerate with `node scripts/build-neighbourhoods.js` (needs GDAL's `ogr2ogr`; takes ~3 min). It reads a
 Geofabrik Greece extract, which is git-ignored because of its size; download it first:
 

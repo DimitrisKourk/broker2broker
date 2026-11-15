@@ -1,0 +1,44 @@
+-- Loads db/data/greek-neighbourhoods.csv into the neighbourhoods table. Needs the locations table loaded first
+-- (npm run db:locations). Safe to re-run after regenerating the CSV: rows are upserted by id, and rows dropped
+-- from the CSV are deleted, since an OSM id changes when a place is redrawn (a point mapped again as an area)
+-- and keeping the old row would list the neighbourhood twice.
+-- Run from the project root, as the app role:
+--   npm run db:neighbourhoods
+
+\set ON_ERROR_STOP on
+
+BEGIN;
+
+CREATE TEMP TABLE neighbourhoods_staging (
+    neighbourhood_id text,
+    name             text,
+    name_latin       text,
+    place            text,
+    settlement       text,  -- for reading the CSV by eye, location_id is what gets loaded
+    municipality     text,
+    location_id      text,
+    municipality_id  text,
+    lat              numeric,
+    lon              numeric
+) ON COMMIT DROP;
+
+\copy neighbourhoods_staging FROM 'db/data/greek-neighbourhoods.csv' WITH (FORMAT csv, HEADER true)
+
+DELETE FROM neighbourhoods
+WHERE neighbourhood_id NOT IN (SELECT neighbourhood_id FROM neighbourhoods_staging);
+
+INSERT INTO neighbourhoods (neighbourhood_id, location_id, name, name_latin, place, lat, lon)
+SELECT neighbourhood_id, location_id, name, name_latin, place, lat, lon
+FROM neighbourhoods_staging
+ON CONFLICT (neighbourhood_id) DO UPDATE SET
+    location_id = excluded.location_id,
+    name        = excluded.name,
+    name_latin  = excluded.name_latin,
+    place       = excluded.place,
+    lat         = excluded.lat,
+    lon         = excluded.lon;
+
+COMMIT;
+
+-- a bulk load leaves the planner's statistics stale until autovacuum gets to it
+ANALYZE neighbourhoods;

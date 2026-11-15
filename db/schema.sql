@@ -45,6 +45,20 @@ CREATE INDEX locations_regional_unit_id_idx ON locations (regional_unit_id);
 CREATE INDEX locations_region_id_idx ON locations (region_id);
 CREATE INDEX locations_search_name_trgm_idx ON locations USING gin (search_name gin_trgm_ops);
 
+-- OpenStreetMap neighbourhoods from db/data/greek-neighbourhoods.csv (loaded by db/load-neighbourhoods.psql),
+-- each tied to the settlement it belongs to. Keyed by the OSM object id (OSM-N/W/R-…)
+CREATE TABLE neighbourhoods (
+    neighbourhood_id varchar(24) PRIMARY KEY,
+    location_id      varchar(16) NOT NULL CONSTRAINT neighbourhoods_location_id_fk REFERENCES locations (location_id),
+    name             varchar(100) NOT NULL,
+    name_latin       varchar(100),
+    place            varchar(16) NOT NULL CONSTRAINT neighbourhoods_place_check
+                         CHECK (place IN ('suburb', 'quarter', 'neighbourhood')),
+    lat              numeric(8,6) NOT NULL,
+    lon              numeric(9,6) NOT NULL
+);
+CREATE INDEX neighbourhoods_location_id_idx ON neighbourhoods (location_id);
+
 -- ---------------------------------------------------------------- users & roles
 
 CREATE TABLE roles (

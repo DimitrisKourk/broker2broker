@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "start": "node ./src/BackEnd/server.js",
-    "db:locations": "psql -d broker2broker -c 'SET ROLE broker2broker' -f db/load-locations.psql"
+    "db:locations": "psql -d broker2broker -c 'SET ROLE broker2broker' -f db/load-locations.psql",
+    "db:neighbourhoods": "psql -d broker2broker -c 'SET ROLE broker2broker' -f db/load-neighbourhoods.psql"
   },
   "dependencies": {
     "@valkey/valkey-glide": "^2.1.2",
