@@ -12,5 +12,11 @@ export default function locationRouter(data) {
         }
     );
 
+    router.get("/:locationId/neighbourhoods",isActiveMember,async (req, res) => {
+        res.locals.database = data.db;
+        await locationController.listNeighbourhoods(req, res);
+        }
+    );
+
     return router;
 }

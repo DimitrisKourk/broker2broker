@@ -4,6 +4,7 @@ import { ValidationError } from '../../utils/validationError.js';
 const QUERY_MIN_LENGTH=2;
 const QUERY_MAX_LENGTH=50;
 const RESULT_LIMIT=10;
+const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
 
 //short name · community (only when a sibling shares the name) · (qualifier) · Δ. municipality
 //municipality names are genitive ("Κοζάνης"), so they read as "Δ. Κοζάνης"
@@ -41,4 +42,15 @@ const searchLocations= async (payload)=>{
     return {success:true,locations:locations};
 }
 
-export {searchLocations}
+//all of a settlement's neighbourhoods, for the dropdown shown after a settlement is picked;
+//an unknown or neighbourhood-less settlement gets an empty list, which the frontend treats the same
+const listNeighbourhoods= async (payload)=>{
+    if(typeof payload.locationId !== "string" || !SETTLEMENT_ID.test(payload.locationId)){
+        throw new ValidationError("Invalid location", {locationId:"A settlement id (OTA-SET-…) is required"});
+    }
+
+    const neighbourhoods= await locationRepository.listNeighbourhoods(payload.database,payload.locationId);
+    return {success:true,neighbourhoods:neighbourhoods};
+}
+
+export {searchLocations,listNeighbourhoods}

@@ -18,4 +18,21 @@ const searchLocations= async (req,res)=>{
     }
 };
 
-export {searchLocations}
+const listNeighbourhoods= async (req,res)=>{
+    try{
+        let payload={ database : res.locals.database,
+            locationId : req.params.locationId
+        };
+        let result = await locationService.listNeighbourhoods(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        res.status(500).json({success:false,message:"Error listing neighbourhoods"});
+        console.log(e)
+    }
+};
+
+export {searchLocations,listNeighbourhoods}
