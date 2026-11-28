@@ -51,7 +51,7 @@ function PropertyCard({property}) {
             <PropertyDetailsProvider>
                 <PropertyDetailsButtonModal propertyId={property.property_id}/>
                 {auth.user.user_id===property.user_id ?
-                        <PropertyStepFormProvider>
+                        <PropertyStepFormProvider mode="update">
                     <PropertyButtonModal mode='update' propertyId={property.property_id}/>
                     </PropertyStepFormProvider>
                 :<PropertyCardUploaderIcon userId={property.user_id} username={property.uploader_username}/>}

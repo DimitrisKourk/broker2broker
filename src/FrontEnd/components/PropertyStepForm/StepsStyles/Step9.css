@@ -37,3 +37,18 @@
     margin-left: .5rem;
     cursor: pointer;
 }
+.PropertyStepFormStep9 .PropertyStepFormStep9-error{
+    width: 100%;
+    box-sizing: border-box;
+    padding: .5rem 1rem;
+    border: 2px solid #ff9020;
+    border-radius: 5px;
+    color: #ff9020;
+}
+.PropertyStepFormStep9 .PropertyStepFormStep9-error p{
+    margin: .3rem 0;
+}
+.PropertyStepFormStep9 .PropertyStepFormStep9-error button{
+    margin-left: .5rem;
+    cursor: pointer;
+}

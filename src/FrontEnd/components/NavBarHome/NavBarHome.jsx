@@ -16,7 +16,7 @@ function NavBarHome() {
                     </Link>
                     <ul>
                         <li>
-                            <PropertyStepFormProvider>
+                            <PropertyStepFormProvider mode="upload">
                                 <PropertyButtonModal mode='upload'/>
                             </PropertyStepFormProvider>
                         </li>

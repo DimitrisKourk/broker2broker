@@ -1,5 +1,6 @@
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
 import CustomImageFileInput from '../../CustomImageFileInput/CustomImageFileInput';
+import LostImagesNotice from '../../LostImagesNotice/LostImagesNotice';
 import { useObjectURLs } from '../../../utils/useObjectURLs';
 import { DEFAULT_HERO_IMAGE } from '../../../utils/propertyImages';
 import '../StepsStyles/Step7.css';
@@ -17,6 +18,7 @@ const PropertyStepFormStep7 = () => {
 
   return (
     <div className='PropertyStepFormStep7'>
+        <LostImagesNotice onStep7/>
         <ul className='image-grid'>
             {context.existingImages.map((image,index)=>(
                 <li key={image.image_id}>
