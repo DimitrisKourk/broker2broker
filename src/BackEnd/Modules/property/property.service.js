@@ -136,11 +136,32 @@ const validateSizeAndRooms= (propertyData)=>{
     return {...propertyData,...fields};
 }
 
+//the stored values, mirrored by the Step 5 option lists; energy classes are the Greek ΠΕΑ scale in Greek letters
+const HEATING_TYPES=["Central Heating","Independant Heating","No Heating"];
+const HEATING_MEANS=["Air Condition","Heating diesel","Gas","Wood","Pellets","Underfloor Heating","No Heating Means"];
+const ENERGY_CLASSES=["Α+","Α","Β+","Β","Γ","Δ","Ε","Ζ","Η"];
+
+//all three are optional: left out, null or "" is stored as "", anything else has to be one of the listed values
+const validateHeatingAndEnergy= (propertyData)=>{
+    const fields={};
+    for(const [key,allowed,message] of [
+        ["heating_type",HEATING_TYPES,"Pick a listed heating type"],
+        ["heating_means",HEATING_MEANS,"Pick a listed heating means"],
+        ["energy_class",ENERGY_CLASSES,"Pick a listed energy class"]]){
+        const value=propertyData[key] ?? "";
+        if(value!=="" && !allowed.includes(value)){
+            throw new ValidationError(`Invalid ${key}`, {[key]:message});
+        }
+        fields[key]=value;
+    }
+    return {...propertyData,...fields};
+}
+
 //the checks that don't need the database; resolveLocation then checks the place ids against it
 const validatePropertyData= (propertyData)=>{
     validateListingType(propertyData);
     validatePropertyType(propertyData);
-    return validateSizeAndRooms(validateAddressAndOwner(propertyData));
+    return validateHeatingAndEnergy(validateSizeAndRooms(validateAddressAndOwner(propertyData)));
 }
 
 const createProperty= async (payload)=>{

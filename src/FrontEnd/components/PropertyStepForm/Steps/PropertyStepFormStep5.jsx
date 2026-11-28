@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
 import Select from 'react-select';
 import '../StepsStyles/Step5.css';
@@ -37,61 +36,62 @@ const customStyles = {
   }),
   }
 
+//the stored values; the server only accepts these (HEATING_TYPES, HEATING_MEANS, ENERGY_CLASSES in property.service.js)
+const toOptions=(values)=>values.map(value=>({value,label:value}));
+const heatingTypeOptions=toOptions(["Central Heating","Independant Heating","No Heating"]);
+const heatingMeansOptions=toOptions(["Air Condition","Heating diesel","Gas","Wood","Pellets","Underfloor Heating","No Heating Means"]);
+//the Greek energy certificate (ΠΕΑ) scale, in Greek letters
+const energyClassOptions=toOptions(["Α+","Α","Β+","Β","Γ","Δ","Ε","Ζ","Η"]);
+
+const pickedOption=(options,value)=>options.find(option=>option.value===value) ?? null;
+
 const PropertyStepFormStep5 = () => {
     const context=UsePropertyStepForm();
-    const [heatingType,setHeatingType]=useState(context.property?.heating_type || null);
-    const [heatingMeans,setHeatingMeans]=useState(context.property?.heating_means || null);
-    const [energyClass,setEnergyClass]=useState(context.property?.energy_class || null);
-    const heatingMeansOptions=[{value:"Air Condition",label:"Air Condition"}, {value:"Heating diesel",label:"Heating diesel"},{value:"Gas",label:"Gas"},{value:"Wood",label:"Wood"},{value:"Pellets",label:"Pellets"},{value:"Underfloor Heating",label:"Underfloor Heating"},{value:"No Heating Means",label:"No Heating Means"}];
-    const heatingTypeOptions=[{value:"Central Heating",label:"Central Heating"}, {value:"Independant Heating", label:"Independant Heating"},{value:"No Heating",label:"No Heating"}];
-    const energyClassOptions=[{value:"A+",label:"A+"}, {value:"A",label:"A"},{value:"B+",label:"B+"},{value:"B",label:"B"},{value:"C",label:"C"},{value:"D",label:"D"},{value:"E",label:"E"},,{value:"Z",label:"Z"},{value:"H",label:"H"}];
-    const handleHeatingTypeChange=(option)=>{
-        setHeatingType(option.value);
-        context.setProperty({...context.property,heating_type:option.value});
-    }
-    const handleHeatingMeansChange=(option)=>{
-        setHeatingMeans(option.value);
-        context.setProperty({...context.property,heating_means:option.value});
-    }
-    const handleEnergyClassChange=(option)=>{
-        setEnergyClass(option.value);
-        context.setProperty({...context.property,energy_class:option.value});
-    }
 
+    //all three are optional, so clearing a pick (option is null) sets the field back to not set
+    const handleChange=(key)=>(option)=>{
+        context.setProperty({...context.property,[key]:option ? option.value : ""});
+    }
 
   return (
     <div className='PropertyStepFormStep5'>
         <div className='formSelectContainer'>
             <label htmlFor="heatingType">Heating Type:</label>
             <Select
+                inputId="heatingType"
                 styles={customStyles}
                 menuPortalTarget={document.body}
-                value={heatingType && {value: heatingType, label: heatingType}}
-                onChange={handleHeatingTypeChange}
+                value={pickedOption(heatingTypeOptions,context.property?.heating_type)}
+                onChange={handleChange("heating_type")}
                 options={heatingTypeOptions}
                 placeholder="Select Heating Type"
+                isClearable
                 />
         </div>
         <div className='formSelectContainer'>
             <label htmlFor="heatingMeans">Heating Means:</label>
-            <Select 
+            <Select
+                inputId="heatingMeans"
                 styles={customStyles}
                 menuPortalTarget={document.body}
-                value={heatingMeans && {value: heatingMeans, label: heatingMeans}}
-                onChange={handleHeatingMeansChange}
+                value={pickedOption(heatingMeansOptions,context.property?.heating_means)}
+                onChange={handleChange("heating_means")}
                 options={heatingMeansOptions}
                 placeholder="Select Heating Means"
+                isClearable
                 />
         </div>
         <div className='formSelectContainer'>
-            <label htmlFor="EnergyClass">Energy Class:</label>
-            <Select 
+            <label htmlFor="energyClass">Energy Class:</label>
+            <Select
+                inputId="energyClass"
                 styles={customStyles}
                 menuPortalTarget={document.body}
-                value={energyClass && {value: energyClass, label: energyClass}}
-                onChange={(option)=>{handleEnergyClassChange(option)}}
+                value={pickedOption(energyClassOptions,context.property?.energy_class)}
+                onChange={handleChange("energy_class")}
                 options={energyClassOptions}
                 placeholder="Select Energy Class"
+                isClearable
                 />
         </div>
 
