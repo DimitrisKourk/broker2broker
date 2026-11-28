@@ -14,7 +14,9 @@
         border-radius: 5px;
         background-color: #36363680;
         font-size: 16px;
-        resize: none;
+        resize: vertical;
+        min-height: 10rem;
+        flex-shrink: 0;
     }
     textarea:focus{
         outline: 2px solid  #f67b00;
@@ -37,3 +39,24 @@
 
 }
     
+.PropertyStepFormStep8 .price-input{
+    width: 50%;
+}
+.PropertyStepFormStep8 .field-hint{
+    margin: .3rem 1em 0;
+    color: #ff9020;
+    font-size: .85rem;
+}
+.PropertyStepFormStep8 label[for="description"] h2{
+    margin-bottom: 0;
+}
+.PropertyStepFormStep8 .description-counter{
+    align-self: flex-end;
+    margin-top: .3rem;
+    font-size: .85rem;
+    opacity: .8;
+}
+.PropertyStepFormStep8 .description-counter.near-limit{
+    color: #ff9020;
+    opacity: 1;
+}

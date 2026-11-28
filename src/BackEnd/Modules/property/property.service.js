@@ -214,11 +214,48 @@ const validateCondition= (propertyData)=>{
     return {...propertyData,...fields};
 }
 
+//mirrored by src/FrontEnd/utils/price.js and the Step 8 visibility options; the visibility CHECK in db/schema.sql
+//allows the same four. Region isn't implemented in canAccessProperty yet, so it's shown to the owner only
+const PRICE_MAX=1000000000;
+//whole euros, as a number or as typed: plain digits, or groups of three split by "." "," or a space (150.000)
+const PRICE_TEXT=/^(\d+|\d{1,3}([., ]\d{3})+)$/;
+const VISIBILITIES=["Private","Associates","Region","Public"];
+const DESCRIPTION_MAX_LENGTH=500;
+
+//price is required; visibility defaults to Private and the description is optional, trimmed and stored as "" when left out
+const validatePriceAndListing= (propertyData)=>{
+    const priceValue=propertyData.price;
+    const price=typeof priceValue==="string" && PRICE_TEXT.test(priceValue.trim()) ? Number(priceValue.trim().replace(/[., ]/g,"")) : priceValue;
+    if(price===undefined || price===null || price==="" || price===0){
+        throw new ValidationError("Invalid price", {price:"A price is required"});
+    }
+    if(!Number.isInteger(price) || price<1 || price>PRICE_MAX){
+        throw new ValidationError("Invalid price", {price:`Whole euros, 1 to ${PRICE_MAX}`});
+    }
+
+    const visibility=propertyData.visibility ?? "Private";
+    if(!VISIBILITIES.includes(visibility)){
+        throw new ValidationError("Invalid visibility", {visibility:"Pick a listed visibility"});
+    }
+
+    const descriptionValue=propertyData.description ?? "";
+    if(typeof descriptionValue!=="string"){
+        throw new ValidationError("Invalid description", {description:"Must be text"});
+    }
+    const description=descriptionValue.trim();
+    //counted in characters, as varchar counts them, not in UTF-16 units
+    if([...description].length>DESCRIPTION_MAX_LENGTH){
+        throw new ValidationError("Invalid description", {description:`At most ${DESCRIPTION_MAX_LENGTH} characters`});
+    }
+
+    return {...propertyData,price,visibility,description};
+}
+
 //the checks that don't need the database; resolveLocation then checks the place ids against it
 const validatePropertyData= (propertyData)=>{
     validateListingType(propertyData);
     validatePropertyType(propertyData);
-    return validateCondition(validateHeatingAndEnergy(validateSizeAndRooms(validateAddressAndOwner(propertyData))));
+    return validatePriceAndListing(validateCondition(validateHeatingAndEnergy(validateSizeAndRooms(validateAddressAndOwner(propertyData)))));
 }
 
 const createProperty= async (payload)=>{

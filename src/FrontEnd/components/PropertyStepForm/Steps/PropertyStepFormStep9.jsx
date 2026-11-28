@@ -1,5 +1,6 @@
 import { UsePropertyStepForm } from "../../PropertyStepFormContext/PropertyStepFormContext"
 import PropertyDetailsTable from "../../PropertyDetailsTable/PropertyDetailsTable";
+import { parsePrice } from "../../../utils/price";
 const PropertyStepFormStep9 = ({type}) => {
     const context=UsePropertyStepForm();
     const missing=[
@@ -7,6 +8,7 @@ const PropertyStepFormStep9 = ({type}) => {
         !context.property.property_type && {step:2,text:"Pick a property type."},
         !context.property.location_id && {step:3,text:"A settlement is required."},
         !(Number(context.property.square_meters)>0) && {step:4,text:"Square meters are required."},
+        parsePrice(context.property.price)===null && {step:8,text:"A price in whole euros is required."},
     ].filter(Boolean);
 
     const PropertyData=()=> {
