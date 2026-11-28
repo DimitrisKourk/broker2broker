@@ -15,6 +15,7 @@ export default function propertyRouter(data) {
         }
     );
 
+    //10 files per upload: mirrored by IMAGE_MAX_COUNT in src/FrontEnd/utils/propertyImages.js
     router.post("/upload-property-images",isActiveMember,uploadPropertyImages.array("files",10),handleUploadError,async (req, res) => {
         res.locals.database = data.db;
         await propertyController.uploadPropertyImages(req, res);

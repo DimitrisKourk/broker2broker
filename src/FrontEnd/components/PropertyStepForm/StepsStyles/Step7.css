@@ -1,0 +1,66 @@
+.PropertyStepFormStep7{
+    display: flex;
+    height: 70%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+.PropertyStepFormStep7 .image-grid{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    max-height: 60%;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.PropertyStepFormStep7 .image-grid li{
+    position: relative;
+    width: 8rem;
+    aspect-ratio: 4/3;
+}
+.PropertyStepFormStep7 .image-grid img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 1rem;
+}
+.PropertyStepFormStep7 .cover-badge{
+    position: absolute;
+    left: .4rem;
+    bottom: .4rem;
+    padding: .1rem .5rem;
+    border-radius: .5rem;
+    background-color: #f67d00;
+    color: white;
+    font-size: .8rem;
+}
+.PropertyStepFormStep7 .remove-image{
+    position: absolute;
+    top: .3rem;
+    right: .3rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    padding: 0;
+    border-radius: 50%;
+    line-height: 1;
+    cursor: pointer;
+}
+.PropertyStepFormStep7 .remove-image:focus-visible{
+    outline: 3px solid white;
+    outline-offset: 2px;
+}
+.PropertyStepFormStep7 .image-input-hint{
+    margin: .3rem 0 0;
+    font-size: .85rem;
+    opacity: .8;
+}
+.PropertyStepFormStep7 .image-input-skipped{
+    margin: .3rem 0 0;
+    padding-left: 1.2rem;
+    color: #ff9020;
+    font-size: .85rem;
+}

@@ -28,7 +28,7 @@ const uploadPropertyData=async (req,res)=>{
 
 const uploadPropertyImages= async(req,res)=>{
     try{
-        let imagePathsArray= req.files.map(file=>{return file.path}); //get paths
+        let imagePathsArray= (req.files ?? []).map(file=>{return file.path}); //get paths
         imagePathsArray=  trimImagePaths(imagePathsArray,'properties') ; //trim paths
         
         let payload={ database : res.locals.database,
@@ -41,6 +41,9 @@ const uploadPropertyImages= async(req,res)=>{
 
         res.status(200).json(result);}
     catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
         let result={success:false,message:"Error uploading property data "}
         res.status(500).json(result);
         console.log(e)

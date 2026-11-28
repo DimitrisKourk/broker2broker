@@ -226,7 +226,11 @@ const createProperty= async (payload)=>{
     return await propertyRepository.createProperty(payload.database,propertyData,payload.userId);
 }
 
+//used both for a new property and for images added on edit; the hero image only changes while it's the default
 const createPropertyImageReferences= async (payload)=>{
+    if(!Array.isArray(payload.propertyImageData) || payload.propertyImageData.length===0){
+        throw new ValidationError("No images", {files:"Pick at least one image"});
+    }
     let imageReferences= await propertyRepository.createPropertyImageReferences(payload.database,payload.propertyImageData,payload.propertyId);
     let heroImage = await propertyRepository.createPropertyHeroImageReference(payload.database,payload.propertyImageData[0],payload.propertyId);
     let result={...imageReferences,...heroImage};

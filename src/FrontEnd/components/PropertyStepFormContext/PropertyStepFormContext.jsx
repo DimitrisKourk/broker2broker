@@ -1,5 +1,6 @@
 import { useState,useEffect,useContext, createContext } from "react";
 import { apiFetch } from "../../utils/apiClient";
+import { filterNewImages } from "../../utils/propertyImages";
 const PropertyStepFormContext = createContext(null);
 
 const PropertyStepFormProvider = ({ children }) => {
@@ -7,7 +8,9 @@ const PropertyStepFormProvider = ({ children }) => {
     const [property, setProperty]=useState(JSON.parse(localStorage.getItem("PropertyData")) || {});
     //file object cannot be stored in local storage cause it not stringifiable
     const [imageFiles,setImageFiles]=useState([]);
-    const [imageNumber,setImageNumber]=useState(0)
+    const imageNumber=imageFiles.length;
+    //an edit's current images, shown on Step 7 next to the new picks
+    const [existingImages,setExistingImages]=useState([]);
     const formpages=10;
 
     const [modalOpen, setModalOpen] = useState(false);
@@ -28,23 +31,14 @@ const PropertyStepFormProvider = ({ children }) => {
     },[step]);
 
    
-    const dictionaryRemoveDuplicates=(newImageFiles) => {
-        const reducedArray = []
-        const dictionary = {}
-
-        newImageFiles.forEach(object => {
-            if(dictionary[object.name]) return
-            dictionary[object.name] = true
-            reducedArray.push(object)
-        })
-
-        return reducedArray
-    }
+    //adds the files the server will take and returns a message for each one left out
     const cacheImages=(files)=>{
-        let newImageFiles=imageFiles.concat(files);
-        let uniqueImageFiles=dictionaryRemoveDuplicates(newImageFiles);
-        setImageFiles(uniqueImageFiles);
-        setImageNumber(uniqueImageFiles.length);
+        const {accepted,skipped}=filterNewImages(imageFiles,files);
+        if(accepted.length>0) setImageFiles([...imageFiles,...accepted]);
+        return skipped;
+    };
+    const removeImage=(index)=>{
+        setImageFiles(imageFiles.filter((_,i)=>i!==index));
     };
     
     const nextStep = () => {
@@ -77,7 +71,7 @@ const PropertyStepFormProvider = ({ children }) => {
                     nextStep();
                 }
                 else if(res.imagesSuccess===false) alert(res.imagesMessage)
-                else if(res.heroImageSuccess===false) alert(res.hereImageMessage);
+                else if(res.heroImageSuccess===false) alert(res.heroImageMessage);
 
             })
             .catch(e => {
@@ -113,8 +107,11 @@ const PropertyStepFormProvider = ({ children }) => {
         console.log('Updating...')
         apiFetch('/api/property/update-property-data', { method: "PUT", json: {propertyData: property} })
             .then(res => {
-                if(res.success===true){
-                    console.log(res.message)
+                if(res.success===true && imageNumber>0){
+                    //new picks are added to the property's current images
+                    uploadImages(property.property_id);
+                }
+                else if(res.success===true){
                     nextStep();
                 }
                 else if(res.success==false){
@@ -125,12 +122,20 @@ const PropertyStepFormProvider = ({ children }) => {
                 console.log(e)
             })
     }
+    //a property without images answers success:false, which leaves the list empty
+    const getExistingImages=(propertyId)=>{
+        apiFetch('/api/property/get-property-images/'+propertyId)
+            .then(res => setExistingImages(res.success===true ? res.images : []))
+            .catch(e => {
+                console.log(e)
+            })
+    }
     const getPropertyDetails=(propertyId)=>{
         apiFetch('/api/property/get-property-details/'+propertyId)
             .then(res => {
                 if(res.success===true){
-                    console.log(res.property)
                     setProperty(res.property);
+                    getExistingImages(propertyId);
                 }
                 else if(res.success==false){
                     console.log(res.message);
@@ -142,7 +147,7 @@ const PropertyStepFormProvider = ({ children }) => {
     }
 
     return (
-        <PropertyStepFormContext.Provider value={{step,property,setProperty,cacheImages,imageFiles,imageNumber, nextStep, prevStep,goToStep,clearStorage,uploadProperty,updateProperty,getPropertyDetails,modalOpen,handleModalClose,handleModalOpen}}>
+        <PropertyStepFormContext.Provider value={{step,property,setProperty,cacheImages,removeImage,imageFiles,imageNumber,existingImages, nextStep, prevStep,goToStep,clearStorage,uploadProperty,updateProperty,getPropertyDetails,modalOpen,handleModalClose,handleModalOpen}}>
             {children}
         </PropertyStepFormContext.Provider>
     );

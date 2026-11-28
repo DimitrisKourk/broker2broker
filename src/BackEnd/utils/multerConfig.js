@@ -5,7 +5,10 @@ import { randomUUID } from 'crypto';
 import LocalDateTimeNow from "./currentDateTime.js";
 import {connection} from "../dbconfig.js";
 
+//mirrored, with the property image size and count limits, by src/FrontEnd/utils/propertyImages.js
 const ALLOWED_IMAGE_MIMETYPES=['image/jpeg','image/png','image/webp','image/gif'];
+//propertyimages.image_path is varchar(255); with the folders and the timestamp in front, 100 characters of name fit
+const ORIGINAL_NAME_MAX_LENGTH=100;
 
 //shared by both upload configs below - rejects anything that isn't an allowlisted image type
 const imageFileFilter=(req,file,cb)=>{
@@ -42,7 +45,9 @@ const storageProperties = multer.diskStorage({
     filename: function (req, file, cb) {
         //the timestamp is only to-the-second, so the random part keeps files from one batch (or the same second) from overwriting each other
         const uniqueSuffix = LocalDateTimeNow() + '-' + randomUUID().slice(0,8);
-        cb(null, uniqueSuffix + '-' + path.basename(file.originalname));
+        const extension=path.extname(file.originalname).slice(0,10);
+        const name=path.basename(file.originalname,path.extname(file.originalname)).slice(0,ORIGINAL_NAME_MAX_LENGTH);
+        cb(null, uniqueSuffix + '-' + name + extension);
     }
 });
 

@@ -1,8 +1,7 @@
+import { useObjectURLs } from '../../utils/useObjectURLs';
 
 const UploadImagePreviewContainer = ({images,imageSize,Ratio}) => {
-  const createImagePreviewURL=(image)=>{
-    return URL.createObjectURL(image);
-  }
+  const urls=useObjectURLs(images);
   const imageStyle={
     width:imageSize,
     aspectRatio:Ratio,
@@ -12,12 +11,9 @@ const UploadImagePreviewContainer = ({images,imageSize,Ratio}) => {
 
   return (
     <>
-        {images.length>0 && images.map(image=><img src={createImagePreviewURL(image)} key={image.name} alt="404" style={imageStyle} />)
-                         }
+        {urls.map((url,index)=><img src={url} key={url} alt={`Picked image ${index+1}`} style={imageStyle} />)}
     </>
   )
 }
 
 export default UploadImagePreviewContainer
-//images.map(image=>{<img src={URL.createObjectURL(image)} alt="404" width={100} height={100}/>}) 
-

@@ -160,14 +160,13 @@ const createPropertyImageReferences=async(database,propertyImageData,propertyId)
 const createPropertyHeroImageReference=async(database,propertyHeroImage,propertyId)=>{
 
     try{
-        let values=[propertyHeroImage,propertyId];
-        
-        let sql=  'UPDATE properties SET hero_image=$1 WHERE property_id=$2';
-        
+        //only a property still on the default image gets a new one, so images added on edit keep the current cover
+        let values=[propertyHeroImage,propertyId,'/property-default.png'];
+
+        let sql=  'UPDATE properties SET hero_image=$1 WHERE property_id=$2 AND (hero_image IS NULL OR hero_image=$3)';
+
         const result=await database.query(sql,values);
-        if(result.rowCount){
-            return {heroImageSuccess:true,heroImageMessage:"Property hero image uploaded successfully"};
-        }
+        return {heroImageSuccess:true,heroImageMessage:result.rowCount ? "Property hero image uploaded successfully" : "Property hero image kept"};
 
     }
     catch(e){
