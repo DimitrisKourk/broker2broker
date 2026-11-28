@@ -26,8 +26,11 @@ const PropertyStepFormStep9 = ({type}) => {
         <h2>Step 8: Review and Submit</h2>
         <h3>Property for {context.property.rental?<span>Rent</span>:<span>Sale</span>}</h3>
         <PropertyDetailsTable parent="stepForm"/>
-        {type==='upload'?<button onClick={()=>{context.uploadProperty()}}>Upload Property</button>
-             : <button onClick={()=>{context.updateProperty()}}>Update Property</button>}
+        {/* the slider can jump here past step 3, and the server turns a property without a settlement away */}
+        {!context.property.location_id &&
+            <p className="PropertyStepFormStep9-missing">A settlement is required. <button type="button" onClick={()=>context.goToStep(3)}>Pick one in step 3</button></p>}
+        {type==='upload'?<button disabled={!context.property.location_id} onClick={()=>{context.uploadProperty()}}>Upload Property</button>
+             : <button disabled={!context.property.location_id} onClick={()=>{context.updateProperty()}}>Update Property</button>}
     </div>
   )
 }

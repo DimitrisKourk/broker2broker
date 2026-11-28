@@ -59,6 +59,13 @@ ON CONFLICT (neighbourhood_id) DO UPDATE SET
     lat         = excluded.lat,
     lon         = excluded.lon;
 
+-- properties cache their neighbourhood's name (see the properties table), so carry a rename over to its listings
+UPDATE properties p
+SET neighborhood = n.name
+FROM neighbourhoods n
+WHERE n.neighbourhood_id = p.neighbourhood_id
+  AND p.neighborhood IS DISTINCT FROM n.name;
+
 COMMIT;
 
 -- a bulk load leaves the planner's statistics stale until autovacuum gets to it

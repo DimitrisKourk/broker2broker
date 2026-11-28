@@ -93,7 +93,7 @@ const PropertyStepFormStep3 = () => {
             city:location.settlement_name,
             ...neighbourhood});
     }
-    //neighborhood keeps the name as free text, for search_address and the listing pages
+    //the names set here are only for showing the pick; the server fills the stored names from the ids
     const handleNeighbourhoodChange=(option)=>{
         context.setProperty({...context.property,
             neighbourhood_id:option.value,
@@ -110,7 +110,6 @@ const PropertyStepFormStep3 = () => {
     }
 
 
-    //older listings may hold free-text values that aren't in locations, so show whatever is stored
     //the stored short names are genitive ("Κοζάνης"), so they read as "Δ. Κοζάνης", "Π.Ε. Κοζάνης"
     const currentLocation=[
         context.property.city,
@@ -126,10 +125,9 @@ const PropertyStepFormStep3 = () => {
         : "";
 
     const neighbourhoodOptions=[NO_NEIGHBOURHOOD,...neighbourhoods.map(n=>({value:n.neighbourhood_id,label:n.name}))];
-    //an older listing may hold a free-text neighbourhood with no id; show it until another is picked
     const neighbourhoodValue=context.property.neighbourhood_id
         ? neighbourhoodOptions.find(option=>option.value===context.property.neighbourhood_id) ?? null
-        : context.property.neighborhood ? {value:null,label:context.property.neighborhood} : null;
+        : null;
     let neighbourhoodPlaceholder="Select a neighbourhood...";
     if(!locationId) neighbourhoodPlaceholder="Pick a settlement first";
     else if(!loadingNeighbourhoods && !neighbourhoods.length) neighbourhoodPlaceholder="No neighbourhoods listed for this settlement";

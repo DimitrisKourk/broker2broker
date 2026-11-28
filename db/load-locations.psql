@@ -46,6 +46,17 @@ ON CONFLICT (location_id) DO UPDATE SET
     region_id        = excluded.region_id,
     population_2021  = excluded.population_2021;
 
+-- properties cache their place names (see the properties table), so carry a renamed place over to its listings
+UPDATE properties p
+SET city = l.short_name, municipality = m.short_name, regional_unit = ru.short_name, region = r.short_name
+FROM locations l
+JOIN locations m ON m.location_id = l.municipality_id
+JOIN locations ru ON ru.location_id = l.regional_unit_id
+JOIN locations r ON r.location_id = l.region_id
+WHERE l.location_id = p.location_id
+  AND (p.city, p.municipality, p.regional_unit, p.region)
+      IS DISTINCT FROM (l.short_name, m.short_name, ru.short_name, r.short_name);
+
 COMMIT;
 
 -- a bulk load leaves the planner's statistics stale until autovacuum gets to it

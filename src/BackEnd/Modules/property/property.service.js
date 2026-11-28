@@ -5,14 +5,15 @@ const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
 //an OSM place, or the generated "Κέντρο" of a settlement (CTR-<location_id>)
 const NEIGHBOURHOOD_ID=/^(OSM-[NWR]-\d+|CTR-OTA-SET-\d{5})$/;
 
-//both ids are optional, but a neighbourhood needs a settlement and has to be one of its neighbourhoods
-const validateLocation= async (database,propertyData)=>{
+//the settlement is required and the neighbourhood optional, but it has to be one of the settlement's.
+//The name columns are a cache of the ids, filled in here from locations/neighbourhoods so that
+//whatever names the client sent are ignored
+const resolveLocation= async (database,propertyData)=>{
     const locationId=propertyData.location_id || null;
     const neighbourhoodId=propertyData.neighbourhood_id || null;
-    if(locationId===null && neighbourhoodId===null) return;
 
     if(locationId===null){
-        throw new ValidationError("Invalid location", {location_id:"Pick a settlement before a neighbourhood"});
+        throw new ValidationError("Invalid location", {location_id:"Pick a settlement"});
     }
     if(typeof locationId!=="string" || !SETTLEMENT_ID.test(locationId)){
         throw new ValidationError("Invalid location", {location_id:"A settlement id (OTA-SET-…) is required"});
@@ -21,18 +22,28 @@ const validateLocation= async (database,propertyData)=>{
         throw new ValidationError("Invalid location", {neighbourhood_id:"A neighbourhood id (OSM-… or CTR-…) is required"});
     }
 
-    const check=await propertyRepository.getLocationCheck(database,locationId,neighbourhoodId);
-    if(!check.settlement_exists){
+    const names=await propertyRepository.getLocationNames(database,locationId,neighbourhoodId);
+    if(!names){
         throw new ValidationError("Invalid location", {location_id:"Unknown settlement"});
     }
-    if(neighbourhoodId!==null && !check.neighbourhood_matches){
+    if(neighbourhoodId!==null && names.neighborhood===null){
         throw new ValidationError("Invalid location", {neighbourhood_id:"The neighbourhood is not in the picked settlement"});
     }
+
+    return {...propertyData,
+        location_id:locationId,
+        neighbourhood_id:neighbourhoodId,
+        country:"Greece",
+        region:names.region,
+        regional_unit:names.regional_unit,
+        municipality:names.municipality,
+        city:names.city,
+        neighborhood:names.neighborhood ?? ""};
 }
 
 const createProperty= async (payload)=>{
-    await validateLocation(payload.database,payload.propertyData);
-    return await propertyRepository.createProperty(payload.database,payload.propertyData,payload.userId);
+    const propertyData=await resolveLocation(payload.database,payload.propertyData);
+    return await propertyRepository.createProperty(payload.database,propertyData,payload.userId);
 }
 
 const createPropertyImageReferences= async (payload)=>{
@@ -84,8 +95,8 @@ const getPropertyImages=async(payload)=>{
 }
 
 const updateProperty= async (payload)=>{
-    await validateLocation(payload.database,payload.propertyData);
-    return await propertyRepository.updateProperty(payload.database,payload.propertyData,payload.userId);
+    const propertyData=await resolveLocation(payload.database,payload.propertyData);
+    return await propertyRepository.updateProperty(payload.database,propertyData,payload.userId);
 }
 
 const addFavourite= async (payload)=>{

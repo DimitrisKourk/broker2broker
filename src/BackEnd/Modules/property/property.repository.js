@@ -198,11 +198,20 @@ const updateProperty=async(database,propertyData,userId)=>{
         }
 }
 
-//settlement and neighbourhood ids sent with a property, checked before the write so a bad pair is a 400
-//rather than a foreign key error; the composite FK on properties still backs this up
-const getLocationCheck= async (database,locationId,neighbourhoodId)=>{
-    const sql = `SELECT EXISTS (SELECT 1 FROM locations WHERE location_id = $1 AND level = 'settlement') AS settlement_exists,
-                        EXISTS (SELECT 1 FROM neighbourhoods WHERE neighbourhood_id = $2 AND location_id = $1) AS neighbourhood_matches`;
+//the place names for a property's settlement and neighbourhood, checked before the write so a bad pair is a 400
+//rather than a foreign key error (the composite FK on properties still backs this up). No row for an unknown
+//settlement; neighborhood is null when the neighbourhood isn't one of the settlement's
+const getLocationNames= async (database,locationId,neighbourhoodId)=>{
+    const sql = `SELECT l.short_name AS city,
+                        m.short_name AS municipality,
+                        ru.short_name AS regional_unit,
+                        r.short_name AS region,
+                        (SELECT name FROM neighbourhoods WHERE neighbourhood_id = $2 AND location_id = $1) AS neighborhood
+                 FROM locations l
+                 JOIN locations m ON m.location_id = l.municipality_id
+                 JOIN locations ru ON ru.location_id = l.regional_unit_id
+                 JOIN locations r ON r.location_id = l.region_id
+                 WHERE l.location_id = $1 AND l.level = 'settlement'`;
     const {rows} = await database.query(sql,[locationId,neighbourhoodId]);
     return rows[0];
 }
@@ -281,4 +290,4 @@ const getPropertiesCount= async (database,userId)=>{
 }
 
 
-export {getLocationCheck,createProperty,createPropertyImageReferences,createPropertyHeroImageReference,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+export {getLocationNames,createProperty,createPropertyImageReferences,createPropertyHeroImageReference,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

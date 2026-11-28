@@ -205,10 +205,11 @@ CREATE TABLE properties (
     city                  varchar(100),
     hero_image            varchar(255) DEFAULT '/property-default.png',
     neighborhood          varchar(100),
-    -- the picked settlement and neighbourhood; the free-text columns above still hold their display names.
-    -- The composite FK keeps neighbourhood_id inside location_id; it skips the check when either is null,
-    -- so the CHECK makes a neighbourhood require a settlement
-    location_id           varchar(16) CONSTRAINT properties_location_id_fk REFERENCES locations (location_id),
+    -- the picked settlement (required) and neighbourhood. region/regional_unit/municipality/city/neighborhood
+    -- above are a cache of their names: the API fills them from these ids on every write, and the location
+    -- loaders refresh them when a place is renamed. The composite FK keeps neighbourhood_id inside location_id;
+    -- it skips the check when either is null, so the CHECK still guards a neighbourhood without a settlement
+    location_id           varchar(16) NOT NULL CONSTRAINT properties_location_id_fk REFERENCES locations (location_id),
     neighbourhood_id      varchar(24),
     CONSTRAINT properties_neighbourhood_needs_location_check CHECK (neighbourhood_id IS NULL OR location_id IS NOT NULL),
     CONSTRAINT properties_neighbourhood_fk FOREIGN KEY (neighbourhood_id, location_id)
