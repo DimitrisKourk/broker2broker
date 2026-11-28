@@ -70,7 +70,7 @@ const PropertyStepFormStep6 = () => {
   return (
     <div className='PropertyStepFormStep6'>
         {/* 0 is what the server stores for "not set", so it shows as an empty input */}
-        <TextInputComponent mode="numeric" label="Construction Year" inputId="constructionYear" maxLength={4} value={context.property?.construction_date || ""} handler={()=>handleConstructionYearChange}/>
+        <TextInputComponent mode="numeric" label="Construction Year" inputId="constructionYear" maxLength={4} value={context.property?.construction_date || ""} onChange={handleConstructionYearChange}/>
         <div className='formSelectContainer'>
             <label htmlFor="propertyState">Property State:</label>
             <Select
@@ -118,7 +118,7 @@ const PropertyStepFormStep6 = () => {
         </div>
         {/* hidden when there's no balcony; the server then stores 0 whatever was typed */}
         {context.property?.balcony?
-        <TextInputComponent mode="numeric" label="Balcony Square Meters" inputId="balconysqm" maxLength={5} value={context.property?.balcony_square_meters || ""} handler={()=>handleBalconySqmChange}/>
+        <TextInputComponent mode="numeric" label="Balcony Square Meters" inputId="balconysqm" maxLength={5} value={context.property?.balcony_square_meters || ""} onChange={handleBalconySqmChange}/>
         :null
         }
 

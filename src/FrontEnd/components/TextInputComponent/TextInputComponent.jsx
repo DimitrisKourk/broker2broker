@@ -1,11 +1,12 @@
+
 import './TextInputComponent.css'
-//maxLength and autoComplete are optional: left out, the input behaves as before
-function TextInputComponent({mode,label,inputId,handler,value,maxLength,autoComplete}) {
+//always controlled: an unset value shows as empty. maxLength and autoComplete are optional
+function TextInputComponent({mode,label,inputId,onChange,value,maxLength,autoComplete}) {
 
   return (
   <div className='text-input-component'>
     <div className="input-field">
-      <input id={inputId} type="text" inputMode={mode} placeholder={label} value={value} onChange={handler()} maxLength={maxLength} autoComplete={autoComplete}/>
+      <input id={inputId} type="text" inputMode={mode} placeholder={label} value={value ?? ""} onChange={onChange} maxLength={maxLength} autoComplete={autoComplete}/>
       <label htmlFor={inputId}>{label}</label>
       <div className="border-bottom"></div>
     </div>

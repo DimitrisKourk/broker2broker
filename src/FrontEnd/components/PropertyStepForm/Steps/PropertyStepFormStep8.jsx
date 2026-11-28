@@ -71,7 +71,7 @@ const PropertyStepFormStep8 = () => {
         <div className="wrapper">
           <div className="price-input">
             {/* 0 is how a property without a price was stored, so it shows as an empty input */}
-            <TextInputComponent mode="numeric" label="Price (€)" inputId="price" maxLength={13} value={price || ""} handler={()=>handlePriceChange}/>
+            <TextInputComponent mode="numeric" label="Price (€)" inputId="price" maxLength={13} value={price || ""} onChange={handlePriceChange}/>
             {price!==undefined && price!=="" && price!==0 && parsePrice(price)===null &&
               <p className="field-hint" role="status">Whole euros, e.g. 150000 or 150.000</p>}
           </div>

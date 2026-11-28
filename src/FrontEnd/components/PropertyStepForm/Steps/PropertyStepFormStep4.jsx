@@ -63,7 +63,7 @@ const PropertyStepFormStep4 = () => {
     return (
         <div className='PropertyStepFormStep4'>
                 <div className='text-input-wrapper'>
-                    <TextInputComponent mode="numeric" label="Square Meters" inputId="sqm" maxLength={6} value={context.property?.square_meters ?? ""} handler={()=>handleSqmChange}/>
+                    <TextInputComponent mode="numeric" label="Square Meters" inputId="sqm" maxLength={6} value={context.property?.square_meters ?? ""} onChange={handleSqmChange}/>
                 </div>
                 {!isParking && <>
                 <div className='formSelectContainer'>

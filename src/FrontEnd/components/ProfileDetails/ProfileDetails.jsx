@@ -19,7 +19,7 @@ function ProfileDetails() {
             <ProfilePicture userId={auth.user.user_id}/>
             <UploadProfileImage/>
         </div>
-        <TextInputComponent mode={"text"} label={"Name"} inputId={'name'} value={user?.name} handler={()=>handleNameChange}/>
+        <TextInputComponent mode={"text"} label={"Name"} inputId={'name'} value={user?.name} onChange={handleNameChange}/>
     </div>
   )
 }

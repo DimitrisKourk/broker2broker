@@ -160,9 +160,9 @@ const PropertyStepFormStep3 = () => {
             {/* maxLength matches the column widths the service checks; the owner fields aren't the broker's own,
                 so the browser shouldn't autofill them. The phone allows room for spacing and a +30 prefix,
                 which the service strips before checking for 10 digits */}
-            <TextInputComponent mode="text" label="Address" inputId="address" maxLength={60} value={context.property.property_address} handler={()=>handleAddressChange}/>
-            <TextInputComponent mode="text" label="Owner Name" inputId="ownerName" maxLength={45} autoComplete="off" value={context.property.property_owner_name} handler={()=>handleOwnerNameChange}/>
-            <TextInputComponent mode="tel" label="Owner Phone" inputId="ownerPhone" maxLength={20} autoComplete="off" value={context.property.property_owner_phone} handler={()=>handleOwnerPhoneChange}/>
+            <TextInputComponent mode="text" label="Address" inputId="address" maxLength={60} value={context.property.property_address} onChange={handleAddressChange}/>
+            <TextInputComponent mode="text" label="Owner Name" inputId="ownerName" maxLength={45} autoComplete="off" value={context.property.property_owner_name} onChange={handleOwnerNameChange}/>
+            <TextInputComponent mode="tel" label="Owner Phone" inputId="ownerPhone" maxLength={20} autoComplete="off" value={context.property.property_owner_phone} onChange={handleOwnerPhoneChange}/>
         </div>
     )
 }
