@@ -1,4 +1,8 @@
 import {convertPropertyJSONtoArray} from "../../utils/convertPropertyJSONtoArray.js";
+import { ValidationError } from '../../utils/validationError.js';
+
+//what properties.hero_image holds while a property has no images (the column default in db/schema.sql)
+const DEFAULT_HERO_IMAGE='/property-default.png';
 
 //true if requestorId is in the owner's associates list
 const isAssociateOf= async (database,ownerId,requestorId)=>{
@@ -47,7 +51,7 @@ const getPropertyImages= async (database,propertyId,requestorId)=>{
         return {success:false,message:"You do not have access to this property's images"};
     }
 
-    const sql = 'SELECT * FROM propertyimages where property_id= $1';
+    const sql = 'SELECT image_id,property_id,image_path,position FROM propertyimages WHERE property_id=$1 ORDER BY position,image_id';
     let values=[parseInt(propertyId)];
     const {rows} = await database.query(sql,values);
     if(rows.length===0){
@@ -133,45 +137,62 @@ const createProperty=async(database,propertyData,userId)=>{
     
 }
 
+//new images go after the property's current ones, in upload order. Returns them in that order with their ids,
+//so the form can place them in the order the broker picked
 const createPropertyImageReferences=async(database,propertyImageData,propertyId)=>{
-
-    let values=[];
-    //Boooleans to int for saving in db
-    for (let image of propertyImageData ){
-        values.push(propertyId,image);        
-    }
-    let sql=  'INSERT INTO propertyimages(property_id,image_path) VALUES ';
-    const imageNumber=propertyImageData.length-1;
-    for(let i=0;i<=imageNumber;i++){
-        //each image takes two params: ($1,$2),($3,$4),...
-        if(i===imageNumber){
-            sql+=`($${2*i+1},$${2*i+2})`;
-        }
-        else{
-            sql+=`($${2*i+1},$${2*i+2}),`;
-        }
-    }
-    const result=await database.query(sql,values);
-    if(result.rowCount){
-        return {imagesSuccess:true,imagesMessage:"Property image references uploaded successfully"};
-    }
-
+    const sql=`INSERT INTO propertyimages(property_id,image_path,position)
+               SELECT $1, t.image_path, base.next_position + t.ord - 1
+               FROM unnest($2::varchar[]) WITH ORDINALITY AS t(image_path, ord),
+                    (SELECT COALESCE(MAX(position)+1,0) AS next_position FROM propertyimages WHERE property_id=$1) AS base
+               RETURNING image_id,image_path,position`;
+    const {rows}=await database.query(sql,[propertyId,propertyImageData]);
+    rows.sort((a,b)=>a.position-b.position);
+    return {imagesSuccess:true,imagesMessage:"Property image references uploaded successfully",images:rows};
 }
-const createPropertyHeroImageReference=async(database,propertyHeroImage,propertyId)=>{
 
+//the cover is the first image; a property without images goes back to the default one
+const syncHeroImage=async(database,propertyId)=>{
+    const sql=`UPDATE properties
+               SET hero_image=COALESCE((SELECT image_path FROM propertyimages WHERE property_id=$1 ORDER BY position,image_id LIMIT 1),$2)
+               WHERE property_id=$1`;
+    await database.query(sql,[propertyId,DEFAULT_HERO_IMAGE]);
+    return {heroImageSuccess:true,heroImageMessage:"Property hero image updated"};
+}
+
+//order is the image ids the property keeps, cover first; its other images are deleted. Returns the removed
+//paths no remaining row uses (the old duplicate-filename bug left rows sharing a file), so their files can go
+const setPropertyImageOrder=async(database,propertyId,userId,order)=>{
+    const client=await database.connect();
     try{
-        //only a property still on the default image gets a new one, so images added on edit keep the current cover
-        let values=[propertyHeroImage,propertyId,'/property-default.png'];
-
-        let sql=  'UPDATE properties SET hero_image=$1 WHERE property_id=$2 AND (hero_image IS NULL OR hero_image=$3)';
-
-        const result=await database.query(sql,values);
-        return {heroImageSuccess:true,heroImageMessage:result.rowCount ? "Property hero image uploaded successfully" : "Property hero image kept"};
-
+        await client.query('BEGIN');
+        //locks the property, so two saves of its images run one after the other
+        const {rows:owner}=await client.query('SELECT user_id FROM properties WHERE property_id=$1 FOR UPDATE',[propertyId]);
+        if(owner.length===0 || owner[0].user_id!=userId){
+            await client.query('ROLLBACK');
+            return {success:false,message:"You do not own this property"};
+        }
+        const {rowCount:kept}=await client.query('SELECT 1 FROM propertyimages WHERE property_id=$1 AND image_id=ANY($2::int[])',[propertyId,order]);
+        if(kept!==order.length){
+            //rolled back by the catch below
+            throw new ValidationError("Unknown images",{files:"Some of these images aren't this property's. Reload the property and try again."});
+        }
+        const {rows:removed}=await client.query('DELETE FROM propertyimages WHERE property_id=$1 AND NOT (image_id=ANY($2::int[])) RETURNING image_path',[propertyId,order]);
+        await client.query(`UPDATE propertyimages AS p SET position=t.ord-1
+                            FROM unnest($2::int[]) WITH ORDINALITY AS t(image_id, ord)
+                            WHERE p.property_id=$1 AND p.image_id=t.image_id`,[propertyId,order]);
+        await syncHeroImage(client,propertyId);
+        const removedPaths=[...new Set(removed.map(row=>row.image_path))];
+        const {rows:stillUsed}=await client.query('SELECT DISTINCT image_path FROM propertyimages WHERE image_path=ANY($1::varchar[])',[removedPaths]);
+        await client.query('COMMIT');
+        const used=new Set(stillUsed.map(row=>row.image_path));
+        return {success:true,message:"Property images saved",unusedPaths:removedPaths.filter(p=>!used.has(p))};
     }
     catch(e){
-        console.log(e);
+        await client.query('ROLLBACK');
         throw e;
+    }
+    finally{
+        client.release();
     }
 }
 
@@ -289,4 +310,4 @@ const getPropertiesCount= async (database,userId)=>{
 }
 
 
-export {getLocationNames,createProperty,createPropertyImageReferences,createPropertyHeroImageReference,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+export {getLocationNames,createProperty,createPropertyImageReferences,syncHeroImage,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

@@ -1,5 +1,6 @@
 import * as propertyRepository from './property.repository.js';
 import { ValidationError } from '../../utils/validationError.js';
+import { deletePropertyImageFiles } from '../../utils/deletePropertyImageFiles.js';
 
 const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
 //an OSM place, or the generated "Κέντρο" of a settlement (CTR-<location_id>)
@@ -267,16 +268,29 @@ const createProperty= async (payload)=>{
     return await propertyRepository.createProperty(payload.database,propertyData,payload.userId);
 }
 
-//used both for a new property and for images added on edit; the hero image only changes while it's the default
+//used both for a new property and for images added on edit. New images go last, so the cover only changes
+//when the property had none
 const createPropertyImageReferences= async (payload)=>{
     if(!Array.isArray(payload.propertyImageData) || payload.propertyImageData.length===0){
         throw new ValidationError("No images", {files:"Pick at least one image"});
     }
     let imageReferences= await propertyRepository.createPropertyImageReferences(payload.database,payload.propertyImageData,payload.propertyId);
-    let heroImage = await propertyRepository.createPropertyHeroImageReference(payload.database,payload.propertyImageData[0],payload.propertyId);
-    let result={...imageReferences,...heroImage};
+    let heroImage = await propertyRepository.syncHeroImage(payload.database,payload.propertyId);
+    return {...imageReferences,...heroImage};
+}
 
-    return result;
+//order: the ids of the images the property keeps, cover first; any image left out is deleted
+const setPropertyImageOrder= async (payload)=>{
+    const order=payload.order;
+    if(!Number.isInteger(payload.propertyId) || payload.propertyId<=0){
+        throw new ValidationError("Invalid property id");
+    }
+    if(!Array.isArray(order) || !order.every(id=>Number.isInteger(id) && id>0) || new Set(order).size!==order.length){
+        throw new ValidationError("Invalid image order",{files:"The image order couldn't be read. Reload the property and try again."});
+    }
+    const result=await propertyRepository.setPropertyImageOrder(payload.database,payload.propertyId,payload.userId,order);
+    if(result.success) await deletePropertyImageFiles(result.unusedPaths);
+    return {success:result.success,message:result.message};
 }
 
 const getPropertyDetails=async(payload)=>{
@@ -338,4 +352,4 @@ const getFavouriteProperties=async(payload)=>{
 const getPropertiesCount=async(payload)=>{
     return await propertyRepository.getPropertiesCount(payload.database,payload.userId);
 }
-export {createProperty,createPropertyImageReferences,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+export {createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

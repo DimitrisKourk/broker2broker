@@ -22,6 +22,13 @@ export default function propertyRouter(data) {
         }
     );
 
+    //body {order:[image_id,...]}: the images to keep, cover first
+    router.put("/update-property-images/:propertyId",isActiveMember,async (req, res) => {
+        res.locals.database = data.db;
+        await propertyController.setPropertyImageOrder(req, res);
+        }
+    );
+
     router.get("/get-user-properties",isActiveMember,async (req, res) => {
         res.locals.database = data.db;
         await propertyController.getUserProperties(req, res);

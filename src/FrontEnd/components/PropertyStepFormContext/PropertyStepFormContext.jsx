@@ -31,11 +31,21 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
     const [draft]=useState(()=>keepsDraft ? readDraft() : null);
     const [step, setStep] = useState(()=>keepsDraft ? (parseInt(localStorage.getItem(DRAFT_STEP_KEY)) || 1) : 1);
     const [property, setProperty]=useState(()=>draft?.property ?? {});
-    //file object cannot be stored in local storage cause it not stringifiable
-    const [imageFiles,setImageFiles]=useState([]);
-    const imageNumber=imageFiles.length;
-    //an edit's current images, shown on Step 7 next to the new picks
-    const [existingImages,setExistingImages]=useState([]);
+    //the property's images in display order, cover first: saved ones {key,image_id,image_path} and new picks
+    //{key,file,url}. Files can't be stringified, so new picks aren't kept in the draft
+    const [images,setImages]=useState([]);
+    const newImages=images.filter(image=>image.file);
+    const imageNumber=newImages.length;
+    //the images as they are on the server, to tell what a submit has to change
+    const [savedImages,setSavedImages]=useState([]);
+    const removedImageCount=savedImages.filter(saved=>!images.some(image=>image.image_id===saved.image_id)).length;
+    const nextImageKey=useRef(0);
+    //preview URLs are freed when a pick is removed or saved, and any left when the form unmounts
+    const imagesRef=useRef(images);
+    useEffect(()=>{
+        imagesRef.current=images;
+    },[images]);
+    useEffect(()=>()=>imagesRef.current.forEach(image=>image.url && URL.revokeObjectURL(image.url)),[]);
     //images picked before a reload: the draft remembers how many, so Steps 7 and 9 can say they're gone
     const [lostImageCount,setLostImageCount]=useState(()=>draft?.imageCount ?? 0);
     //set once a new property's data is saved; a retry after the images failed updates it instead of creating another
@@ -70,15 +80,26 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
    
     //adds the files the server will take and returns a message for each one left out
     const cacheImages=(files)=>{
-        const {accepted,skipped}=filterNewImages(imageFiles,files);
+        const {accepted,skipped}=filterNewImages(newImages.map(image=>image.file),files);
         if(accepted.length>0){
-            setImageFiles([...imageFiles,...accepted]);
+            const picks=accepted.map(file=>({key:`new-${nextImageKey.current++}`,file,url:URL.createObjectURL(file)}));
+            setImages([...images,...picks]);
             setLostImageCount(0);
         }
         return skipped;
     };
-    const removeImage=(index)=>{
-        setImageFiles(imageFiles.filter((_,i)=>i!==index));
+    const removeImage=(key)=>{
+        const image=images.find(image=>image.key===key);
+        if(image?.url) URL.revokeObjectURL(image.url);
+        setImages(images.filter(image=>image.key!==key));
+    };
+    //moves an image to a new place in the list; place 0 makes it the cover
+    const moveImage=(key,toIndex)=>{
+        const fromIndex=images.findIndex(image=>image.key===key);
+        if(fromIndex===-1 || toIndex<0 || toIndex>=images.length || toIndex===fromIndex) return;
+        const reordered=[...images];
+        reordered.splice(toIndex,0,...reordered.splice(fromIndex,1));
+        setImages(reordered);
     };
     const dismissLostImages=()=>{
         setLostImageCount(0);
@@ -99,8 +120,9 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
     const clearStorage=()=>{
         setProperty({});
         setStep(1);
-        setImageFiles([]);
-        setExistingImages([]);
+        images.forEach(image=>image.url && URL.revokeObjectURL(image.url));
+        setImages([]);
+        setSavedImages([]);
         setLostImageCount(0);
         setCreatedPropertyId(null);
         setSubmitError(null);
@@ -111,24 +133,53 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
         setSubmitError({message:res?.message || fallback, errors:res?.errors ?? {}});
     };
 
-    //resolves to true when the images were saved
-    const uploadImages=async(propertyId)=>{
-        const PropertyFormImages=new FormData();
-        //before the files, so multer has it when it checks ownership
-        PropertyFormImages.append(`propertyId`,propertyId)
-        imageFiles.forEach((file)=>{
-            PropertyFormImages.append(`files`,file);
-        });
-        const res=await apiFetch('/api/property/upload-property-images', { method: "POST", body: PropertyFormImages });
-        if(res.imagesSuccess && res.heroImageSuccess) return true;
-        failSubmit({message:res.message || res.imagesMessage || res.heroImageMessage, errors:res.errors},"The images couldn't be uploaded.");
-        return false;
+    //uploads the new picks, then saves the order and removals if the server's order differs from the list's.
+    //Uploaded picks become saved images straight away, so a retry after the second request fails doesn't upload
+    //them again. Resolves to true when the images were saved
+    const saveImages=async(propertyId)=>{
+        let list=images;
+        let saved=savedImages;
+        if(imageNumber>0){
+            const PropertyFormImages=new FormData();
+            //before the files, so multer has it when it checks ownership
+            PropertyFormImages.append(`propertyId`,propertyId)
+            newImages.forEach((image)=>{
+                PropertyFormImages.append(`files`,image.file);
+            });
+            const res=await apiFetch('/api/property/upload-property-images', { method: "POST", body: PropertyFormImages });
+            if(!(res.imagesSuccess && res.heroImageSuccess)){
+                failSubmit({message:res.message || res.imagesMessage || res.heroImageMessage, errors:res.errors},"The images couldn't be uploaded.");
+                return false;
+            }
+            //the server answers with the uploads in the order they were sent, which is newImages' order
+            const uploaded=new Map(newImages.map((image,index)=>[image.key,res.images[index]]));
+            list=images.map(image=>{
+                if(!image.file) return image;
+                URL.revokeObjectURL(image.url);
+                const {image_id,image_path}=uploaded.get(image.key);
+                return {key:`saved-${image_id}`,image_id,image_path};
+            });
+            //uploads go after the images the property already had
+            saved=[...saved,...res.images];
+            setImages(list);
+            setSavedImages(saved);
+        }
+        const order=list.map(image=>image.image_id);
+        if(order.join()===saved.map(image=>image.image_id).join()) return true;
+        const res=await apiFetch('/api/property/update-property-images/'+propertyId, { method: "PUT", json: {order} });
+        if(res.success!==true){
+            failSubmit(res,"The image changes couldn't be saved.");
+            return false;
+        }
+        setSavedImages(list);
+        return true;
     };
 
     const finishSubmit=()=>{
         if(keepsDraft) clearDraft();
         setCreatedPropertyId(null);
-        setImageFiles([]);
+        setImages([]);
+        setSavedImages([]);
         setLostImageCount(0);
         setStep(formpages);
     };
@@ -165,7 +216,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
             propertyId=res.propertyId;
             setCreatedPropertyId(propertyId);
         }
-        return imageNumber===0 || await uploadImages(propertyId);
+        return await saveImages(propertyId);
     });
 
     const updateProperty=()=>submit(async()=>{
@@ -174,14 +225,17 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
             failSubmit(res,"The property couldn't be updated.");
             return false;
         }
-        //new picks are added to the property's current images
-        return imageNumber===0 || await uploadImages(property.property_id);
+        return await saveImages(property.property_id);
     });
 
     //a property without images answers success:false, which leaves the list empty
     const getExistingImages=(propertyId)=>{
         apiFetch('/api/property/get-property-images/'+propertyId)
-            .then(res => setExistingImages(res.success===true ? res.images : []))
+            .then(res => {
+                const saved=(res.success===true ? res.images : []).map(({image_id,image_path})=>({key:`saved-${image_id}`,image_id,image_path}));
+                setImages(saved);
+                setSavedImages(saved);
+            })
             .catch(e => {
                 console.log(e)
             })
@@ -203,7 +257,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
     }
 
     return (
-        <PropertyStepFormContext.Provider value={{step,property,setProperty,cacheImages,removeImage,imageFiles,imageNumber,existingImages,lostImageCount,dismissLostImages, nextStep, prevStep,goToStep,clearStorage,uploadProperty,updateProperty,submitting,submitError,createdPropertyId,getPropertyDetails,modalOpen,handleModalClose,handleModalOpen}}>
+        <PropertyStepFormContext.Provider value={{step,property,setProperty,images,cacheImages,removeImage,moveImage,imageNumber,removedImageCount,lostImageCount,dismissLostImages, nextStep, prevStep,goToStep,clearStorage,uploadProperty,updateProperty,submitting,submitError,createdPropertyId,getPropertyDetails,modalOpen,handleModalClose,handleModalOpen}}>
             {children}
         </PropertyStepFormContext.Provider>
     );

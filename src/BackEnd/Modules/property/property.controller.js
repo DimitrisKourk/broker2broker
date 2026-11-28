@@ -50,6 +50,25 @@ const uploadPropertyImages= async(req,res)=>{
     }
 }
 
+const setPropertyImageOrder= async(req,res)=>{
+    try{
+        let payload={ database : res.locals.database,
+            propertyId : parseInt(req.params.propertyId),
+            userId: req.user[0].id,
+            order: req.body?.order
+        };
+        let result= await propertyService.setPropertyImageOrder(payload);
+        res.status(result.success ? 200 : 403).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        res.status(500).json({success:false,message:"Error saving the property images"});
+        console.log(e)
+    }
+}
+
 const getPropertyDetails=async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
@@ -242,4 +261,4 @@ const getPropertiesCount=async (req,res)=>{
     }
 };
 
-export {uploadPropertyData,uploadPropertyImages,getPropertyDetails,getUserProperties,getPropertyImages,updatePropertyData,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties};
+export {uploadPropertyData,uploadPropertyImages,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updatePropertyData,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties};

@@ -13,6 +13,9 @@
     "db:neighbourhoods": "psql -d broker2broker -c 'SET ROLE broker2broker' -f db/load-neighbourhoods.psql"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@valkey/valkey-glide": "^2.1.2",
     "bcrypt": "^6.0.0",
     "body-parser": "^2.2.0",

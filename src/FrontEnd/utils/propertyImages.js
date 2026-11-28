@@ -3,8 +3,6 @@
 const IMAGE_TYPES=['image/jpeg','image/png','image/webp','image/gif'];
 const IMAGE_MAX_MB=50;
 const IMAGE_MAX_COUNT=10;
-//a property without images has this hero image; the first uploaded image replaces it
-const DEFAULT_HERO_IMAGE='/property-default.png';
 
 //names alone repeat across folders (IMG_0001.jpg), so size and modified time are compared too
 const sameFile=(a,b)=>a.name===b.name && a.size===b.size && a.lastModified===b.lastModified;
@@ -39,4 +37,4 @@ const filterNewImages=(picked,files)=>{
     return {accepted,skipped};
 }
 
-export {IMAGE_TYPES,IMAGE_MAX_MB,IMAGE_MAX_COUNT,DEFAULT_HERO_IMAGE,filterNewImages};
+export {IMAGE_TYPES,IMAGE_MAX_MB,IMAGE_MAX_COUNT,filterNewImages};

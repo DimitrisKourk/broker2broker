@@ -32,9 +32,13 @@ const PropertyStepFormStep9 = ({type}) => {
     //what the specs table doesn't cover, so the whole submission can be checked here
     const place=[property.neighborhood,property.city].filter(Boolean).join(", ");
     const visibility=property.visibility || "Private";
-    const existingImages=context.existingImages.length;
     const newImages=context.imageNumber;
-    const images=[existingImages>0 && `${existingImages} current`, newImages>0 && `${newImages} new`].filter(Boolean).join(" + ") || "None";
+    const currentImages=context.images.length-newImages;
+    const removedImages=context.removedImageCount;
+    const images=[
+        [currentImages>0 && `${currentImages} current`, newImages>0 && `${newImages} new`].filter(Boolean).join(" + ") || "None",
+        removedImages>0 && `${removedImages} to delete`,
+    ].filter(Boolean).join(", ");
 
   return (
     <div className="PropertyStepFormStep9">
