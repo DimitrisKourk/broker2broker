@@ -1,0 +1,39 @@
+.PropertyStepFormStep9{
+    display: flex;
+    height: 70%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow-y: scroll;
+}
+.PropertyStepFormStep9 .listing-summary{
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .3rem 1rem;
+    width: 100%;
+    margin: 0 0 1rem;
+    text-align: left;
+}
+.PropertyStepFormStep9 .listing-summary dt{
+    font-weight: bold;
+}
+.PropertyStepFormStep9 .listing-summary dd{
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.PropertyStepFormStep9 .listing-summary-description{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    white-space: pre-line;
+}
+.PropertyStepFormStep9 .listing-summary-note,
+.PropertyStepFormStep9 .PropertyStepFormStep9-missing{
+    color: #ff9020;
+}
+.PropertyStepFormStep9 .PropertyStepFormStep9-missing button{
+    margin-left: .5rem;
+    cursor: pointer;
+}

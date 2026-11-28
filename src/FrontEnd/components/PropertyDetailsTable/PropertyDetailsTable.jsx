@@ -2,6 +2,9 @@ import { UsePropertyDetails } from "../PropertyDetailsContext/PropertyDetailsCon
 import { UsePropertyStepForm } from "../PropertyStepFormContext/PropertyStepFormContext";
 import "./PropertyDetailsTable.css"
 import { floorLabel } from "../../utils/floors";
+import { parsePrice } from "../../utils/price";
+
+const formatEuros=(amount)=>`${amount.toLocaleString('el-GR')} €`;
 
 function PropertyDetailsTable({parent}) {
     let context;
@@ -13,10 +16,10 @@ function PropertyDetailsTable({parent}) {
         context=UsePropertyDetails();
     }
     
-    const handlePriceperSQM=()=>{
-        if(context.property?.price|| context.property?.square_meters || context.property.price===0 || context.property.square_meters===0) return 0;
-        else return (context.property.price/context.property.square_meters).toFixed(2);
-    }
+    //in the step form the price is still as typed ("150.000"); 0 or unset means no price
+    const price=parsePrice(context.property?.price);
+    const squareMeters=Number(context.property?.square_meters);
+    const pricePerSqm=price!==null && squareMeters>0 ? formatEuros(Math.round(price/squareMeters)) : '—';
   return (
         <div className="table-wrapper">
             <table className="spec-table">
@@ -27,11 +30,11 @@ function PropertyDetailsTable({parent}) {
                     </tr>
                     <tr>
                         <td className="spec-feature">Price</td>
-                        <td className="spec-value">{context.property.price||0}€</td>
+                        <td className="spec-value">{price!==null ? formatEuros(price) : 'Not Defined'}</td>
                     </tr>
                     <tr>
                         <td className="spec-feature">Price per sqm</td>
-                        <td className="spec-value">{handlePriceperSQM()||0}€</td>
+                        <td className="spec-value">{pricePerSqm}</td>
                     </tr>
                     <tr>
                         <td className="spec-feature">Property State</td>
@@ -71,7 +74,7 @@ function PropertyDetailsTable({parent}) {
                     {context.property.balcony?
                         <tr>
                             <td className="spec-feature">Balcony Square Meters</td>
-                            <td className="spec-value">{context.property.balcony_square_meters||0}</td>
+                            <td className="spec-value">{context.property.balcony_square_meters||0} m&#178;</td>
                         </tr>
                         :null
                     }
@@ -94,7 +97,8 @@ function PropertyDetailsTable({parent}) {
                         </tr>
                         :null
                     }
-                    {context.property?.heating_type && context.property.heating_type!=="No Heating" &&  context.property.heating_means?
+                    {/* a means can be picked without a type (Step 5), so it shows whenever it's set */}
+                    {context.property?.heating_means && context.property.heating_type!=="No Heating"?
                         <tr>
                             <td className="spec-feature">Heating Means</td>
                             <td className="spec-value">{context.property.heating_means||'Not Defined'}</td>

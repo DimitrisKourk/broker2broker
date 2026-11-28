@@ -1,39 +1,40 @@
 import { UsePropertyStepForm } from "../../PropertyStepFormContext/PropertyStepFormContext"
 import PropertyDetailsTable from "../../PropertyDetailsTable/PropertyDetailsTable";
 import { parsePrice } from "../../../utils/price";
+import '../StepsStyles/Step9.css';
+
 const PropertyStepFormStep9 = ({type}) => {
     const context=UsePropertyStepForm();
+    const property=context.property;
     const missing=[
-        context.property.rental!==0 && context.property.rental!==1 && {step:1,text:"Pick whether the property is for rent or for sale."},
-        !context.property.property_type && {step:2,text:"Pick a property type."},
-        !context.property.location_id && {step:3,text:"A settlement is required."},
-        !(Number(context.property.square_meters)>0) && {step:4,text:"Square meters are required."},
-        parsePrice(context.property.price)===null && {step:8,text:"A price in whole euros is required."},
+        property.rental!==0 && property.rental!==1 && {step:1,text:"Pick whether the property is for rent or for sale."},
+        !property.property_type && {step:2,text:"Pick a property type."},
+        !property.location_id && {step:3,text:"A settlement is required."},
+        !(Number(property.square_meters)>0) && {step:4,text:"Square meters are required."},
+        parsePrice(property.price)===null && {step:8,text:"A price in whole euros is required."},
     ].filter(Boolean);
 
-    const PropertyData=()=> {
-        const keys=Object.keys(context.property);
-        const data=JSON.parse(JSON.stringify(context.property));
-        //convert boolean values to readable text
-        if(data.rental===1)data.rental="Rental";
-        else if(data.rental===0)data.rental="For Sale";
-        if(data.elevator===true)data.elevator="Yes";
-        else if(data.elevator===false)data.elevator="No";
-        if(data.balcony===true)data.balcony="Yes";
-        else if(data.balcony===false)data.balcony="No";
-        return keys.map((key,index)=>(
-            <li key={index}>
-                <strong>{key}:</strong> {data[key].toString()}
-            </li>
-        ))
-
-    }
+    //what the specs table doesn't cover, so the whole submission can be checked here
+    const place=[property.neighborhood,property.city].filter(Boolean).join(", ");
+    const visibility=property.visibility || "Private";
+    const existingImages=context.existingImages.length;
+    const newImages=context.imageNumber;
+    const images=[existingImages>0 && `${existingImages} current`, newImages>0 && `${newImages} new`].filter(Boolean).join(" + ") || "None";
 
   return (
-    <div className="PropertyStepFormStep8">
-        <h2>Step 8: Review and Submit</h2>
-        {context.property.rental===1 && <h3>Property for Rent</h3>}
-        {context.property.rental===0 && <h3>Property for Sale</h3>}
+    <div className="PropertyStepFormStep9">
+        <h2>Step 9: Review and Submit</h2>
+        {property.rental===1 && <h3>Property for Rent</h3>}
+        {property.rental===0 && <h3>Property for Sale</h3>}
+        <dl className="listing-summary">
+            <dt>Type</dt><dd>{property.property_type || "Not Defined"}</dd>
+            <dt>Location</dt><dd>{place ? `${place}${property.region ? ` (${property.region})` : ""}` : "Not Defined"}</dd>
+            <dt>Address</dt><dd>{property.property_address?.trim() || "Not Defined"}</dd>
+            <dt>Visibility</dt>
+            <dd>{visibility}{visibility==="Region" && <span className="listing-summary-note"> · Region sharing isn't live yet, so only you can see it</span>}</dd>
+            <dt>Images</dt><dd>{images}</dd>
+            <dt>Description</dt><dd className="listing-summary-description">{property.description?.trim() || "None"}</dd>
+        </dl>
         <PropertyDetailsTable parent="stepForm"/>
         {/* the slider can jump here past the required steps, and the server turns an incomplete property away */}
         {missing.map(({step,text})=>
@@ -45,4 +46,3 @@ const PropertyStepFormStep9 = ({type}) => {
 }
 
 export default PropertyStepFormStep9
-
