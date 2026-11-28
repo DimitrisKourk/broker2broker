@@ -1,6 +1,7 @@
 import { UsePropertyDetails } from "../PropertyDetailsContext/PropertyDetailsContext";
 import { UsePropertyStepForm } from "../PropertyStepFormContext/PropertyStepFormContext";
 import "./PropertyDetailsTable.css"
+import { floorLabel } from "../../utils/floors";
 
 function PropertyDetailsTable({parent}) {
     let context;
@@ -46,8 +47,10 @@ function PropertyDetailsTable({parent}) {
                     </tr>
                     <tr>
                         <td className="spec-feature">Floor</td>
-                        <td className="spec-value">{context.property.floor||0}</td>
+                        <td className="spec-value">{floorLabel(context.property.floor)}</td>
                     </tr>
+                    {/* a parking space has no rooms or elevator (Step 4 hides them, the server stores 0) */}
+                    {context.property.property_type!=="Parking" && <>
                     <tr>
                         <td className="spec-feature">Elevator</td>
                         <td className="spec-value">{context.property.elevator?'Yes':'No'}</td>
@@ -60,6 +63,7 @@ function PropertyDetailsTable({parent}) {
                         <td className="spec-feature">Bathrooms</td>
                         <td className="spec-value">{context.property.baths||0}</td>
                     </tr>
+                    </>}
                     <tr>
                         <td className="spec-feature">Balcony</td>
                         <td className="spec-value">{context.property.balcony?'Yes':'No'}</td>

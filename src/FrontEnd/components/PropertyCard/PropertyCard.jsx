@@ -6,6 +6,7 @@ import './PropertyCard.css';
 import { useAuth } from '../AuthContext/AuthContext';
 import PropertyCardUploaderIcon from '../PropertyCardUploaderIcon/PropertyCardUploaderIcon';
 import FavouritePropertyButton from '../FavouritePropertyButton/FavouritePropertyButton';
+import { floorLabel } from '../../utils/floors';
 function PropertyCard({property}) {
     const auth=useAuth();
     
@@ -32,7 +33,7 @@ function PropertyCard({property}) {
             </div>
             <div className='property-card-floor'>
                 <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="white" viewBox='0 53.422 512 405.156'><polygon points="354.38,53.422 354.38,168.726 226.378,168.726 226.378,284.03 98.38,284.03 98.38,399.334 0,399.334 0,458.578 157.62,458.578 157.62,343.274 285.622,343.274 285.622,227.97 413.625,227.97 413.625,112.666 512,112.666 512,53.422"/></svg>
-                <div>{property.floor||0}</div>
+                <div>{floorLabel(property.floor,{short:true})}</div>
             </div>
         </div>
         <div className='property-card-location' title={location}>

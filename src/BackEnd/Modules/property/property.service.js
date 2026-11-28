@@ -89,10 +89,62 @@ const validateAddressAndOwner= (propertyData)=>{
     return {...propertyData,...fields};
 }
 
+//mirrored by the Step 4 inputs and FLOOR_OPTIONS in src/FrontEnd/utils/floors.js
+const SQM_MAX=100000;
+const ROOMS_MAX=10;         //10 stands for "10 and up"
+const FLOOR_MIN=-2;         //-2 basement, -1 semi-basement, 0 ground floor
+const FLOOR_MAX=10;         //10 stands for "10 and up"
+
+//square meters are required, in whole meters (sent as a number or as the digits typed);
+//beds, baths, floor and elevator are optional and stored as 0 when left out.
+//A parking space has no rooms or elevator, so those are stored as 0 whatever was sent
+const validateSizeAndRooms= (propertyData)=>{
+    const sqmValue=propertyData.square_meters;
+    const sqm=typeof sqmValue==="string" && /^\s*\d+\s*$/.test(sqmValue) ? Number(sqmValue) : sqmValue;
+    if(sqm===undefined || sqm===null || sqm==="" || sqm===0){
+        throw new ValidationError("Invalid size", {square_meters:"Square meters are required"});
+    }
+    if(!Number.isInteger(sqm) || sqm<1 || sqm>SQM_MAX){
+        throw new ValidationError("Invalid size", {square_meters:`Whole square meters, 1 to ${SQM_MAX}`});
+    }
+
+    const wholeNumber=(key,min,max)=>{
+        const value=propertyData[key] ?? 0;
+        if(!Number.isInteger(value) || value<min || value>max){
+            throw new ValidationError(`Invalid ${key}`, {[key]:`A whole number from ${min} to ${max}`});
+        }
+        return value;
+    }
+    const fields={
+        square_meters:sqm,
+        beds:wholeNumber("beds",0,ROOMS_MAX),
+        baths:wholeNumber("baths",0,ROOMS_MAX),
+        floor:wholeNumber("floor",FLOOR_MIN,FLOOR_MAX),
+    };
+
+    const elevator=propertyData.elevator ?? 0;
+    if(![true,false,0,1].includes(elevator)){
+        throw new ValidationError("Invalid elevator", {elevator:"Must be true or false"});
+    }
+    fields.elevator=elevator===true || elevator===1 ? 1 : 0;
+
+    if(propertyData.property_type==="Parking"){
+        fields.beds=0;
+        fields.baths=0;
+        fields.elevator=0;
+    }
+    return {...propertyData,...fields};
+}
+
+//the checks that don't need the database; resolveLocation then checks the place ids against it
+const validatePropertyData= (propertyData)=>{
+    validateListingType(propertyData);
+    validatePropertyType(propertyData);
+    return validateSizeAndRooms(validateAddressAndOwner(propertyData));
+}
+
 const createProperty= async (payload)=>{
-    validateListingType(payload.propertyData);
-    validatePropertyType(payload.propertyData);
-    const propertyData=await resolveLocation(payload.database,validateAddressAndOwner(payload.propertyData));
+    const propertyData=await resolveLocation(payload.database,validatePropertyData(payload.propertyData));
     return await propertyRepository.createProperty(payload.database,propertyData,payload.userId);
 }
 
@@ -145,9 +197,7 @@ const getPropertyImages=async(payload)=>{
 }
 
 const updateProperty= async (payload)=>{
-    validateListingType(payload.propertyData);
-    validatePropertyType(payload.propertyData);
-    const propertyData=await resolveLocation(payload.database,validateAddressAndOwner(payload.propertyData));
+    const propertyData=await resolveLocation(payload.database,validatePropertyData(payload.propertyData));
     return await propertyRepository.updateProperty(payload.database,propertyData,payload.userId);
 }
 

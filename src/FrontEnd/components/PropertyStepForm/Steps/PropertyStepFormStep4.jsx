@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
 import ToggleSwitch from '../../ToggleSwitch/ToggleSwitch';
 import Select from 'react-select';
 import '../StepsStyles/Step4.css';
 import TextInputComponent from '../../TextInputComponent/TextInputComponent';
+import { FLOOR_OPTIONS } from '../../../utils/floors';
 const customStyles = {
     container: provided => ({
     ...provided,
@@ -37,94 +37,85 @@ const customStyles = {
   }),
   }
 
+//0-10, where 10 stands for "10 and up"; the range is mirrored by ROOMS_MAX in property.service.js
+const ROOM_OPTIONS=[0,1,2,3,4,5,6,7,8,9,10].map(value=>({value,label:value===10?"10+":String(value)}));
+
+//the picked option by value, so 0 (ground floor, no bedrooms) shows as picked rather than as the placeholder
+const pickedOption=(options,value)=>
+    value===undefined || value===null || value==="" ? null : options.find(option=>option.value===Number(value)) ?? null;
+
 const PropertyStepFormStep4 = () => {
     const context=UsePropertyStepForm();
-    const [floor,setFloor]=useState(context.property?.floor || 0);
-    const [beds,setBeds]=useState(context.property?.beds || 0);
-    const [baths,setBaths]=useState(context.property?.baths || 0);
-    const [elevator,setElevator]=useState(context.property?.elevator || false);
-    const [sqm,setSqm]=useState(context.property?.square_meters || 0);
-    
-    
-    const handleBedsChange=(option)=>{
-        setBeds(option.value);
-        context.setProperty({...context.property,beds:option.value});
-    }
-    const handleBathsChange=(option)=>{
-        setBaths(option.value);
-        context.setProperty({...context.property,baths:option.value});
-    }
-    const handleFloorChange=(option)=>{
-        setFloor(option.value);
-        context.setProperty({...context.property,floor:option.value});
-    }
+    //a parking space has no rooms or elevator; the server stores 0 for them
+    const isParking=context.property?.property_type==="Parking";
 
+    const handleSelectChange=(key)=>(option)=>{
+        context.setProperty({...context.property,[key]:option.value});
+    }
     const handleElevatorChange=(event)=>{
-        setElevator(event.target.checked);
         context.setProperty({...context.property,elevator:event.target.checked});
     }
+    //whole square meters only; the server rejects anything else
     const handleSqmChange=(event)=>{
-        setSqm(event.target.value);
-        context.setProperty({...context.property,square_meters:event.target.value});
+        context.setProperty({...context.property,square_meters:event.target.value.replace(/\D/g,"")});
     }
-
-    const numericOptions=[{value:0,label:"0"}, {value:1,label:"1"},{value:2,label:"2"},{value:3,label:"3"},{value:4,label:"4"},{value:5,label:"5"},{value:6,label:"6"},{value:7,label:"7"},{value:8,label:"8"},{value:9,label:"9"},{value:10,label:"10+"}];
-
 
     return (
         <div className='PropertyStepFormStep4'>
                 <div className='text-input-wrapper'>
-                    <TextInputComponent mode="numeric" label="Square Meters" inputId="sqm" value={context.property?.square_meters} handler={()=>handleSqmChange}/>
+                    <TextInputComponent mode="numeric" label="Square Meters" inputId="sqm" maxLength={6} value={context.property?.square_meters ?? ""} handler={()=>handleSqmChange}/>
                 </div>
-                <div className='formSelectContainer'> 
+                {!isParking && <>
+                <div className='formSelectContainer'>
                     <label htmlFor="beds">
                     Beds:
                     </label>
-                    <Select options={numericOptions}
-                            value={beds && {value: beds, label: beds.toString()}}
-                            placeholder="Select Bedrooms..." 
-                            onChange={(value)=>{handleBedsChange(value)}}
+                    <Select inputId="beds"
+                            options={ROOM_OPTIONS}
+                            value={pickedOption(ROOM_OPTIONS,context.property?.beds)}
+                            placeholder="Select Bedrooms..."
+                            onChange={handleSelectChange("beds")}
                             styles={customStyles}
                             menuPortalTarget={document.body}
                     />
                 </div>
 
-
-                <div className='formSelectContainer'> 
+                <div className='formSelectContainer'>
                     <label htmlFor="baths">
                     Baths:
                     </label>
-                    <Select options={numericOptions}
-                            value={baths && {value: baths, label: baths.toString()}}
-                            placeholder="Select Bathrooms..." 
-                            onChange={(value)=>{handleBathsChange(value)}}
+                    <Select inputId="baths"
+                            options={ROOM_OPTIONS}
+                            value={pickedOption(ROOM_OPTIONS,context.property?.baths)}
+                            placeholder="Select Bathrooms..."
+                            onChange={handleSelectChange("baths")}
                             styles={customStyles}
                             menuPortalTarget={document.body}
                     />
                 </div>
+                </>}
 
-                <div className='formSelectContainer'> 
+                <div className='formSelectContainer'>
                     <label htmlFor="floor">
                     Floor:
                     </label>
-                    <Select options={numericOptions}
-                            value={floor && {value: floor, label: floor.toString()}}
-                            placeholder="Select bedrooms..." 
-                            onChange={(value)=>{handleFloorChange(value)}}
+                    <Select inputId="floor"
+                            options={FLOOR_OPTIONS}
+                            value={pickedOption(FLOOR_OPTIONS,context.property?.floor)}
+                            placeholder="Select Floor..."
+                            onChange={handleSelectChange("floor")}
                             styles={customStyles}
                             menuPortalTarget={document.body}
                     />
                 </div>
 
+                {!isParking &&
                 <div>
-                    <ToggleSwitch label="Elevator"  isChecked={elevator} onToggle={handleElevatorChange}/>
-                </div>
+                    <ToggleSwitch label="Elevator" isChecked={!!context.property?.elevator} onToggle={handleElevatorChange}/>
+                </div>}
         </div>
     )
 }
 
 
 export default PropertyStepFormStep4
-
-
-

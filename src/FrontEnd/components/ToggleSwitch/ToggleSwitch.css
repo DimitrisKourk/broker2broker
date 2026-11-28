@@ -14,8 +14,19 @@
   text-align: left;
   margin-left: .5em;
 }
+/* visually hidden rather than display:none, so the switch stays in the tab order and toggles with Space */
 .toggle-switch-checkbox {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.toggle-switch-checkbox:focus-visible + .toggle-switch-label {
+  outline: 3px solid white;
+  outline-offset: 2px;
 }
 .toggle-switch-label {
   display: block;
