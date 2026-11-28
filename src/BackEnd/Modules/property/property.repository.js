@@ -59,7 +59,7 @@ const getPropertyImages= async (database,propertyId,requestorId)=>{
 }
 const getUserProperties= async (database,requestorId)=>{
     const values=[requestorId];
-    const sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image FROM properties WHERE user_id=$1 LIMIT 20';
+    const sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image,floor,price,rental,property_type,neighborhood,city,municipality FROM properties WHERE user_id=$1 LIMIT 20';
     const {rows} = await database.query(sql,values);
     console.log(rows);
     if(rows.length===0){
@@ -76,7 +76,7 @@ const getUserProperties= async (database,requestorId)=>{
 const getUserProfileProperties= async (database,userId,association)=>{
     console.log(association,userId)
     const values=[userId];
-    let sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image FROM properties WHERE user_id=$1';
+    let sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image,floor,price,rental,property_type,neighborhood,city,municipality FROM properties WHERE user_id=$1';
     if(association==='myself'){
         sql+=' LIMIT 20'
     }
@@ -101,7 +101,7 @@ const getUserProfileProperties= async (database,userId,association)=>{
 
 const getAssociatesProperties= async (database,requestorId)=>{
     const values=[requestorId];
-    const sql = "SELECT property_id,square_meters,beds,baths,hero_image,username AS uploader_username,associates.friend_id AS user_id FROM (properties LEFT JOIN associates ON associates.friend_id = properties.user_id)JOIN users on users.user_id=associates.friend_id WHERE associates.user_id=$1 and properties.visibility!='Private'";
+    const sql = "SELECT property_id,square_meters,beds,baths,hero_image,floor,price,rental,property_type,neighborhood,city,municipality,username AS uploader_username,associates.friend_id AS user_id FROM (properties LEFT JOIN associates ON associates.friend_id = properties.user_id)JOIN users on users.user_id=associates.friend_id WHERE associates.user_id=$1 and properties.visibility!='Private'";
     const {rows} = await database.query(sql,values);
     console.log(rows);
 
@@ -251,7 +251,7 @@ const removeFavourite= async (database,propertyId,userId)=>{
 
 const getFavouriteProperties= async (database,userId)=>{
     const values=[userId];
-    const sql = "SELECT properties.property_id,square_meters,beds,baths,hero_image,username AS uploader_username,properties.user_id AS user_id FROM (properties LEFT JOIN favourites ON favourites.property_id = properties.property_id)JOIN users on users.user_id=properties.user_id WHERE favourites.user_id=$1 and properties.visibility!='Private'";
+    const sql = "SELECT properties.property_id,square_meters,beds,baths,hero_image,floor,price,rental,property_type,neighborhood,city,municipality,username AS uploader_username,properties.user_id AS user_id FROM (properties LEFT JOIN favourites ON favourites.property_id = properties.property_id)JOIN users on users.user_id=properties.user_id WHERE favourites.user_id=$1 and properties.visibility!='Private'";
     const {rows} = await database.query(sql,values);
     console.log(rows);
     if(rows.length===0){

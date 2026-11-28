@@ -22,25 +22,103 @@
     object-fit: cover;
 }
 .property-details{
-    width: 90%;
+    width: 100%;
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: space-evenly;
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
 }
 
-.property-card-beds, .property-card-baths, .property-card-sqm{
-    padding: var(--space-1);
-    width: 30%;
+.property-card-location{
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.property-card-location svg{
+    flex-shrink: 0;
+}
+
+/* the type is short and always shown in full; the location truncates instead */
+.property-card-location .property-card-type{
+    flex-shrink: 0;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.property-card-location span:last-child{
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.property-card-price{
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    color: var(--color-text);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* sized in em so the icon tracks the price text */
+.property-card-price svg{
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+}
+
+.property-card-listing-type{
+    margin-right: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.property-card-price-period{
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+}
+
+.property-card-beds, .property-card-baths, .property-card-sqm, .property-card-floor{
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: center;
-    gap: var(--space-1);
+    gap: var(--space-2);
+    font-size: var(--font-size-lg);
+    line-height: 1;
+}
+
+/* sized in em so the icons track the number text next to them */
+.property-details svg{
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+}
+
+/* the bed (50x40) and stairs (512x405) paths are wider than tall, so match their aspect ratio to keep them full height */
+.property-card-beds svg{
+    width: 1.25em;
+}
+.property-card-floor svg{
+    width: 1.26em;
 }
 
 .property-actions{
