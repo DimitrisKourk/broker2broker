@@ -4,6 +4,7 @@ const PropertyStepFormStep9 = ({type}) => {
     const context=UsePropertyStepForm();
     const missing=[
         context.property.rental!==0 && context.property.rental!==1 && {step:1,text:"Pick whether the property is for rent or for sale."},
+        !context.property.property_type && {step:2,text:"Pick a property type."},
         !context.property.location_id && {step:3,text:"A settlement is required."},
     ].filter(Boolean);
 

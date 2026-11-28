@@ -48,8 +48,18 @@ const validateListingType= (propertyData)=>{
     }
 }
 
+//the stored values, mirrored by PROPERTY_TYPES in PropertyStepFormStep2.jsx
+const PROPERTY_TYPES=["Appartment","Monokatoikia","Parking","Storage Unit"];
+
+const validatePropertyType= (propertyData)=>{
+    if(!PROPERTY_TYPES.includes(propertyData.property_type)){
+        throw new ValidationError("Invalid property type", {property_type:"Pick a property type"});
+    }
+}
+
 const createProperty= async (payload)=>{
     validateListingType(payload.propertyData);
+    validatePropertyType(payload.propertyData);
     const propertyData=await resolveLocation(payload.database,payload.propertyData);
     return await propertyRepository.createProperty(payload.database,propertyData,payload.userId);
 }
@@ -104,6 +114,7 @@ const getPropertyImages=async(payload)=>{
 
 const updateProperty= async (payload)=>{
     validateListingType(payload.propertyData);
+    validatePropertyType(payload.propertyData);
     const propertyData=await resolveLocation(payload.database,payload.propertyData);
     return await propertyRepository.updateProperty(payload.database,propertyData,payload.userId);
 }
