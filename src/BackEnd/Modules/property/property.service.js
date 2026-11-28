@@ -41,7 +41,15 @@ const resolveLocation= async (database,propertyData)=>{
         neighborhood:names.neighborhood ?? ""};
 }
 
+//rent (1) or sale (0) has to be picked; left out it used to fall back to sale without asking
+const validateListingType= (propertyData)=>{
+    if(propertyData.rental!==0 && propertyData.rental!==1){
+        throw new ValidationError("Invalid listing type", {rental:"Pick rent or sale"});
+    }
+}
+
 const createProperty= async (payload)=>{
+    validateListingType(payload.propertyData);
     const propertyData=await resolveLocation(payload.database,payload.propertyData);
     return await propertyRepository.createProperty(payload.database,propertyData,payload.userId);
 }
@@ -95,6 +103,7 @@ const getPropertyImages=async(payload)=>{
 }
 
 const updateProperty= async (payload)=>{
+    validateListingType(payload.propertyData);
     const propertyData=await resolveLocation(payload.database,payload.propertyData);
     return await propertyRepository.updateProperty(payload.database,propertyData,payload.userId);
 }

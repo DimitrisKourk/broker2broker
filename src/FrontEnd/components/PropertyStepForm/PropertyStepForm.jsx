@@ -21,7 +21,26 @@ const  PropertyStepForm=({type,propertyId})=> {
     //here would refetch in a loop once getPropertyDetails() sets state - only re-run on type/propertyId change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[type,propertyId])
-  
+
+  //left/right arrows step through the form like the on-screen arrows (no next from step 9, nothing once submitted),
+  //except while focus is in a text field or select, where the arrows already move the cursor or the menu.
+  //Radios are taken over too (preventDefault stops them switching the pick), so a pick is made with a click or Space
+  useEffect(()=>{
+    const handleKeyDown=(event)=>{
+      if(event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if(event.target.closest?.('input:not([type="radio"]), textarea, select, [contenteditable="true"]')) return;
+      if(event.key==='ArrowRight' && context.step<9) context.nextStep();
+      else if(event.key==='ArrowLeft' && context.step>1 && context.step<10) context.prevStep();
+      else return;
+      event.preventDefault();
+    };
+    document.addEventListener('keydown',handleKeyDown);
+    return ()=>document.removeEventListener('keydown',handleKeyDown);
+    //re-bound on each step change, since nextStep/prevStep close over the provider's current step;
+    //the context object itself isn't memoized, so it stays out of the deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[context?.step])
+
   return (
     <div className='PropertyStepForm'>
       {type==='upload'?<div className='form-title'>New Property</div >

@@ -2,6 +2,10 @@ import { UsePropertyStepForm } from "../../PropertyStepFormContext/PropertyStepF
 import PropertyDetailsTable from "../../PropertyDetailsTable/PropertyDetailsTable";
 const PropertyStepFormStep9 = ({type}) => {
     const context=UsePropertyStepForm();
+    const missing=[
+        context.property.rental!==0 && context.property.rental!==1 && {step:1,text:"Pick whether the property is for rent or for sale."},
+        !context.property.location_id && {step:3,text:"A settlement is required."},
+    ].filter(Boolean);
 
     const PropertyData=()=> {
         const keys=Object.keys(context.property);
@@ -24,13 +28,14 @@ const PropertyStepFormStep9 = ({type}) => {
   return (
     <div className="PropertyStepFormStep8">
         <h2>Step 8: Review and Submit</h2>
-        <h3>Property for {context.property.rental?<span>Rent</span>:<span>Sale</span>}</h3>
+        {context.property.rental===1 && <h3>Property for Rent</h3>}
+        {context.property.rental===0 && <h3>Property for Sale</h3>}
         <PropertyDetailsTable parent="stepForm"/>
-        {/* the slider can jump here past step 3, and the server turns a property without a settlement away */}
-        {!context.property.location_id &&
-            <p className="PropertyStepFormStep9-missing">A settlement is required. <button type="button" onClick={()=>context.goToStep(3)}>Pick one in step 3</button></p>}
-        {type==='upload'?<button disabled={!context.property.location_id} onClick={()=>{context.uploadProperty()}}>Upload Property</button>
-             : <button disabled={!context.property.location_id} onClick={()=>{context.updateProperty()}}>Update Property</button>}
+        {/* the slider can jump here past the required steps, and the server turns an incomplete property away */}
+        {missing.map(({step,text})=>
+            <p key={step} className="PropertyStepFormStep9-missing">{text} <button type="button" onClick={()=>context.goToStep(step)}>Go to step {step}</button></p>)}
+        {type==='upload'?<button disabled={missing.length>0} onClick={()=>{context.uploadProperty()}}>Upload Property</button>
+             : <button disabled={missing.length>0} onClick={()=>{context.updateProperty()}}>Update Property</button>}
     </div>
   )
 }

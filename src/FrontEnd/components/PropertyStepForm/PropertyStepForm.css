@@ -27,6 +27,9 @@
     display: flex;
     align-items: center;
 }
+.upload-property-form-button div svg{
+    cursor: pointer;
+}
 .upload-property-form-button div svg:hover{
     color: #f67d00;
 }

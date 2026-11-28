@@ -13,11 +13,13 @@ const PropertyStepFormStep1 = () => {
 
   return (
     <div className='PropertyStepFormStep1'>
-        <div className="middle">
+        {/* separate names make each radio its own tab stop: the form takes the arrow keys for changing step,
+            so a shared group would leave the unpicked option unreachable from the keyboard */}
+        <div className="middle" role="radiogroup" aria-label="Listing type">
             <label>
                 <input 
                     type="radio" 
-                    name="status" 
+                    name="rental-rent" 
                     value={1} 
                     checked={context.property?.rental === 1} 
                     onChange={handleRentClick} 
@@ -30,7 +32,7 @@ const PropertyStepFormStep1 = () => {
             <label>
                 <input 
                     type="radio" 
-                    name="status" 
+                    name="rental-sale" 
                     value={0} 
                     checked={context.property?.rental === 0} 
                     onChange={handleSaleClick} 
