@@ -1,5 +1,4 @@
 
-import { useState } from 'react';
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
 import Select from 'react-select';
 import ToggleSwitch from '../../ToggleSwitch/ToggleSwitch';
@@ -42,86 +41,84 @@ const customStyles = {
   }),
   }
 
+//the stored values; the server only accepts these (PROPERTY_STATES, ORIENTATIONS, PARKING_MAX in property.service.js)
+const toOptions=(values)=>values.map(value=>({value,label:value}));
+const propertyStateOptions=toOptions(["Renovated","Partially Renovated","Needs Renovation"]);
+const orientationOptions=toOptions(["North","South","East","West","Northeast","Northwest","Southeast","Southwest"]);
+//10 stands for "10 and up"
+const parkingOptions=[0,1,2,3,4,5,6,7,8,9,10].map(value=>({value,label:value===10?"10+":value.toString()}));
+
+const pickedOption=(options,value)=>options.find(option=>option.value===value) ?? null;
+
 const PropertyStepFormStep6 = () => {
     const context=UsePropertyStepForm();
-    const [propertyState,setPropertyState]=useState(context.property?.property_state || '');
-    const [parkingSpaces,setParkingSpaces]=useState(context.property?.parking_spaces || 0);
-    const [balcony,setBalcony]=useState(context.property?.balcony || false);
-    const [balconySqm,setBalconySqm]=useState(context.property?.balcony_square_meters || 0);
-    const [oriantation,setOrientation]=useState(context.property?.property_orientation || '');
-    const oriantationOptions=[{value:"North",label:"North"}, {value:"South",label:"South"},{value:"East",label:"East"},{value:"West",label:"West"},{value:"Northeast",label:"Northeast"},{value:"Northwest",label:"Northwest"},{value:"Southeast",label:"Southeast"},{value:"Southwest",label:"Southwest"}];
-    const propertyStateOptions=[{value:"Renovated",label:"Renovated"}, {value:"Partially Renovated",label:"Partially Renovated"},{value:"Needs Renovation",label:"Needs Renovation"}];
-    const numericOptions=[{value:0,label:"0"}, {value:1,label:"1"},{value:2,label:"2"},{value:3,label:"3"},{value:4,label:"4"},{value:5,label:"5"},{value:6,label:"6"},{value:7,label:"7"},{value:8,label:"8"},{value:9,label:"9"},{value:10,label:"10+"}];
 
-    const handlePropertyStateChange=(option)=>{
-        setPropertyState(option.value);
-        context.setProperty({...context.property,property_state:option.value});
+    //all three are optional, so clearing a pick (option is null) sets the field back to not set
+    const handleSelectChange=(key,unset)=>(option)=>{
+        context.setProperty({...context.property,[key]:option ? option.value : unset});
     }
     const handleConstructionYearChange=(event)=>{
         context.setProperty({...context.property,construction_date:event.target.value});
     }
-    const handleParkingSpacesChange=(option)=>{
-        setParkingSpaces(option.value);
-        context.setProperty({...context.property,parking_spaces:option.value});
-    }
     const handleBalconyChange=(event)=>{
-        setBalcony(event.target.checked);
         context.setProperty({...context.property,balcony:event.target.checked});
     }
     const handleBalconySqmChange=(event)=>{
-        setBalconySqm(event.target.value);
         context.setProperty({...context.property,balcony_square_meters:event.target.value});
     }
-    const handleOrientationChange=(option)=>{
-        setOrientation(option.value);
-        context.setProperty({...context.property,property_orientation:option.value});
-    }
-    
 
   return (
     <div className='PropertyStepFormStep6'>
-        
-        <TextInputComponent mode="numeric" label="Construction Year" inputId="constructionYear" value={context.property?.construction_date} handler={()=>handleConstructionYearChange}/>
+        {/* 0 is what the server stores for "not set", so it shows as an empty input */}
+        <TextInputComponent mode="numeric" label="Construction Year" inputId="constructionYear" maxLength={4} value={context.property?.construction_date || ""} handler={()=>handleConstructionYearChange}/>
         <div className='formSelectContainer'>
             <label htmlFor="propertyState">Property State:</label>
             <Select
+                inputId="propertyState"
                 styles={customStyles}
                 menuPortalTarget={document.body}
-                value={propertyState && {value: propertyState, label: propertyState}}
-                onChange={handlePropertyStateChange}
+                value={pickedOption(propertyStateOptions,context.property?.property_state)}
+                onChange={handleSelectChange("property_state","")}
                 options={propertyStateOptions}
                 placeholder="Select Property State"
+                isClearable
                 />
         </div>
 
         <div className='formSelectContainer'>
             <label htmlFor="parkingSpaces">Parking Spaces:</label>
             <Select
+                inputId="parkingSpaces"
                 styles={customStyles}
                 menuPortalTarget={document.body}
-                value={parkingSpaces && {value: parkingSpaces, label: parkingSpaces.toString()}}
-                onChange={(value)=>{handleParkingSpacesChange(value)}}
-                options={numericOptions}
+                value={pickedOption(parkingOptions,context.property?.parking_space)}
+                onChange={handleSelectChange("parking_space",0)}
+                options={parkingOptions}
                 placeholder="Select Parking Spaces..."
+                isClearable
                 />
         </div>
 
         <div className='formSelectContainer'>
             <label htmlFor="orientation">Orientation:</label>
             <Select
+                inputId="orientation"
                 styles={customStyles}
                 menuPortalTarget={document.body}
-                value={oriantation && {value: oriantation, label: oriantation}}
-                onChange={handleOrientationChange}
-                options={oriantationOptions}
+                value={pickedOption(orientationOptions,context.property?.property_orientation)}
+                onChange={handleSelectChange("property_orientation","")}
+                options={orientationOptions}
                 placeholder="Select Orientation"
+                isClearable
                 />
         </div>
         <div>
-            <ToggleSwitch label="Balcony"  isChecked={balcony} onToggle={handleBalconyChange}/>
+            {/* an edit loads balcony as 0/1 from the database, a draft as true/false */}
+            <ToggleSwitch label="Balcony" isChecked={Boolean(context.property?.balcony)} onToggle={handleBalconyChange}/>
         </div>
-        {context.property.balcony?
-        <TextInputComponent mode="numeric" label="Balcony Square Meters" inputId="balconysqm" value={context.property?.balcony_square_meters} handler={()=>handleBalconySqmChange}/>
+        {/* hidden when there's no balcony; the server then stores 0 whatever was typed */}
+        {context.property?.balcony?
+        <TextInputComponent mode="numeric" label="Balcony Square Meters" inputId="balconysqm" maxLength={5} value={context.property?.balcony_square_meters || ""} handler={()=>handleBalconySqmChange}/>
         :null
         }
 

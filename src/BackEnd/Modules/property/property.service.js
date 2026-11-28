@@ -157,11 +157,68 @@ const validateHeatingAndEnergy= (propertyData)=>{
     return {...propertyData,...fields};
 }
 
+//the stored values, mirrored by the Step 6 option lists
+const PROPERTY_STATES=["Renovated","Partially Renovated","Needs Renovation"];
+const ORIENTATIONS=["North","South","East","West","Northeast","Northwest","Southeast","Southwest"];
+const PARKING_MAX=10;           //10 stands for "10 and up"
+const CONSTRUCTION_YEAR_MIN=1800;
+const CONSTRUCTION_YEARS_AHEAD=5;   //listings still being built
+const BALCONY_SQM_MAX=10000;
+
+//a whole number sent as a number or as the digits typed; left out, null or "" is 0, which is stored as "not set"
+const optionalWholeNumber= (value)=>{
+    if(value===undefined || value===null || value==="") return 0;
+    if(typeof value==="string" && /^\s*\d+\s*$/.test(value)) return Number(value);
+    return value;
+}
+
+//everything on Step 6 is optional. Without a balcony its square meters are stored as 0 whatever was sent
+const validateCondition= (propertyData)=>{
+    const fields={};
+
+    const year=optionalWholeNumber(propertyData.construction_date);
+    const maxYear=new Date().getFullYear()+CONSTRUCTION_YEARS_AHEAD;
+    if(!Number.isInteger(year) || (year!==0 && (year<CONSTRUCTION_YEAR_MIN || year>maxYear))){
+        throw new ValidationError("Invalid construction year", {construction_date:`A year from ${CONSTRUCTION_YEAR_MIN} to ${maxYear}`});
+    }
+    fields.construction_date=year;
+
+    for(const [key,allowed,message] of [
+        ["property_state",PROPERTY_STATES,"Pick a listed property state"],
+        ["property_orientation",ORIENTATIONS,"Pick a listed orientation"]]){
+        const value=propertyData[key] ?? "";
+        if(value!=="" && !allowed.includes(value)){
+            throw new ValidationError(`Invalid ${key}`, {[key]:message});
+        }
+        fields[key]=value;
+    }
+
+    const parking=propertyData.parking_space ?? 0;
+    if(!Number.isInteger(parking) || parking<0 || parking>PARKING_MAX){
+        throw new ValidationError("Invalid parking spaces", {parking_space:`A whole number from 0 to ${PARKING_MAX}`});
+    }
+    fields.parking_space=parking;
+
+    const balcony=propertyData.balcony ?? 0;
+    if(![true,false,0,1].includes(balcony)){
+        throw new ValidationError("Invalid balcony", {balcony:"Must be true or false"});
+    }
+    fields.balcony=balcony===true || balcony===1 ? 1 : 0;
+
+    const balconySqm=optionalWholeNumber(propertyData.balcony_square_meters);
+    if(fields.balcony===1 && (!Number.isInteger(balconySqm) || balconySqm<0 || balconySqm>BALCONY_SQM_MAX)){
+        throw new ValidationError("Invalid balcony size", {balcony_square_meters:`Whole square meters, 0 to ${BALCONY_SQM_MAX}`});
+    }
+    fields.balcony_square_meters=fields.balcony===1 ? balconySqm : 0;
+
+    return {...propertyData,...fields};
+}
+
 //the checks that don't need the database; resolveLocation then checks the place ids against it
 const validatePropertyData= (propertyData)=>{
     validateListingType(propertyData);
     validatePropertyType(propertyData);
-    return validateHeatingAndEnergy(validateSizeAndRooms(validateAddressAndOwner(propertyData)));
+    return validateCondition(validateHeatingAndEnergy(validateSizeAndRooms(validateAddressAndOwner(propertyData))));
 }
 
 const createProperty= async (payload)=>{

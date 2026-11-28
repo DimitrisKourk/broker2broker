@@ -21,7 +21,7 @@ const convertPropertyJSONtoArray=(operation,property,userId)=>{
         if('elevator' in property)(propertyArray[14]=property.elevator);
         if('beds' in property)(propertyArray[15]=property.beds);
         if('baths' in property)(propertyArray[16]=property.baths);
-        if('parking_spaces' in property)(propertyArray[17]=property.parking_spaces);
+        if('parking_space' in property)(propertyArray[17]=property.parking_space);
         if('property_state' in property)(propertyArray[18]=property.property_state);
         if('balcony' in property)(propertyArray[19]=property.balcony);
         if('balcony_square_meters' in property)(propertyArray[20]=property.balcony_square_meters);
@@ -62,7 +62,7 @@ const convertPropertyJSONtoArray=(operation,property,userId)=>{
         if('elevator' in property)(propertyArray[14]=property.elevator);
         if('beds' in property)(propertyArray[15]=property.beds);
         if('baths' in property)(propertyArray[16]=property.baths);
-        if('parking_spaces' in property)(propertyArray[17]=property.parking_spaces);
+        if('parking_space' in property)(propertyArray[17]=property.parking_space);
         if('property_state' in property)(propertyArray[18]=property.property_state);
         if('balcony' in property)(propertyArray[19]=property.balcony);
         if('balcony_square_meters' in property)(propertyArray[20]=property.balcony_square_meters);
