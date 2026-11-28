@@ -50,9 +50,11 @@ const PropertyStepFormStep3 = () => {
     const context=UsePropertyStepForm();
     const [neighbourhoods,setNeighbourhoods]=useState([]);
     const [loadingNeighbourhoods,setLoadingNeighbourhoods]=useState(false);
+    const [neighbourhoodsFailed,setNeighbourhoodsFailed]=useState(false);
     const locationId=context.property.location_id;
 
     useEffect(()=>{
+        setNeighbourhoodsFailed(false);
         if(!locationId){
             setNeighbourhoods([]);
             return;
@@ -62,10 +64,15 @@ const PropertyStepFormStep3 = () => {
         setLoadingNeighbourhoods(true);
         apiFetch(`/api/location/${encodeURIComponent(locationId)}/neighbourhoods`)
             .then(res=>{
-                if(current) setNeighbourhoods(res.success ? res.neighbourhoods : []);
+                if(!current) return;
+                setNeighbourhoods(res.success ? res.neighbourhoods : []);
+                setNeighbourhoodsFailed(!res.success);
             })
             .catch(e=>{
-                if(current) setNeighbourhoods([]);
+                if(current){
+                    setNeighbourhoods([]);
+                    setNeighbourhoodsFailed(true);
+                }
                 console.log(e);
             })
             .finally(()=>{
@@ -130,6 +137,7 @@ const PropertyStepFormStep3 = () => {
         : null;
     let neighbourhoodPlaceholder="Select a neighbourhood...";
     if(!locationId) neighbourhoodPlaceholder="Pick a settlement first";
+    else if(neighbourhoodsFailed) neighbourhoodPlaceholder="Couldn't load neighbourhoods";
     else if(!loadingNeighbourhoods && !neighbourhoods.length) neighbourhoodPlaceholder="No neighbourhoods listed for this settlement";
 
     return (
@@ -149,9 +157,12 @@ const PropertyStepFormStep3 = () => {
                         menuPortalTarget={document.body}
                 />
             </div>
-            <TextInputComponent mode="text" label="Address" inputId="address" value={context.property.property_address} handler={()=>handleAddressChange}/>    
-            <TextInputComponent mode="text" label="Owner Name" inputId="ownerName" value={context.property.property_owner_name} handler={()=>handleOwnerNameChange}/>    
-            <TextInputComponent mode="text" label="Owner Phone" inputId="ownerPhone" value={context.property.property_owner_phone} handler={()=>handleOwnerPhoneChange}/>    
+            {/* maxLength matches the column widths the service checks; the owner fields aren't the broker's own,
+                so the browser shouldn't autofill them. The phone allows room for spacing and a +30 prefix,
+                which the service strips before checking for 10 digits */}
+            <TextInputComponent mode="text" label="Address" inputId="address" maxLength={60} value={context.property.property_address} handler={()=>handleAddressChange}/>
+            <TextInputComponent mode="text" label="Owner Name" inputId="ownerName" maxLength={45} autoComplete="off" value={context.property.property_owner_name} handler={()=>handleOwnerNameChange}/>
+            <TextInputComponent mode="tel" label="Owner Phone" inputId="ownerPhone" maxLength={20} autoComplete="off" value={context.property.property_owner_phone} handler={()=>handleOwnerPhoneChange}/>
         </div>
     )
 }

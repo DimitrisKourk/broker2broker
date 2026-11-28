@@ -57,10 +57,42 @@ const validatePropertyType= (propertyData)=>{
     }
 }
 
+//column widths in db/schema.sql, mirrored by the maxLength on the Step 3 inputs
+const ADDRESS_MAX_LENGTH=60;
+const OWNER_NAME_MAX_LENGTH=45;
+//Greek numbers only: a landline (2…) or a mobile (69…), 10 digits once spacing and the +30/0030 prefix are dropped
+const GREEK_PHONE=/^(2\d{9}|69\d{8})$/;
+
+//all three are optional; trimmed, with the phone stored as bare digits. Missing or null is stored as ""
+const validateAddressAndOwner= (propertyData)=>{
+    const fields={};
+    for(const key of ["property_address","property_owner_name","property_owner_phone"]){
+        const value=propertyData[key] ?? "";
+        if(typeof value!=="string"){
+            throw new ValidationError("Invalid property details", {[key]:"Must be text"});
+        }
+        fields[key]=value.trim();
+    }
+    if(fields.property_address.length>ADDRESS_MAX_LENGTH){
+        throw new ValidationError("Invalid address", {property_address:`At most ${ADDRESS_MAX_LENGTH} characters`});
+    }
+    if(fields.property_owner_name.length>OWNER_NAME_MAX_LENGTH){
+        throw new ValidationError("Invalid owner name", {property_owner_name:`At most ${OWNER_NAME_MAX_LENGTH} characters`});
+    }
+    if(fields.property_owner_phone!==""){
+        const phone=fields.property_owner_phone.replace(/[\s.-]/g,"").replace(/^(\+30|0030)/,"");
+        if(!GREEK_PHONE.test(phone)){
+            throw new ValidationError("Invalid owner phone", {property_owner_phone:"Enter a 10-digit Greek phone number"});
+        }
+        fields.property_owner_phone=phone;
+    }
+    return {...propertyData,...fields};
+}
+
 const createProperty= async (payload)=>{
     validateListingType(payload.propertyData);
     validatePropertyType(payload.propertyData);
-    const propertyData=await resolveLocation(payload.database,payload.propertyData);
+    const propertyData=await resolveLocation(payload.database,validateAddressAndOwner(payload.propertyData));
     return await propertyRepository.createProperty(payload.database,propertyData,payload.userId);
 }
 
@@ -115,7 +147,7 @@ const getPropertyImages=async(payload)=>{
 const updateProperty= async (payload)=>{
     validateListingType(payload.propertyData);
     validatePropertyType(payload.propertyData);
-    const propertyData=await resolveLocation(payload.database,payload.propertyData);
+    const propertyData=await resolveLocation(payload.database,validateAddressAndOwner(payload.propertyData));
     return await propertyRepository.updateProperty(payload.database,propertyData,payload.userId);
 }
 
