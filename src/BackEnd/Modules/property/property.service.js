@@ -50,6 +50,8 @@ const validateListingType= (propertyData)=>{
 
 //the stored values, mirrored by PROPERTY_TYPES in PropertyStepFormStep2.jsx
 const PROPERTY_TYPES=["Appartment","Monokatoikia","Parking","Storage Unit"];
+//mirrored by src/FrontEnd/utils/propertyTypes.js
+const TYPES_WITHOUT_ROOMS=["Parking","Storage Unit"];
 
 const validatePropertyType= (propertyData)=>{
     if(!PROPERTY_TYPES.includes(propertyData.property_type)){
@@ -97,7 +99,7 @@ const FLOOR_MAX=10;         //10 stands for "10 and up"
 
 //square meters are required, in whole meters (sent as a number or as the digits typed);
 //beds, baths, floor and elevator are optional and stored as 0 when left out.
-//A parking space has no rooms or elevator, so those are stored as 0 whatever was sent
+//Types without rooms get 0 beds and baths whatever was sent, and a parking space 0 elevator too
 const validateSizeAndRooms= (propertyData)=>{
     const sqmValue=propertyData.square_meters;
     const sqm=typeof sqmValue==="string" && /^\s*\d+\s*$/.test(sqmValue) ? Number(sqmValue) : sqmValue;
@@ -128,9 +130,11 @@ const validateSizeAndRooms= (propertyData)=>{
     }
     fields.elevator=elevator===true || elevator===1 ? 1 : 0;
 
-    if(propertyData.property_type==="Parking"){
+    if(TYPES_WITHOUT_ROOMS.includes(propertyData.property_type)){
         fields.beds=0;
         fields.baths=0;
+    }
+    if(propertyData.property_type==="Parking"){
         fields.elevator=0;
     }
     return {...propertyData,...fields};

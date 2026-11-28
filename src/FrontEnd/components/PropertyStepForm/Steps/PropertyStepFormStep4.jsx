@@ -4,6 +4,7 @@ import Select from 'react-select';
 import '../StepsStyles/Step4.css';
 import TextInputComponent from '../../TextInputComponent/TextInputComponent';
 import { FLOOR_OPTIONS } from '../../../utils/floors';
+import { hasRooms } from '../../../utils/propertyTypes';
 const customStyles = {
     container: provided => ({
     ...provided,
@@ -46,7 +47,8 @@ const pickedOption=(options,value)=>
 
 const PropertyStepFormStep4 = () => {
     const context=UsePropertyStepForm();
-    //a parking space has no rooms or elevator; the server stores 0 for them
+    //parking and storage have no rooms, and parking no elevator; the server stores 0 for them (utils/propertyTypes.js)
+    const showRooms=hasRooms(context.property?.property_type);
     const isParking=context.property?.property_type==="Parking";
 
     const handleSelectChange=(key)=>(option)=>{
@@ -65,7 +67,7 @@ const PropertyStepFormStep4 = () => {
                 <div className='text-input-wrapper'>
                     <TextInputComponent mode="numeric" label="Square Meters" inputId="sqm" maxLength={6} value={context.property?.square_meters ?? ""} onChange={handleSqmChange}/>
                 </div>
-                {!isParking && <>
+                {showRooms && <>
                 <div className='formSelectContainer'>
                     <label htmlFor="beds">
                     Beds:

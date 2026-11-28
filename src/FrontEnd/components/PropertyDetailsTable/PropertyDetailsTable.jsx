@@ -3,6 +3,7 @@ import { UsePropertyStepForm } from "../PropertyStepFormContext/PropertyStepForm
 import "./PropertyDetailsTable.css"
 import { floorLabel } from "../../utils/floors";
 import { parsePrice } from "../../utils/price";
+import { hasRooms } from "../../utils/propertyTypes";
 
 const formatEuros=(amount)=>`${amount.toLocaleString('el-GR')} €`;
 
@@ -52,12 +53,13 @@ function PropertyDetailsTable({parent}) {
                         <td className="spec-feature">Floor</td>
                         <td className="spec-value">{floorLabel(context.property.floor)}</td>
                     </tr>
-                    {/* a parking space has no rooms or elevator (Step 4 hides them, the server stores 0) */}
-                    {context.property.property_type!=="Parking" && <>
+                    {/* parking has no elevator, and parking and storage no rooms (Step 4 hides them, the server stores 0) */}
+                    {context.property.property_type!=="Parking" &&
                     <tr>
                         <td className="spec-feature">Elevator</td>
                         <td className="spec-value">{context.property.elevator?'Yes':'No'}</td>
-                    </tr>
+                    </tr>}
+                    {hasRooms(context.property.property_type) && <>
                     <tr>
                         <td className="spec-feature">Bedrooms</td>
                         <td className="spec-value">{context.property.beds||0}</td>
