@@ -1,6 +1,5 @@
 import { Link, useMatch, useResolvedPath } from "react-router"
 import { useTranslation } from "react-i18next"
-import LanguageToggle from "../LanguageToggle/LanguageToggle"
 import './NavBarHome.css'
 import NotificationsComponent from "../NotificationsComponent/NotificationsComponent"
 import ProfileIconComponent from "../ProfileIconComponent/ProfileIconComponent"
@@ -27,9 +26,6 @@ function NavBarHome() {
                             <NotificationsComponent/>
                         </li>
                         <CustomLink to="/home">{t('nav.home')}</CustomLink>
-                        <li>
-                            <LanguageToggle/>
-                        </li>
                         <li>
                             <ProfileIconComponent/>
                         </li>

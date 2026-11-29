@@ -1,0 +1,80 @@
+.language-switcher {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    height: 100%;
+    padding: 0 var(--space-2);
+}
+
+.language-switcher button {
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    padding: var(--space-1) var(--space-2);
+    cursor: pointer;
+}
+
+.language-switcher-current {
+    cursor: default !important;
+}
+
+.language-switcher-other:hover,
+.language-switcher-icon:hover {
+    color: var(--color-accent-hover);
+}
+
+/*collapsed: only the current language; the arrows + other language slide open on hover or keyboard
+  focus (:focus-visible, so a mouse click's leftover focus doesn't keep it open)*/
+.language-switcher-extra {
+    display: flex;
+    align-items: center;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-width .25s ease, opacity .2s ease;
+}
+
+.language-switcher:hover .language-switcher-extra,
+.language-switcher:has(:focus-visible) .language-switcher-extra,
+.language-switcher.swapping .language-switcher-extra {
+    max-width: 6rem;
+    opacity: 1;
+}
+
+.language-switcher-icon {
+    flex-shrink: 0;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    transition: transform .35s ease;
+}
+
+/*swap: the two labels slide past each other, the arrows spin half a turn*/
+.language-switcher-current,
+.language-switcher-other {
+    position: relative;
+}
+
+.language-switcher.swapping .language-switcher-current,
+.language-switcher.swapping .language-switcher-other {
+    transition: transform .35s ease;
+}
+
+.language-switcher.swapping .language-switcher-current {
+    transform: translateX(var(--swap-shift));
+}
+
+.language-switcher.swapping .language-switcher-other {
+    transform: translateX(calc(-1 * var(--swap-shift)));
+}
+
+.language-switcher.swapping .language-switcher-icon {
+    transform: rotate(180deg);
+}
+
+/*let the other label slide out of the (normally clipped) expanding area*/
+.language-switcher.swapping .language-switcher-extra {
+    overflow: visible;
+}

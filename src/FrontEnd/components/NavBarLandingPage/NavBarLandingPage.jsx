@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from "react-i18next"
-import LanguageToggle from '../LanguageToggle/LanguageToggle';
+import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher';
 import { Link, useMatch, useResolvedPath } from "react-router"
 import './NavBarLandingPage.css'
 import { useAuth } from '../AuthContext/AuthContext'
@@ -18,9 +18,8 @@ function NavBarLandingPage() {
                     <CustomLink to="/">{t('nav.main')}</CustomLink>
                     <CustomLink to="/pricing">{t('nav.pricing')}</CustomLink>
                     <CustomLink to="/about">{t('nav.about')}</CustomLink>
+                    <li><LanguageSwitcher/></li>
                     {auth.isAuthenticated==='false'? <CustomLink to="/auth">{t('nav.loginRegister')}</CustomLink>: <ProfileIconComponent/>}
-                    <li><LanguageToggle/></li>
-
                 </ul>
             </nav>
             </>

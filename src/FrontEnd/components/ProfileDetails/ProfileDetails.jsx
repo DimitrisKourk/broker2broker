@@ -4,6 +4,7 @@ import ProfilePicture from "../ProfilePicture/ProfilePicture";
 import TextInputComponent from "../TextInputComponent/TextInputComponent";
 import { useState } from "react";
 import UploadProfileImage from "../UploadProfileImage/UploadProfileImage";
+import LanguageToggle from "../LanguageToggle/LanguageToggle";
 import './ProfileDetails.css'
 import { useAuth } from "../AuthContext/AuthContext";
 function ProfileDetails() {
@@ -22,6 +23,11 @@ function ProfileDetails() {
             <UploadProfileImage/>
         </div>
         <TextInputComponent mode={"text"} label={t('profile.name')} inputId={'name'} value={user?.name} onChange={handleNameChange}/>
+        {/*preferences - placeholder spot until the profile settings get their proper design*/}
+        <div className="profile-preference">
+            <span>{t('language.toggleLabel')}</span>
+            <LanguageToggle/>
+        </div>
     </div>
   )
 }
