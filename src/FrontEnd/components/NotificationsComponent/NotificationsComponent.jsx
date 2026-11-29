@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import './NotificationsComponent.css'
 function NotificationsComponent() {
     const [notificationCount,setNotificationCount]=useState(1);
     const [open,setOpen]=useState(false);
+    const { t } = useTranslation();
     useEffect(()=>{
 
     },[notificationCount])
@@ -16,7 +18,7 @@ function NotificationsComponent() {
                     <div className="notifications-dropdown-triangle"></div>
                     <div className="notifications-dropdown-header">
                         
-                        <div className="notifications-dropdown-heading">Notifications
+                        <div className="notifications-dropdown-heading">{t('notifications.title')}
                             </div>
                         {notificationCount>0 ? <div className="notifications-dropdown-header-count">{notificationCount}</div>:null}
                     </div>

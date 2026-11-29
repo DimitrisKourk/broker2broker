@@ -1,24 +1,26 @@
 import {useAuth} from "../../components/AuthContext/AuthContext";
+import { useTranslation } from "react-i18next"
 import '../UserLogin/UserLogin.css'
 import './ApprovalPending.css'
 
 //shown to role 0 users - right after registering, or on any later login until an admin reviews the request
 function ApprovalPendingPage() {
     const auth = useAuth();
+    const { t } = useTranslation();
 
     return (
         <div className="auth-form-page">
             <div className="auth-form-card">
-                <h2>Registration received</h2>
+                <h2>{t('pending.title')}</h2>
                 <p className="auth-form-subtitle">
-                    Thanks{auth.user?.name ? `, ${auth.user.name}` : ""}! Your registration request is pending review by an administrator.
+                    {t('pending.subtitle', {name: auth.user?.name, context: auth.user?.name ? 'name' : undefined})}
                 </p>
                 <p className="approval-pending-text">
-                    You'll get full access to Broker2Broker once your request has been approved. You can log out and check back later.
+                    {t('pending.text')}
                 </p>
 
                 <button type="button" className="auth-form-submit approval-pending-logout" onClick={() => auth.logOut()}>
-                    Log out
+                    {t('common.logOut')}
                 </button>
             </div>
         </div>

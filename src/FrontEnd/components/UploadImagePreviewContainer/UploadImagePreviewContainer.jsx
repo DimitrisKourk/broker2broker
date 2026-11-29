@@ -1,7 +1,9 @@
 import { useObjectURLs } from '../../utils/useObjectURLs';
+import { useTranslation } from 'react-i18next';
 
 const UploadImagePreviewContainer = ({images,imageSize,Ratio}) => {
   const urls=useObjectURLs(images);
+  const { t } = useTranslation();
   const imageStyle={
     width:imageSize,
     aspectRatio:Ratio,
@@ -11,7 +13,7 @@ const UploadImagePreviewContainer = ({images,imageSize,Ratio}) => {
 
   return (
     <>
-        {urls.map((url,index)=><img src={url} key={url} alt={`Picked image ${index+1}`} style={imageStyle} />)}
+        {urls.map((url,index)=><img src={url} key={url} alt={t('propertyForm.images.altPicked', {n: index+1})} style={imageStyle} />)}
     </>
   )
 }

@@ -1,7 +1,9 @@
 import './SubscriptionPlanCard.css'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 function SubscriptionPlanCard({title,benefits,price,targetGroup}) {
     const navigate=useNavigate();
+    const { t } = useTranslation();
     
     const handleBuyPlanClick=(e)=>{
         let url='/buy-plan/'+ e.target.id;
@@ -26,11 +28,11 @@ function SubscriptionPlanCard({title,benefits,price,targetGroup}) {
                     {element}</div>})}
             </div>
             <div className='learn-more-button'>
-                <a href={'#'+title+'-details'}>Learn More</a>
+                <a href={'#'+title+'-details'}>{t('plans.learnMore')}</a>
             </div>
         </div>
         <div className='buy-button' id={title} onClick={handleBuyPlanClick}>
-            I Want It
+            {t('plans.iWantIt')}
         </div>
     </div>
   )

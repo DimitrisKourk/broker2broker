@@ -1,5 +1,6 @@
 
 import { useState,useContext, createContext,useEffect } from "react";
+import i18n from "../../i18n";
 import { apiFetch } from "../../utils/apiClient";
 const RegistrationRequestsContext = createContext(null);
 
@@ -22,7 +23,7 @@ const RegistrationRequestsProvider = ({ children }) => {
             setLoading(false);
         })
         .catch((e)=>{
-            alert("Error during fetching requests: " + e);
+            alert(i18n.t('admin.fetchError', {error: String(e)}));
             setLoading(false);
         })
     },[category,url,refreshKey])

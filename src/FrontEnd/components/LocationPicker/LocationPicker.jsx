@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next"
 import { apiFetch } from "../../utils/apiClient";
 import './LocationPicker.css'
 
@@ -14,6 +15,7 @@ function LocationPicker({label,inputId,value,onSelect}) {
     const [activeIndex,setActiveIndex]=useState(-1);
     const [loading,setLoading]=useState(false);
     const [error,setError]=useState(false);
+    const { t } = useTranslation();
     //apiFetch can't abort, so responses older than the latest request are ignored instead
     const latestRequest=useRef(0);
     //the picked label is shown in the input; don't search for it again
@@ -104,9 +106,9 @@ function LocationPicker({label,inputId,value,onSelect}) {
     const showList=open && query.trim().length>=QUERY_MIN_LENGTH && query!==selectedLabel.current;
 
     let status=null;
-    if(loading && !locations.length) status="Searching...";
-    else if(error) status="Search failed, try again";
-    else if(!locations.length) status="No matching places";
+    if(loading && !locations.length) status=t('propertyForm.searching');
+    else if(error) status=t('propertyForm.searchFailed');
+    else if(!locations.length) status=t('propertyForm.noMatches');
 
     return (
     <div className='location-picker'>

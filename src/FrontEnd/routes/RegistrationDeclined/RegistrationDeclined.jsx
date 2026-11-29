@@ -1,4 +1,5 @@
 import {useEffect, useState} from "react";
+import { useTranslation } from "react-i18next"
 import {useAuth} from "../../components/AuthContext/AuthContext";
 import {apiFetch} from "../../utils/apiClient";
 import '../UserLogin/UserLogin.css'
@@ -9,6 +10,7 @@ const CONTACT_EMAIL="contact@broker2broker.gr";
 //shown to role -3 users - an admin declined their registration request
 function RegistrationDeclinedPage() {
     const auth = useAuth();
+    const { t } = useTranslation();
     const [request,setRequest]=useState(null);
 
     useEffect(()=>{
@@ -20,26 +22,26 @@ function RegistrationDeclinedPage() {
     return (
         <div className="auth-form-page">
             <div className="auth-form-card">
-                <h2>Registration declined</h2>
+                <h2>{t('declined.title')}</h2>
                 <p className="auth-form-subtitle">
-                    Sorry{auth.user?.name ? `, ${auth.user.name}` : ""}. Your registration request was not approved by an administrator.
+                    {t('declined.subtitle', {name: auth.user?.name, context: auth.user?.name ? 'name' : undefined})}
                 </p>
 
                 {request?.decline_reason &&
                     <div className="registration-declined-reason">
                         <span className="registration-declined-reason-label">
-                            Reason{request.decision_date ? ` · ${new Date(request.decision_date).toLocaleDateString('el-GR')}` : ""}
+                            {t('declined.reason')}{request.decision_date ? ` · ${new Date(request.decision_date).toLocaleDateString('el-GR')}` : ""}
                         </span>
                         <p>{request.decline_reason}</p>
                     </div>}
 
                 <p className="registration-declined-text">
-                    Contact the Broker 2 Broker team for resolving the issue
+                    {t('declined.contact')}
                 </p>
                 <a className="registration-declined-email" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
 
                 <button type="button" className="auth-form-submit registration-declined-logout" onClick={() => auth.logOut()}>
-                    Log out
+                    {t('common.logOut')}
                 </button>
             </div>
         </div>

@@ -1,4 +1,6 @@
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
+import { useTranslation } from "react-i18next"
+import { valueLabel } from "../../../utils/valueLabels";
 import '../StepsStyles/Step2.css'
 
 //the stored values; the server only accepts these (PROPERTY_TYPES in property.service.js)
@@ -6,9 +8,10 @@ const PROPERTY_TYPES=["Appartment","Monokatoikia","Parking","Storage Unit"];
 
 const PropertyStepFormStep2 = () => {
   const context=UsePropertyStepForm();
+  const { t } = useTranslation();
 
   return (
-    <div className='PropertyStepFormStep2' role="radiogroup" aria-label="Property type">
+    <div className='PropertyStepFormStep2' role="radiogroup" aria-label={t('property.fields.property_type')}>
         {/* separate names make each radio its own tab stop: the form takes the arrow keys for changing step,
             so a shared group would leave the unpicked options unreachable from the keyboard */}
         {PROPERTY_TYPES.map((propertyType)=>
@@ -20,7 +23,7 @@ const PropertyStepFormStep2 = () => {
                     onChange={()=>context.setProperty({...context.property,property_type:propertyType})}
                     />
                 <div>
-                    <h3>{propertyType}</h3>
+                    <h3>{valueLabel("propertyType",propertyType)}</h3>
                 </div>
             </label>
         )}

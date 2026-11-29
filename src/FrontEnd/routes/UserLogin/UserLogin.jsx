@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from "react-i18next"
 import {Link} from "react-router";
 import {useState} from "react";
 import {useAuth} from "../../components/AuthContext/AuthContext";
@@ -10,11 +11,12 @@ function UserLogin({redirectionURL}) {
     const [password, setPassword] = useState("");
 
     const auth = useAuth();
+    const { t } = useTranslation();
     const handleSubmit =async (event) => {
         event.preventDefault();
 
         if (!password.trim() || !username.trim()) {
-            alert("Input cannot be empty!");
+            alert(t("login.emptyInput"));
         } else {
            await auth.loginAction({username: username, password: password},redirectionURL);
         }
@@ -32,30 +34,30 @@ function UserLogin({redirectionURL}) {
     return (
         <div className="auth-form-page">
             <div className="auth-form-card">
-                <h2>Welcome back</h2>
-                <p className="auth-form-subtitle">Enter your login credentials</p>
+                <h2>{t('login.title')}</h2>
+                <p className="auth-form-subtitle">{t('login.subtitle')}</p>
 
                 <form onSubmit={(event)=>handleSubmit(event)}>
                     <label htmlFor="first">
-                        Username
+                        {t('common.username')}
                     </label>
                     <input type="text" id="first" name="first"
-                           placeholder="Enter your username" required onChange={handleUsernameChange}/>
+                           placeholder={t('login.usernamePlaceholder')} required onChange={handleUsernameChange}/>
 
                     <label htmlFor="password">
-                        Password
+                        {t('common.password')}
                     </label>
                     <input type="password" id="password" name="password"
-                           placeholder="Enter your password" required onChange={handlePasswordChange}/>
+                           placeholder={t('login.passwordPlaceholder')} required onChange={handlePasswordChange}/>
 
                     <button type="submit" className="auth-form-submit">
-                        Submit
+                        {t('common.submit')}
                     </button>
                 </form>
 
-                <p className="auth-form-footer">Not registered?{' '}
+                <p className="auth-form-footer">{t('login.notRegistered')}{' '}
                     <Link to="/auth/register">
-                        Create an account
+                        {t('login.createAccount')}
                     </Link>
                 </p>
             </div>

@@ -1,4 +1,5 @@
 import { apiFetch } from '../../utils/apiClient';
+import { useTranslation } from 'react-i18next';
 import './PropertiesCounter.css'
 import {useState,useEffect } from 'react'
 
@@ -7,6 +8,7 @@ function PropertiesCounter({userId,totalCounter,forSaleCounter,rentalsCounter}) 
     const [totalProperties,setTotalProperties]=useState();
     const [forSale,setForSale]=useState();
     const [rentals,setRentals]=useState();
+    const { t } = useTranslation();
 
     useEffect(()=>{
     apiFetch('/api/property/get-properties-count/'+userId)
@@ -24,9 +26,9 @@ function PropertiesCounter({userId,totalCounter,forSaleCounter,rentalsCounter}) 
     },[userId])
   return (
     <div className="properties-counters">
-        {totalCounter && <div>Total Properties: {totalProperties}</div>}
-        {forSaleCounter && <div>For Sale: {forSale}</div>}
-        {rentalsCounter && <div>Rentals: {rentals}</div>}
+        {totalCounter && <div>{t('counters.total', {count: totalProperties})}</div>}
+        {forSaleCounter && <div>{t('counters.forSale', {count: forSale})}</div>}
+        {rentalsCounter && <div>{t('counters.rentals', {count: rentals})}</div>}
     </div>
   )
 }

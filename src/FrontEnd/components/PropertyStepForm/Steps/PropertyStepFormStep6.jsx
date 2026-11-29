@@ -1,5 +1,7 @@
 
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
+import { useTranslation } from "react-i18next"
+import { valueOptions } from "../../../utils/valueLabels";
 import Select from 'react-select';
 import ToggleSwitch from '../../ToggleSwitch/ToggleSwitch';
 import TextInputComponent from '../../TextInputComponent/TextInputComponent';
@@ -42,9 +44,8 @@ const customStyles = {
   }
 
 //the stored values; the server only accepts these (PROPERTY_STATES, ORIENTATIONS, PARKING_MAX in property.service.js)
-const toOptions=(values)=>values.map(value=>({value,label:value}));
-const propertyStateOptions=toOptions(["Renovated","Partially Renovated","Needs Renovation"]);
-const orientationOptions=toOptions(["North","South","East","West","Northeast","Northwest","Southeast","Southwest"]);
+const PROPERTY_STATES=["Renovated","Partially Renovated","Needs Renovation"];
+const ORIENTATIONS=["North","South","East","West","Northeast","Northwest","Southeast","Southwest"];
 //10 stands for "10 and up"
 const parkingOptions=[0,1,2,3,4,5,6,7,8,9,10].map(value=>({value,label:value===10?"10+":value.toString()}));
 
@@ -52,6 +53,10 @@ const pickedOption=(options,value)=>options.find(option=>option.value===value) ?
 
 const PropertyStepFormStep6 = () => {
     const context=UsePropertyStepForm();
+    const { t } = useTranslation();
+    //labels follow the current language, so the options are built on each render
+    const propertyStateOptions=valueOptions("propertyState",PROPERTY_STATES);
+    const orientationOptions=valueOptions("orientation",ORIENTATIONS);
 
     //all three are optional, so clearing a pick (option is null) sets the field back to not set
     const handleSelectChange=(key,unset)=>(option)=>{
@@ -70,9 +75,9 @@ const PropertyStepFormStep6 = () => {
   return (
     <div className='PropertyStepFormStep6'>
         {/* 0 is what the server stores for "not set", so it shows as an empty input */}
-        <TextInputComponent mode="numeric" label="Construction Year" inputId="constructionYear" maxLength={4} value={context.property?.construction_date || ""} onChange={handleConstructionYearChange}/>
+        <TextInputComponent mode="numeric" label={t('property.fields.construction_date')} inputId="constructionYear" maxLength={4} value={context.property?.construction_date || ""} onChange={handleConstructionYearChange}/>
         <div className='formSelectContainer'>
-            <label htmlFor="propertyState">Property State:</label>
+            <label htmlFor="propertyState">{t('property.fields.property_state')}:</label>
             <Select
                 inputId="propertyState"
                 styles={customStyles}
@@ -80,13 +85,13 @@ const PropertyStepFormStep6 = () => {
                 value={pickedOption(propertyStateOptions,context.property?.property_state)}
                 onChange={handleSelectChange("property_state","")}
                 options={propertyStateOptions}
-                placeholder="Select Property State"
+                placeholder={t('propertyForm.selectPropertyState')}
                 isClearable
                 />
         </div>
 
         <div className='formSelectContainer'>
-            <label htmlFor="parkingSpaces">Parking Spaces:</label>
+            <label htmlFor="parkingSpaces">{t('property.fields.parking_space')}:</label>
             <Select
                 inputId="parkingSpaces"
                 styles={customStyles}
@@ -94,13 +99,13 @@ const PropertyStepFormStep6 = () => {
                 value={pickedOption(parkingOptions,context.property?.parking_space)}
                 onChange={handleSelectChange("parking_space",0)}
                 options={parkingOptions}
-                placeholder="Select Parking Spaces..."
+                placeholder={t('propertyForm.selectParking')}
                 isClearable
                 />
         </div>
 
         <div className='formSelectContainer'>
-            <label htmlFor="orientation">Orientation:</label>
+            <label htmlFor="orientation">{t('property.fields.property_orientation')}:</label>
             <Select
                 inputId="orientation"
                 styles={customStyles}
@@ -108,17 +113,17 @@ const PropertyStepFormStep6 = () => {
                 value={pickedOption(orientationOptions,context.property?.property_orientation)}
                 onChange={handleSelectChange("property_orientation","")}
                 options={orientationOptions}
-                placeholder="Select Orientation"
+                placeholder={t('propertyForm.selectOrientation')}
                 isClearable
                 />
         </div>
         <div>
             {/* an edit loads balcony as 0/1 from the database, a draft as true/false */}
-            <ToggleSwitch label="Balcony" isChecked={Boolean(context.property?.balcony)} onToggle={handleBalconyChange}/>
+            <ToggleSwitch label={t('property.fields.balcony')} isChecked={Boolean(context.property?.balcony)} onToggle={handleBalconyChange}/>
         </div>
         {/* hidden when there's no balcony; the server then stores 0 whatever was typed */}
         {context.property?.balcony?
-        <TextInputComponent mode="numeric" label="Balcony Square Meters" inputId="balconysqm" maxLength={5} value={context.property?.balcony_square_meters || ""} onChange={handleBalconySqmChange}/>
+        <TextInputComponent mode="numeric" label={t('property.fields.balcony_square_meters')} inputId="balconysqm" maxLength={5} value={context.property?.balcony_square_meters || ""} onChange={handleBalconySqmChange}/>
         :null
         }
 

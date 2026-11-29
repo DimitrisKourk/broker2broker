@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { UsePropertyStepForm } from '../PropertyStepFormContext/PropertyStepFormContext';
 import { IMAGE_TYPES, IMAGE_MAX_MB, IMAGE_MAX_COUNT } from '../../utils/propertyImages';
 
 
 const CustomImageFileInput = () => {
   const context=UsePropertyStepForm();
+  const { t } = useTranslation();
   const fileInputRef = useRef(null);
   const [skipped,setSkipped]=useState([]);
 
@@ -23,8 +25,8 @@ const CustomImageFileInput = () => {
 
   return (
     <div className={"image-input-container"}>
-      <button type="button" onClick={handleImageUploadClick}>Add Images</button>
-      <p className="image-input-hint">JPEG, PNG, WebP or GIF, up to {IMAGE_MAX_MB} MB each, {IMAGE_MAX_COUNT} at a time.</p>
+      <button type="button" onClick={handleImageUploadClick}>{t('propertyForm.images.add')}</button>
+      <p className="image-input-hint">{t('propertyForm.images.inputHint', {mb: IMAGE_MAX_MB, max: IMAGE_MAX_COUNT})}</p>
         <input
           ref={fileInputRef}
           type="file"

@@ -1,4 +1,5 @@
 import './ProfileIconComponent.css';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../AuthContext/AuthContext';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -6,6 +7,7 @@ import { isAdmin } from '../../utils/roles';
 function ProfileIconComponent() {
     const [open,setOpen]=useState(false);
     const auth=useAuth();
+    const { t } = useTranslation();
   return (
     <div className="profile-dropdown-container">
         <div className="profile-dropdown" onClick={()=>(setOpen(!open))}>
@@ -14,10 +16,10 @@ function ProfileIconComponent() {
         {open?<div className="profile-dropdown-menu">
                     <div className="notifications-dropdown-triangle"></div>
                     <div className="profile-dropdown-body">
-                        <Link to={"/my-profile/"+auth.user.username } className='profile-link'>Profile</Link>
-                        <Link to='/my-properties' className='properties-link'>Properties</Link>
-                        {isAdmin(auth.user)?<Link to='/admin/home' className='admin-link'>Admin</Link>:null}
-                        <button className='logout-button' onClick={()=>auth.logOut()}>LogOut</button>
+                        <Link to={"/my-profile/"+auth.user.username } className='profile-link'>{t('profileMenu.profile')}</Link>
+                        <Link to='/my-properties' className='properties-link'>{t('profileMenu.properties')}</Link>
+                        {isAdmin(auth.user)?<Link to='/admin/home' className='admin-link'>{t('profileMenu.admin')}</Link>:null}
+                        <button className='logout-button' onClick={()=>auth.logOut()}>{t('common.logOut')}</button>
                     </div>
                 </div>
         :null}

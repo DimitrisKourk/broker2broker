@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next"
 import Select from 'react-select';
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
 import TextInputComponent from "../../TextInputComponent/TextInputComponent"
@@ -44,10 +45,9 @@ const customStyles = {
   }),
   }
 
-const NO_NEIGHBOURHOOD={value:null,label:"No neighbourhood"};
-
 const PropertyStepFormStep3 = () => {
     const context=UsePropertyStepForm();
+    const { t } = useTranslation();
     const [neighbourhoods,setNeighbourhoods]=useState([]);
     const [loadingNeighbourhoods,setLoadingNeighbourhoods]=useState(false);
     const [neighbourhoodsFailed,setNeighbourhoodsFailed]=useState(false);
@@ -131,21 +131,21 @@ const PropertyStepFormStep3 = () => {
            context.property.municipality && `Δ. ${context.property.municipality}`].filter(Boolean).join(" · ")
         : "";
 
-    const neighbourhoodOptions=[NO_NEIGHBOURHOOD,...neighbourhoods.map(n=>({value:n.neighbourhood_id,label:n.name}))];
+    const neighbourhoodOptions=[{value:null,label:t('propertyForm.noNeighbourhood')},...neighbourhoods.map(n=>({value:n.neighbourhood_id,label:n.name}))];
     const neighbourhoodValue=context.property.neighbourhood_id
         ? neighbourhoodOptions.find(option=>option.value===context.property.neighbourhood_id) ?? null
         : null;
-    let neighbourhoodPlaceholder="Select a neighbourhood...";
-    if(!locationId) neighbourhoodPlaceholder="Pick a settlement first";
-    else if(neighbourhoodsFailed) neighbourhoodPlaceholder="Couldn't load neighbourhoods";
-    else if(!loadingNeighbourhoods && !neighbourhoods.length) neighbourhoodPlaceholder="No neighbourhoods listed for this settlement";
+    let neighbourhoodPlaceholder=t('propertyForm.selectNeighbourhood');
+    if(!locationId) neighbourhoodPlaceholder=t('propertyForm.pickSettlementFirst');
+    else if(neighbourhoodsFailed) neighbourhoodPlaceholder=t('propertyForm.neighbourhoodsFailed');
+    else if(!loadingNeighbourhoods && !neighbourhoods.length) neighbourhoodPlaceholder=t('propertyForm.noNeighbourhoods');
 
     return (
         <div className='PropertyStepFormStep3'>
-            <LocationPicker label="Search a place" inputId="settlement" value={pickerValue} onSelect={handleLocationSelect}/>
-            <p className="PropertyStepFormStep3-current-location">{currentLocation || "No location selected"}</p>
+            <LocationPicker label={t('propertyForm.searchPlace')} inputId="settlement" value={pickerValue} onSelect={handleLocationSelect}/>
+            <p className="PropertyStepFormStep3-current-location">{currentLocation || t('propertyForm.noLocation')}</p>
             <div className="PropertyStepFormStep3-neighbourhood">
-                <label htmlFor="neighbourhood">Neighbourhood:</label>
+                <label htmlFor="neighbourhood">{t('property.fields.neighbourhood_id')}:</label>
                 <Select inputId="neighbourhood"
                         options={neighbourhoodOptions}
                         value={neighbourhoodValue}
@@ -160,9 +160,9 @@ const PropertyStepFormStep3 = () => {
             {/* maxLength matches the column widths the service checks; the owner fields aren't the broker's own,
                 so the browser shouldn't autofill them. The phone allows room for spacing and a +30 prefix,
                 which the service strips before checking for 10 digits */}
-            <TextInputComponent mode="text" label="Address" inputId="address" maxLength={60} value={context.property.property_address} onChange={handleAddressChange}/>
-            <TextInputComponent mode="text" label="Owner Name" inputId="ownerName" maxLength={45} autoComplete="off" value={context.property.property_owner_name} onChange={handleOwnerNameChange}/>
-            <TextInputComponent mode="tel" label="Owner Phone" inputId="ownerPhone" maxLength={20} autoComplete="off" value={context.property.property_owner_phone} onChange={handleOwnerPhoneChange}/>
+            <TextInputComponent mode="text" label={t('property.fields.property_address')} inputId="address" maxLength={60} value={context.property.property_address} onChange={handleAddressChange}/>
+            <TextInputComponent mode="text" label={t('property.fields.property_owner_name')} inputId="ownerName" maxLength={45} autoComplete="off" value={context.property.property_owner_name} onChange={handleOwnerNameChange}/>
+            <TextInputComponent mode="tel" label={t('property.fields.property_owner_phone')} inputId="ownerPhone" maxLength={20} autoComplete="off" value={context.property.property_owner_phone} onChange={handleOwnerPhoneChange}/>
         </div>
     )
 }

@@ -1,3 +1,5 @@
+import i18n from "../i18n";
+
 //what the server takes in one upload: mirrored by ALLOWED_IMAGE_MIMETYPES and the fileSize limit in
 //src/BackEnd/utils/multerConfig.js, and the array("files",10) count in property.routes.js
 const IMAGE_TYPES=['image/jpeg','image/png','image/webp','image/gif'];
@@ -16,19 +18,19 @@ const filterNewImages=(picked,files)=>{
     const skipped=[];
     for(const file of files){
         if(isHeic(file)){
-            skipped.push(`${file.name}: HEIC photos aren't supported yet — export them as JPEG`);
+            skipped.push(i18n.t("propertyForm.images.skippedHeic",{name:file.name}));
         }
         else if(!IMAGE_TYPES.includes(file.type)){
-            skipped.push(`${file.name}: only JPEG, PNG, WebP and GIF images can be uploaded`);
+            skipped.push(i18n.t("propertyForm.images.skippedType",{name:file.name}));
         }
         else if(file.size>IMAGE_MAX_MB*1024*1024){
-            skipped.push(`${file.name}: larger than ${IMAGE_MAX_MB} MB`);
+            skipped.push(i18n.t("propertyForm.images.skippedSize",{name:file.name,mb:IMAGE_MAX_MB}));
         }
         else if(picked.some(other=>sameFile(other,file)) || accepted.some(other=>sameFile(other,file))){
             //already picked, so nothing is lost and there's no need to say so
         }
         else if(picked.length+accepted.length>=IMAGE_MAX_COUNT){
-            skipped.push(`${file.name}: at most ${IMAGE_MAX_COUNT} images can be uploaded at a time`);
+            skipped.push(i18n.t("propertyForm.images.skippedCount",{name:file.name,max:IMAGE_MAX_COUNT}));
         }
         else{
             accepted.push(file);

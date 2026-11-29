@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next"
 import Modal from "../Modal/Modal";
 import CloseWindowX from "../CloseWindowX/CloseWindow";
 import { apiFetch } from "../../utils/apiClient";
@@ -6,19 +7,8 @@ import { formatDateTime } from "../../utils/formatDate";
 import './RegistrationRequestDetailsModal.css'
 
 const DECLINE_REASON_MAX_LENGTH=500; //matches the backend limit / decline_reason column
-const STATUS_LABELS={0:'Pending', 1:'Approved', 2:'Declined'};
-
-//every registration field except username/password, which the backend never sends
-const REGISTRATION_FIELDS=[
-    ['name','Name'],
-    ['surname','Surname'],
-    ['business_name','Business name'],
-    ['afm','AFM'],
-    ['area_of_operation','Area of operation'],
-    ['email','Email'],
-    ['phone_mobile','Mobile phone'],
-    ['phone_landline','Landline phone'],
-];
+//every registration field except username/password, which the backend never sends; labels are register.fields.<field>
+const REGISTRATION_FIELDS=['name','surname','business_name','afm','area_of_operation','email','phone_mobile','phone_landline'];
 
 function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
     const [declining,setDeclining]=useState(false);
@@ -26,6 +16,7 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
     const [submitting,setSubmitting]=useState(false);
     const [error,setError]=useState(null);
     const [confirmingReverse,setConfirmingReverse]=useState(false);
+    const { t } = useTranslation();
 
     const isPending= request.status===0;
     const isDeclined= request.status===2;
@@ -38,12 +29,12 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
         .then(res=>{
             if (res.success) onDecided();
             else {
-                setError(res.errors?.reason ?? res.message ?? "Something went wrong");
+                setError(res.errors?.reason ?? res.message ?? t('common.somethingWrong'));
                 setSubmitting(false);
             }
         })
         .catch(e=>{
-            setError("Error during request: " + e);
+            setError(t('admin.requestError', {error: String(e)}));
             setSubmitting(false);
         })
     }
@@ -62,26 +53,26 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
             <CloseWindowX onClose={onClose}/>
             <div className="registration-request-content">
                 <h2>{request.name} {request.surname}</h2>
-                <span className={`registration-request-status status-${request.status}`}>{STATUS_LABELS[request.status]}</span>
+                <span className={`registration-request-status status-${request.status}`}>{t(`admin.status.${request.status}`)}</span>
 
                 <dl className="registration-request-fields">
-                    {REGISTRATION_FIELDS.map(([field,label])=>(
+                    {REGISTRATION_FIELDS.map(field=>(
                         <div key={field}>
-                            <dt>{label}</dt>
+                            <dt>{t(`register.fields.${field}`)}</dt>
                             <dd>{request[field] || '—'}</dd>
                         </div>
                     ))}
                     <div>
-                        <dt>Submitted</dt>
+                        <dt>{t('admin.submitted')}</dt>
                         <dd>{formatDateTime(request.request_date)}</dd>
                     </div>
                     {!isPending && <>
                         <div>
-                            <dt>{isDeclined ? 'Declined by' : 'Approved by'}</dt>
+                            <dt>{t(isDeclined ? 'admin.declinedBy' : 'admin.approvedBy')}</dt>
                             <dd>{approverName ?? '—'}</dd>
                         </div>
                         <div>
-                            <dt>Decision date</dt>
+                            <dt>{t('admin.decisionDate')}</dt>
                             <dd>{formatDateTime(request.decision_date)}</dd>
                         </div>
                     </>}
@@ -90,13 +81,13 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
                 {/* kept after a decline is reversed, so it's also shown on approved requests as history */}
                 {request.decline_reason &&
                     <div className="registration-request-reason">
-                        <h3>{isDeclined ? 'Decline reason' : 'Previously declined for'}</h3>
+                        <h3>{t(isDeclined ? 'admin.declineReason' : 'admin.previouslyDeclined')}</h3>
                         <p>{request.decline_reason}</p>
                     </div>}
 
                 {declining &&
                     <div className="registration-request-decline-form">
-                        <label htmlFor="decline-reason">Reason for declining (required)</label>
+                        <label htmlFor="decline-reason">{t('admin.reasonRequired')}</label>
                         <textarea id="decline-reason" rows={4} maxLength={DECLINE_REASON_MAX_LENGTH}
                             value={reason} onChange={e=>setReason(e.target.value)} autoFocus/>
                         <span className="registration-request-counter">{reason.length}/{DECLINE_REASON_MAX_LENGTH}</span>
@@ -108,24 +99,24 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
             {(isPending || isDeclined) &&
                 <div className="registration-request-actions">
                     {isPending && !declining && <>
-                        <button className="decline" disabled={submitting} onClick={()=>setDeclining(true)}>Decline</button>
-                        <button className="approve" disabled={submitting} onClick={handleApprove}>Approve</button>
+                        <button className="decline" disabled={submitting} onClick={()=>setDeclining(true)}>{t('admin.decline')}</button>
+                        <button className="approve" disabled={submitting} onClick={handleApprove}>{t('admin.approve')}</button>
                     </>}
                     {isPending && declining && <>
-                        <button disabled={submitting} onClick={()=>{setDeclining(false); setError(null);}}>Cancel</button>
-                        <button className="decline" disabled={submitting || !reason.trim()} onClick={handleDecline}>Confirm decline</button>
+                        <button disabled={submitting} onClick={()=>{setDeclining(false); setError(null);}}>{t('common.cancel')}</button>
+                        <button className="decline" disabled={submitting || !reason.trim()} onClick={handleDecline}>{t('admin.confirmDecline')}</button>
                     </>}
                     {isDeclined &&
-                        <button className="approve" disabled={submitting} onClick={()=>setConfirmingReverse(true)}>Reverse &amp; approve</button>}
+                        <button className="approve" disabled={submitting} onClick={()=>setConfirmingReverse(true)}>{t('admin.reverseApprove')}</button>}
                 </div>}
 
             {/* approving a declined request reverses an earlier decision, so make sure it's intended */}
             <Modal isOpen={confirmingReverse} modalStyle="registration-request-modal registration-request-confirm">
-                <h3>Reverse decline?</h3>
-                <p>{request.name} {request.surname}'s request will be approved. Approvals are final and can't be reversed.</p>
+                <h3>{t('admin.reverseTitle')}</h3>
+                <p>{t('admin.reverseText', {name: `${request.name} ${request.surname}`})}</p>
                 <div className="registration-request-actions">
-                    <button onClick={()=>setConfirmingReverse(false)}>Cancel</button>
-                    <button className="approve" onClick={handleApprove}>Reverse &amp; approve</button>
+                    <button onClick={()=>setConfirmingReverse(false)}>{t('common.cancel')}</button>
+                    <button className="approve" onClick={handleApprove}>{t('admin.reverseApprove')}</button>
                 </div>
             </Modal>
         </Modal>

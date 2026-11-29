@@ -1,0 +1,461 @@
+{
+    "language": {
+        "toggleLabel": "Language"
+    },
+    "nav": {
+        "main": "Main",
+        "pricing": "Pricing",
+        "about": "About",
+        "loginRegister": "Login/register",
+        "home": "Home",
+        "admin": {
+            "dashboard": "Dashboard",
+            "registrationRequests": "Registration Requests"
+        },
+        "profile": {
+            "myProfile": "My Profile",
+            "dashboard": "Dashboard",
+            "associates": "Associates",
+            "subscription": "Subscription"
+        },
+        "properties": {
+            "myProperties": "My Properties",
+            "associatesProperties": "Associates' Properties",
+            "favourites": "Favourites",
+            "propertyAlert": "Property Alert"
+        }
+    },
+    "common": {
+        "logOut": "Log out",
+        "logIn": "Log In",
+        "register": "Register",
+        "submit": "Submit",
+        "username": "Username",
+        "password": "Password",
+        "notFound": "404 PAGE NOT FOUND",
+        "cancel": "Cancel",
+        "upload": "Upload",
+        "search": "Search",
+        "profilePictureAlt": "Profile picture",
+        "notDefined": "Not Defined",
+        "none": "None",
+        "yes": "Yes",
+        "no": "No",
+        "goToStep": "Go to step {{step}}",
+        "details": "Details",
+        "dismiss": "Dismiss",
+        "loading": "Loading...",
+        "somethingWrong": "Something went wrong"
+    },
+    "landing": {
+        "heroTitle": "The trusted network for real estate brokers",
+        "heroSubtitle": "Share listings with verified partners, control exactly who sees each property, and grow a network of brokers you trust.",
+        "getStarted": "Get Started",
+        "features": {
+            "verified": {
+                "title": "Verified Broker Network",
+                "description": "Every new account is reviewed and approved by an administrator, so you only ever connect with real, vetted professionals."
+            },
+            "control": {
+                "title": "Control Your Listings",
+                "description": "Set each property to Private, Associates-only, or Public. You decide exactly who can see it, listing by listing."
+            },
+            "partnerships": {
+                "title": "Build Trusted Partnerships",
+                "description": "Send and accept association requests to grow a network of brokers you work with regularly, and see each other's listings."
+            }
+        }
+    },
+    "about": {
+        "title": "About"
+    },
+    "plans": {
+        "contactUs": "Contact Us",
+        "learnMore": "Learn More",
+        "iWantIt": "I Want It",
+        "details": "{{plan}} plan details",
+        "targetGroups": {
+            "basic": "New Brokers, Small Businesses",
+            "standard": "Established Brokers, Local Real Estate Businesses",
+            "unlimited": "Big Brokers, Larger Real Estate Companies",
+            "enterprise": "Large Real Estate Companies"
+        },
+        "benefits": {
+            "oneRegionalUnit": "Access properties in 1 REGIONAL UNIT",
+            "oneRegion": "Access properties in 1 REGION",
+            "multipleRegions": "Can Unlock Access to Multiple Regions",
+            "allPublic": "Access All Public Properties",
+            "allProperties": "Access ALL Properties",
+            "boosts": "2 Free Property Boosts/month",
+            "favourites": "Save Favourite Properties",
+            "unlimitedAssociates": "Unlimited Associates",
+            "everythingUnlimited": "Everything from Unlimited",
+            "adminAccount": "1 Administrator account",
+            "employeeAccounts": "Limited Access accounts for employees"
+        }
+    },
+    "login": {
+        "title": "Welcome back",
+        "subtitle": "Enter your login credentials",
+        "usernamePlaceholder": "Enter your username",
+        "passwordPlaceholder": "Enter your password",
+        "emptyInput": "Input cannot be empty!",
+        "notRegistered": "Not registered?",
+        "createAccount": "Create an account"
+    },
+    "register": {
+        "title": "Create your account",
+        "subtitle": "Enter your business and contact details to register",
+        "businessData": "Business Data",
+        "account": "Account",
+        "failed": "Registration failed, please try again",
+        "alreadyRegistered": "Already registered?",
+        "loginToAccount": "Login to your account",
+        "fields": {
+            "name": "Name",
+            "surname": "Surname",
+            "business_name": "Business Name",
+            "afm": "AFM",
+            "area_of_operation": "Area of Operation",
+            "email": "Email",
+            "phone_mobile": "Phone Mobile",
+            "phone_landline": "Phone Landline",
+            "username": "Username",
+            "password": "Password",
+            "confirmPassword": "Confirm Password"
+        },
+        "placeholders": {
+            "name": "Enter your name",
+            "surname": "Enter your surname",
+            "business_name": "Enter your business name",
+            "afm": "Enter your AFM",
+            "area_of_operation": "Enter your area of operation",
+            "email": "Enter your email",
+            "phone_mobile": "Enter your phone mobile",
+            "phone_landline": "Enter your phone landline",
+            "username": "Enter your username",
+            "password": "Enter your password",
+            "confirmPassword": "Confirm your password"
+        },
+        "rules": {
+            "name": "2-50 letters; spaces, hyphens and apostrophes allowed",
+            "surname": "2-50 letters; spaces, hyphens and apostrophes allowed",
+            "business_name": "2-100 characters; letters, digits and & . , - ' allowed",
+            "afm": "Must be a valid 9-digit AFM",
+            "area_of_operation": "2-100 characters; letters, spaces, commas and hyphens allowed",
+            "email": "Must be a valid email address",
+            "phone_mobile": "Must be a Greek mobile number (69XXXXXXXX, optional +30)",
+            "phone_landline": "Must be a Greek landline number (2XXXXXXXXX, optional +30)",
+            "username": "3-20 characters; letters, digits, . and _ allowed",
+            "password": "8-72 characters with at least one uppercase letter, one lowercase letter and one digit"
+        }
+    },
+    "pending": {
+        "title": "Registration received",
+        "subtitle": "Thanks! Your registration request is pending review by an administrator.",
+        "subtitle_name": "Thanks, {{name}}! Your registration request is pending review by an administrator.",
+        "text": "You'll get full access to Broker2Broker once your request has been approved. You can log out and check back later."
+    },
+    "noPlan": {
+        "lapsedTitle": "Your plan has ended",
+        "lapsedSubtitle": "Your {{plan}} plan {{status}}. Renew or pick a new plan below to regain access.",
+        "lapsedSubtitle_name": "{{name}}, your {{plan}} plan {{status}}. Renew or pick a new plan below to regain access.",
+        "endedOn": "ended on {{date}}",
+        "noLongerActive": "is no longer active",
+        "chooseTitle": "Choose a plan to get started",
+        "welcome": "Welcome! Your account has been approved. Pick a subscription plan below to unlock Broker2Broker.",
+        "welcome_name": "Welcome, {{name}}! Your account has been approved. Pick a subscription plan below to unlock Broker2Broker.",
+        "contact": "Questions about plans or payment? Contact us at"
+    },
+    "declined": {
+        "title": "Registration declined",
+        "subtitle": "Sorry. Your registration request was not approved by an administrator.",
+        "subtitle_name": "Sorry, {{name}}. Your registration request was not approved by an administrator.",
+        "reason": "Reason",
+        "contact": "Contact the Broker 2 Broker team for resolving the issue"
+    },
+    "placeholders": {
+        "restricted": "You are restricted",
+        "propertyAlert": "Property alert",
+        "dashboard": "Dashboard",
+        "subscription": "Subscription"
+    },
+    "home": {
+        "pendingBanner": "Your registration is pending admin approval. You'll get full access once it's reviewed.",
+        "noPlanBanner": "You don't have an active subscription plan yet. Visit Pricing to pick one.",
+        "welcome": "Welcome back, {{name}}",
+        "subtitle": "Here's a quick way back into your account.",
+        "actions": {
+            "myProperties": {
+                "title": "My Properties",
+                "description": "View, edit, and manage your listings"
+            },
+            "favourites": {
+                "title": "Favourites",
+                "description": "Properties you've saved for later"
+            },
+            "associatesProperties": {
+                "title": "Associates' Properties",
+                "description": "Listings shared by your network"
+            }
+        }
+    },
+    "profileMenu": {
+        "profile": "Profile",
+        "properties": "Properties",
+        "admin": "Admin"
+    },
+    "notifications": {
+        "title": "Notifications"
+    },
+    "propertyForm": {
+        "uploadProperty": "Upload Property",
+        "newProperty": "New Property",
+        "updateProperty": "Update Property",
+        "submitted": "Form Submitted Successfully!",
+        "listingTypeGroup": "Listing type",
+        "noNeighbourhood": "No neighbourhood",
+        "selectNeighbourhood": "Select a neighbourhood...",
+        "pickSettlementFirst": "Pick a settlement first",
+        "neighbourhoodsFailed": "Couldn't load neighbourhoods",
+        "noNeighbourhoods": "No neighbourhoods listed for this settlement",
+        "searchPlace": "Search a place",
+        "noLocation": "No location selected",
+        "searching": "Searching...",
+        "searchFailed": "Search failed, try again",
+        "noMatches": "No matching places",
+        "selectBedrooms": "Select Bedrooms...",
+        "selectBathrooms": "Select Bathrooms...",
+        "selectFloor": "Select Floor...",
+        "selectHeatingType": "Select Heating Type",
+        "selectHeatingMeans": "Select Heating Means",
+        "selectEnergyClass": "Select Energy Class",
+        "selectPropertyState": "Select Property State",
+        "selectParking": "Select Parking Spaces...",
+        "selectOrientation": "Select Orientation",
+        "images": {
+            "altNew": "New image {{n}}",
+            "altCurrent": "Current image {{n}}",
+            "altPicked": "Picked image {{n}}",
+            "cover": "Cover",
+            "new": "New",
+            "remove": "Remove image {{n}}",
+            "moveEarlier": "Move image {{n}} earlier",
+            "moveLater": "Move image {{n}} later",
+            "makeCover": "Make image {{n}} the cover",
+            "makeCoverTitle": "Make cover",
+            "nowCover": "Image is now the cover.",
+            "movedTo": "Image moved to position {{position}} of {{total}}.",
+            "removedNextCover": "Image removed. The next image is now the cover.",
+            "removed": "Image removed.",
+            "dragHint": "Drag the images, or use their arrows, to change the order. The first image is the cover.",
+            "willBeDeleted_one": "{{count}} current image will be deleted when you submit.",
+            "willBeDeleted_other": "{{count}} current images will be deleted when you submit.",
+            "add": "Add Images",
+            "inputHint": "JPEG, PNG, WebP or GIF, up to {{mb}} MB each, {{max}} at a time.",
+            "skippedHeic": "{{name}}: HEIC photos aren't supported yet — export them as JPEG",
+            "skippedType": "{{name}}: only JPEG, PNG, WebP and GIF images can be uploaded",
+            "skippedSize": "{{name}}: larger than {{mb}} MB",
+            "skippedCount": "{{name}}: at most {{max}} images can be uploaded at a time",
+            "lost_one": "The image you picked was lost when the page reloaded.",
+            "lost_other": "The {{count}} images you picked were lost when the page reloaded.",
+            "pickAgainBelow": "Pick them again below.",
+            "pickAgainStep7": "Pick them again on step 7."
+        },
+        "rentPrice": "Rent Price per Month",
+        "sellingPrice": "Selling Price",
+        "priceLabel": "Price (€)",
+        "priceHint": "Whole euros, e.g. 150000 or 150.000",
+        "visibilityLabel": "Property Visibility:",
+        "regionNotLive": "Region sharing isn't live yet. Until then only you can see this listing.",
+        "descriptionPlaceholder": "Short Property Description...",
+        "characters": "{{length}} / {{max}} characters",
+        "limitReached": " · Limit reached",
+        "reviewTitle": "Step 9: Review and Submit",
+        "forRent": "Property for Rent",
+        "forSale": "Property for Sale",
+        "summaryType": "Type",
+        "summaryLocation": "Location",
+        "regionNote": " · Region sharing isn't live yet, so only you can see it",
+        "currentImages_one": "{{count}} current",
+        "currentImages_other": "{{count}} current",
+        "newImages_one": "{{count}} new",
+        "newImages_other": "{{count}} new",
+        "imagesToDelete": "{{count}} to delete",
+        "missingRental": "Pick whether the property is for rent or for sale.",
+        "missingType": "Pick a property type.",
+        "missingSettlement": "A settlement is required.",
+        "missingSqm": "Square meters are required.",
+        "missingPrice": "A price in whole euros is required.",
+        "uploading": "Uploading…",
+        "retryUpload": "Retry Upload",
+        "updating": "Updating…",
+        "networkError": "The request didn't go through. Check your connection and try again.",
+        "imagesFailed": "The images couldn't be uploaded.",
+        "imageChangesFailed": "The image changes couldn't be saved.",
+        "saveFailed": "The property couldn't be saved.",
+        "updateFailed": "The property couldn't be updated."
+    },
+    "counters": {
+        "total": "Total Properties: {{count}}",
+        "forSale": "For Sale: {{count}}",
+        "rentals": "Rentals: {{count}}"
+    },
+    "profile": {
+        "userProperties": "User Properties",
+        "name": "Name",
+        "newProfilePicture": "New Profile Picture"
+    },
+    "association": {
+        "associates": "Associates",
+        "remove": "Remove",
+        "sendRequest": "Send Request",
+        "pending": "Request pending...",
+        "request": "Association Request:",
+        "accept": "Accept",
+        "decline": "Decline"
+    },
+    "users": {
+        "found_one": "Found {{count}} User",
+        "found_other": "Found {{count}} Users",
+        "noneFound": "No Users Found",
+        "showProfile": "Show Profile",
+        "findUsers": "Find Users:",
+        "businessName": "Business Name",
+        "findNewAssociates": "Find New Associates"
+    },
+    "values": {
+        "propertyType": {
+            "Appartment": "Apartment",
+            "Monokatoikia": "Detached House",
+            "Parking": "Parking",
+            "Storage Unit": "Storage Unit"
+        },
+        "listingType": {
+            "rent": "Rent",
+            "sale": "Sale"
+        },
+        "heatingType": {
+            "Central Heating": "Central Heating",
+            "Independant Heating": "Independent Heating",
+            "No Heating": "No Heating"
+        },
+        "heatingMeans": {
+            "Air Condition": "Air Condition",
+            "Heating diesel": "Heating diesel",
+            "Gas": "Gas",
+            "Wood": "Wood",
+            "Pellets": "Pellets",
+            "Underfloor Heating": "Underfloor Heating",
+            "No Heating Means": "No Heating Means"
+        },
+        "propertyState": {
+            "Renovated": "Renovated",
+            "Partially Renovated": "Partially Renovated",
+            "Needs Renovation": "Needs Renovation"
+        },
+        "orientation": {
+            "North": "North",
+            "South": "South",
+            "East": "East",
+            "West": "West",
+            "Northeast": "Northeast",
+            "Northwest": "Northwest",
+            "Southeast": "Southeast",
+            "Southwest": "Southwest"
+        },
+        "visibility": {
+            "Private": "Private",
+            "Associates": "Associates",
+            "Region": "Region",
+            "Public": "Public"
+        }
+    },
+    "floors": {
+        "basement": "Basement",
+        "semiBasement": "Semi-basement",
+        "ground": "Ground floor",
+        "basementShort": "B",
+        "semiBasementShort": "SB",
+        "groundShort": "G"
+    },
+    "property": {
+        "fields": {
+            "rental": "Rent or sale",
+            "property_type": "Property type",
+            "location_id": "Settlement",
+            "neighbourhood_id": "Neighbourhood",
+            "property_address": "Address",
+            "property_owner_name": "Owner's name",
+            "property_owner_phone": "Owner's phone",
+            "square_meters": "Square meters",
+            "beds": "Bedrooms",
+            "baths": "Bathrooms",
+            "floor": "Floor",
+            "elevator": "Elevator",
+            "heating_type": "Heating type",
+            "heating_means": "Heating means",
+            "energy_class": "Energy class",
+            "construction_date": "Construction year",
+            "property_state": "Property state",
+            "parking_space": "Parking spaces",
+            "balcony": "Balcony",
+            "balcony_square_meters": "Balcony square meters",
+            "property_orientation": "Orientation",
+            "files": "Images",
+            "price": "Price",
+            "visibility": "Visibility",
+            "description": "Description",
+            "pricePerSqm": "Price per sqm"
+        },
+        "bedrooms_one": "{{count}} bedroom",
+        "bedrooms_other": "{{count}} bedrooms",
+        "bathrooms_one": "{{count}} bathroom",
+        "bathrooms_other": "{{count}} bathrooms",
+        "floorTitle": "Floor: {{floor}}",
+        "perMonth": "/month",
+        "imageAlt": "Property photo",
+        "photoAlt": "Property photo {{n}}",
+        "thumbAlt": "Property photo {{n}} thumbnail",
+        "found_one": "Found {{count}} Property",
+        "found_other": "Found {{count}} Properties",
+        "noneFound": "No Properties Found",
+        "noDescription": "There is no description set for this property.",
+        "detailsCaption": "Property Details"
+    },
+    "admin": {
+        "dashboardTitle": "Admin Dashboard",
+        "tabs": {
+            "pending": "Pending Requests",
+            "approved": "Approved Requests",
+            "declined": "Declined Requests"
+        },
+        "empty": {
+            "pending": "No pending requests",
+            "approved": "No approved requests",
+            "declined": "No declined requests"
+        },
+        "status": {
+            "0": "Pending",
+            "1": "Approved",
+            "2": "Declined"
+        },
+        "applicant": "Applicant",
+        "business": "Business",
+        "submitted": "Submitted",
+        "approvedBy": "Approved by",
+        "declinedBy": "Declined by",
+        "decisionDate": "Decision date",
+        "declineReason": "Decline reason",
+        "previouslyDeclined": "Previously declined for",
+        "reasonRequired": "Reason for declining (required)",
+        "approve": "Approve",
+        "decline": "Decline",
+        "confirmDecline": "Confirm decline",
+        "reverseApprove": "Reverse & approve",
+        "reverseTitle": "Reverse decline?",
+        "reverseText": "{{name}}'s request will be approved. Approvals are final and can't be reversed.",
+        "requestError": "Error during request: {{error}}",
+        "fetchError": "Error during fetching requests: {{error}}"
+    }
+}

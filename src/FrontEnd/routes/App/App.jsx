@@ -1,4 +1,5 @@
 import {BrowserRouter, Route, Routes, useLocation} from 'react-router';
+import { useTranslation } from 'react-i18next';
 import B2BMain from "../B2BMain/B2BMain.jsx";
 import About from "../About/About.jsx";
 import UserLogin from "../UserLogin/UserLogin";
@@ -41,6 +42,7 @@ export default App
 
 function CustomRouter() {
     let location=useLocation();
+    const { t } = useTranslation();
 
     return(
         <div className='grid'>
@@ -64,7 +66,7 @@ function CustomRouter() {
                         <Route path="/approval-pending" element={<ApprovalPendingPage/>}/>
                 </Route>
                 <Route element={<Restricted />}>
-                        <Route path="/restricted" element={<div> You are restricted</div>}/>
+                        <Route path="/restricted" element={<div>{t('placeholders.restricted')}</div>}/>
                 </Route>
                 <Route element={<RegistrationRequestDeclined />}>
                         <Route path="/registration-declined" element={<RegistrationDeclinedPage/>}/>
@@ -76,14 +78,14 @@ function CustomRouter() {
                         <Route index element={<MyProperties/>}/>
                         <Route path="associates-properties" element={<AssociatesProperties/>}/>
                         <Route path="favourites" element={<FavouriteProperties/>}/>
-                        <Route path="property-alert" element={<div>property alert</div>}/>
+                        <Route path="property-alert" element={<div>{t('placeholders.propertyAlert')}</div>}/>
                     </Route>
                     
                     <Route path="/my-profile/:user" element={<MyProfile />}>
                         <Route index element={<MyProfilePage/>}/>
-                        <Route path="dashboard" element={<div>Dashboard</div>}/>
+                        <Route path="dashboard" element={<div>{t('placeholders.dashboard')}</div>}/>
                         <Route path="associates" element={<Associates/>}/>
-                        <Route path="subscription" element={<div>subscription</div>}/>
+                        <Route path="subscription" element={<div>{t('placeholders.subscription')}</div>}/>
                         
                     </Route> 
                     <Route path="/profile/:user" element={<UserProfile />}>

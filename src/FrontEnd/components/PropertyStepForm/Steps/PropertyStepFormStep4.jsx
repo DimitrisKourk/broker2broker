@@ -1,9 +1,10 @@
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
+import { useTranslation } from "react-i18next"
 import ToggleSwitch from '../../ToggleSwitch/ToggleSwitch';
 import Select from 'react-select';
 import '../StepsStyles/Step4.css';
 import TextInputComponent from '../../TextInputComponent/TextInputComponent';
-import { FLOOR_OPTIONS } from '../../../utils/floors';
+import { floorOptions } from '../../../utils/floors';
 import { hasRooms } from '../../../utils/propertyTypes';
 const customStyles = {
     container: provided => ({
@@ -47,6 +48,8 @@ const pickedOption=(options,value)=>
 
 const PropertyStepFormStep4 = () => {
     const context=UsePropertyStepForm();
+    const { t } = useTranslation();
+    const FLOOR_OPTIONS=floorOptions();
     //parking and storage have no rooms, and parking no elevator; the server stores 0 for them (utils/propertyTypes.js)
     const showRooms=hasRooms(context.property?.property_type);
     const isParking=context.property?.property_type==="Parking";
@@ -65,17 +68,17 @@ const PropertyStepFormStep4 = () => {
     return (
         <div className='PropertyStepFormStep4'>
                 <div className='text-input-wrapper'>
-                    <TextInputComponent mode="numeric" label="Square Meters" inputId="sqm" maxLength={6} value={context.property?.square_meters ?? ""} onChange={handleSqmChange}/>
+                    <TextInputComponent mode="numeric" label={t('property.fields.square_meters')} inputId="sqm" maxLength={6} value={context.property?.square_meters ?? ""} onChange={handleSqmChange}/>
                 </div>
                 {showRooms && <>
                 <div className='formSelectContainer'>
                     <label htmlFor="beds">
-                    Beds:
+                    {t('property.fields.beds')}:
                     </label>
                     <Select inputId="beds"
                             options={ROOM_OPTIONS}
                             value={pickedOption(ROOM_OPTIONS,context.property?.beds)}
-                            placeholder="Select Bedrooms..."
+                            placeholder={t('propertyForm.selectBedrooms')}
                             onChange={handleSelectChange("beds")}
                             styles={customStyles}
                             menuPortalTarget={document.body}
@@ -84,12 +87,12 @@ const PropertyStepFormStep4 = () => {
 
                 <div className='formSelectContainer'>
                     <label htmlFor="baths">
-                    Baths:
+                    {t('property.fields.baths')}:
                     </label>
                     <Select inputId="baths"
                             options={ROOM_OPTIONS}
                             value={pickedOption(ROOM_OPTIONS,context.property?.baths)}
-                            placeholder="Select Bathrooms..."
+                            placeholder={t('propertyForm.selectBathrooms')}
                             onChange={handleSelectChange("baths")}
                             styles={customStyles}
                             menuPortalTarget={document.body}
@@ -99,12 +102,12 @@ const PropertyStepFormStep4 = () => {
 
                 <div className='formSelectContainer'>
                     <label htmlFor="floor">
-                    Floor:
+                    {t('property.fields.floor')}:
                     </label>
                     <Select inputId="floor"
                             options={FLOOR_OPTIONS}
                             value={pickedOption(FLOOR_OPTIONS,context.property?.floor)}
-                            placeholder="Select Floor..."
+                            placeholder={t('propertyForm.selectFloor')}
                             onChange={handleSelectChange("floor")}
                             styles={customStyles}
                             menuPortalTarget={document.body}
@@ -113,7 +116,7 @@ const PropertyStepFormStep4 = () => {
 
                 {!isParking &&
                 <div>
-                    <ToggleSwitch label="Elevator" isChecked={!!context.property?.elevator} onToggle={handleElevatorChange}/>
+                    <ToggleSwitch label={t('property.fields.elevator')} isChecked={!!context.property?.elevator} onToggle={handleElevatorChange}/>
                 </div>}
         </div>
     )

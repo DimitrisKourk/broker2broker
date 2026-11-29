@@ -1,4 +1,5 @@
 import { useState,useEffect,useRef,useContext, createContext } from "react";
+import i18n from "../../i18n";
 import { apiFetch } from "../../utils/apiClient";
 import { filterNewImages } from "../../utils/propertyImages";
 const PropertyStepFormContext = createContext(null);
@@ -23,7 +24,6 @@ const clearDraft=()=>{
     localStorage.removeItem(DRAFT_STEP_KEY);
 }
 
-const NETWORK_ERROR={message:"The request didn't go through. Check your connection and try again.",errors:{}};
 
 //mode is "upload" (the navbar's New Property) or "update" (an owned property's card)
 const PropertyStepFormProvider = ({ children, mode="upload" }) => {
@@ -148,7 +148,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
             });
             const res=await apiFetch('/api/property/upload-property-images', { method: "POST", body: PropertyFormImages });
             if(!(res.imagesSuccess && res.heroImageSuccess)){
-                failSubmit({message:res.message || res.imagesMessage || res.heroImageMessage, errors:res.errors},"The images couldn't be uploaded.");
+                failSubmit({message:res.message || res.imagesMessage || res.heroImageMessage, errors:res.errors},i18n.t("propertyForm.imagesFailed"));
                 return false;
             }
             //the server answers with the uploads in the order they were sent, which is newImages' order
@@ -168,7 +168,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
         if(order.join()===saved.map(image=>image.image_id).join()) return true;
         const res=await apiFetch('/api/property/update-property-images/'+propertyId, { method: "PUT", json: {order} });
         if(res.success!==true){
-            failSubmit(res,"The image changes couldn't be saved.");
+            failSubmit(res,i18n.t("propertyForm.imageChangesFailed"));
             return false;
         }
         setSavedImages(list);
@@ -195,7 +195,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
         }
         catch(e){
             console.log(e);
-            setSubmitError(NETWORK_ERROR);
+            setSubmitError({message:i18n.t("propertyForm.networkError"),errors:{}});
         }
         finally{
             submitInFlight.current=false;
@@ -209,7 +209,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
             ? await apiFetch('/api/property/upload-property-data', { method: "POST", json: {propertyData: property} })
             : await apiFetch('/api/property/update-property-data', { method: "PUT", json: {propertyData: {...property,property_id:propertyId}} });
         if(res.success!==true){
-            failSubmit(res,"The property couldn't be saved.");
+            failSubmit(res,i18n.t("propertyForm.saveFailed"));
             return false;
         }
         if(propertyId===null){
@@ -222,7 +222,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
     const updateProperty=()=>submit(async()=>{
         const res=await apiFetch('/api/property/update-property-data', { method: "PUT", json: {propertyData: property} });
         if(res.success!==true){
-            failSubmit(res,"The property couldn't be updated.");
+            failSubmit(res,i18n.t("propertyForm.updateFailed"));
             return false;
         }
         return await saveImages(property.property_id);

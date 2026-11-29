@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next"
 import { useAuth } from "../../../components/AuthContext/AuthContext"
 import { useProfile } from "../../../components/UserProfileContext/UserProfileContext";
 import { useParams } from "react-router";
@@ -10,6 +11,7 @@ import PropertyCardGrid from "../../../components/PropertyCardGrid/PropertyCardG
 import ProfilePicture from "../../../components/ProfilePicture/ProfilePicture";
 function MyProfilePage() {
     const auth=useAuth();
+    const { t } = useTranslation();
     const context=useProfile();
     const {user}=useParams();
     useEffect(()=>{
@@ -30,7 +32,7 @@ function MyProfilePage() {
                 {auth.user.username!==user?<AssociationStatus/>:null}
                 <ProfileSettingsButtonModal/>
             </div>
-        :<h2>404 PAGE NOT FOUND</h2>}
+        :<h2>{t('common.notFound')}</h2>}
         
     </div>
 
@@ -39,6 +41,7 @@ function MyProfilePage() {
 
 function ProfilePage() {
     const auth=useAuth();
+    const { t } = useTranslation();
     const context=useProfile();
     const {user}=useParams();
     useEffect(()=>{
@@ -62,10 +65,10 @@ function ProfilePage() {
                 </div>
                 <PropertiesCounter userId={context.user.user_id} totalCounter={true} forSaleCounter={true} rentalsCounter={true}/>
                 {auth.user.username!==user?<AssociationStatus/>:null}
-                <h3>User Properties</h3>
+                <h3>{t('profile.userProperties')}</h3>
                 <PropertyCardGrid properties={context.properties}/>
             </>
-        :<h2>404 PAGE NOT FOUND</h2>}
+        :<h2>{t('common.notFound')}</h2>}
         
         
     </div>

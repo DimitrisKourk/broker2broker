@@ -1,8 +1,9 @@
 import {Link} from "react-router";
+import { useTranslation } from "react-i18next"
 import {useState,useEffect} from "react";
 import { apiFetch } from "../../utils/apiClient";
 import {useAuth} from "../../components/AuthContext/AuthContext";
-import { REGISTRATION_RULES, isValidField, validateRegistration } from "../../../Shared/registrationValidation";
+import { isValidField, validateRegistration } from "../../../Shared/registrationValidation";
 import '../UserLogin/UserLogin.css'
 import './UserRegister.css'
 
@@ -30,6 +31,7 @@ function PendingIcon() {
 //defined outside UserRegister so the wrapped input isn't remounted (losing focus) on every render
 //shows a red x inside the input while it's invalid, unless a custom icon is passed
 function HelpBubble({field, invalid, icon, children}) {
+    const { t } = useTranslation();
     return (
         <div className="help-bubble-anchor">
             <div className="input-with-icon">
@@ -37,7 +39,7 @@ function HelpBubble({field, invalid, icon, children}) {
                 {icon ?? (invalid && <ValidityIcon valid={false}/>)}
             </div>
             <span id={`${field}-help`} role="tooltip" className={invalid ? "help-bubble invalid" : "help-bubble"}>
-                {REGISTRATION_RULES[field].message}
+                {t(`register.rules.${field}`)}
             </span>
         </div>
     );
@@ -58,6 +60,7 @@ function UserRegister() {
     const [usernameStatus, setUsernameStatus] = useState("checking"); // 'checking' | 'available' | 'taken'
     const [touched, setTouched] = useState({}); // fields the user has left at least once - errors only show for these
     const auth = useAuth();
+    const { t } = useTranslation();
 
     const userData={name:name,surname:surname,business_name:businessName,afm:afm,area_of_operation:areaOfOperation,email:email,phone_mobile:phoneMobile,phone_landline:phoneLandline,username: username, password: password};
     const errors = validateRegistration(userData);
@@ -74,7 +77,7 @@ function UserRegister() {
             .then(res => {
                 //log the new (role 0) user straight in so the approval-pending page's guard lets them through
                 if (res.registerUser && res.createRequest) auth.loginAction({username: username, password: password}, "/approval-pending");
-                else alert(res.message ?? "Registration failed, please try again");
+                else alert(res.message ?? t("register.failed"));
             })
             .catch(e => {
                 console.log(e)
@@ -149,119 +152,119 @@ function UserRegister() {
     return (
         <div className="auth-form-page">
             <div className="auth-form-card register-card">
-                <h2>Create your account</h2>
-                <p className="auth-form-subtitle">Enter your business and contact details to register</p>
+                <h2>{t('register.title')}</h2>
+                <p className="auth-form-subtitle">{t('register.subtitle')}</p>
 
                 <form onSubmit={(event)=>handleSubmit(event)} className="register-form-grid">
-                    <h3 className="register-section-title">Business Data</h3>
+                    <h3 className="register-section-title">{t('register.businessData')}</h3>
 
                     <div className="form-field">
-                        <label htmlFor="name">Name</label>
+                        <label htmlFor="name">{t('register.fields.name')}</label>
                         <HelpBubble field="name" invalid={showError("name")}>
                             <input type="text" id="name" name="name"
-                               placeholder="Enter your name" required aria-describedby="name-help" className={showError("name") ? "input-invalid" : ""}
+                               placeholder={t('register.placeholders.name')} required aria-describedby="name-help" className={showError("name") ? "input-invalid" : ""}
                                    onChange={handleNameChange} onBlur={handleBlur("name")}/>
                         </HelpBubble>
                     </div>
 
                     <div className="form-field">
-                        <label htmlFor="surname">Surname</label>
+                        <label htmlFor="surname">{t('register.fields.surname')}</label>
                         <HelpBubble field="surname" invalid={showError("surname")}>
                             <input type="text" id="surname" name="surname"
-                                   placeholder="Enter your surname" required aria-describedby="surname-help" className={showError("surname") ? "input-invalid" : ""}
+                                   placeholder={t('register.placeholders.surname')} required aria-describedby="surname-help" className={showError("surname") ? "input-invalid" : ""}
                                    onChange={handleSurnameChange} onBlur={handleBlur("surname")}/>
                         </HelpBubble>
                     </div>
 
                     <div className="form-field">
-                        <label htmlFor="businessName">Business Name</label>
+                        <label htmlFor="businessName">{t('register.fields.business_name')}</label>
                         <HelpBubble field="business_name" invalid={showError("business_name")}>
                             <input type="text" id="businessName" name="businessName"
-                                   placeholder="Enter your business name" required aria-describedby="business_name-help" className={showError("business_name") ? "input-invalid" : ""}
+                                   placeholder={t('register.placeholders.business_name')} required aria-describedby="business_name-help" className={showError("business_name") ? "input-invalid" : ""}
                                    onChange={handleBusinessNameChange} onBlur={handleBlur("business_name")}/>
                         </HelpBubble>
                     </div>
                     <div className="form-field">
-                        <label htmlFor="afm">AFM</label>
+                        <label htmlFor="afm">{t('register.fields.afm')}</label>
                         <HelpBubble field="afm" invalid={showError("afm")}>
                             <input type="text" id="afm" name="afm"
-                                   placeholder="Enter your AFM" required aria-describedby="afm-help" className={showError("afm") ? "input-invalid" : ""}
+                                   placeholder={t('register.placeholders.afm')} required aria-describedby="afm-help" className={showError("afm") ? "input-invalid" : ""}
                                    onChange={handleAfmChange} onBlur={handleBlur("afm")}/>
                         </HelpBubble>
                     </div>
 
                     <div className="form-field">
-                        <label htmlFor="areaOfOperation">Area of Operation</label>
+                        <label htmlFor="areaOfOperation">{t('register.fields.area_of_operation')}</label>
                         <HelpBubble field="area_of_operation" invalid={showError("area_of_operation")}>
                             <input type="text" id="areaOfOperation" name="areaOfOperation"
-                                   placeholder="Enter your area of operation" required aria-describedby="area_of_operation-help" className={showError("area_of_operation") ? "input-invalid" : ""}
+                                   placeholder={t('register.placeholders.area_of_operation')} required aria-describedby="area_of_operation-help" className={showError("area_of_operation") ? "input-invalid" : ""}
                                    onChange={handleAreaOfOperationChange} onBlur={handleBlur("area_of_operation")}/>
                         </HelpBubble>
                     </div>
                     <div className="form-field">
-                        <label htmlFor="email">Email</label>
+                        <label htmlFor="email">{t('register.fields.email')}</label>
                         <HelpBubble field="email" invalid={showError("email")}>
                             <input type="email" id="email" name="email"
-                                   placeholder="Enter your email" required aria-describedby="email-help" className={showError("email") ? "input-invalid" : ""}
+                                   placeholder={t('register.placeholders.email')} required aria-describedby="email-help" className={showError("email") ? "input-invalid" : ""}
                                    onChange={handleEmailChange} onBlur={handleBlur("email")}/>
                         </HelpBubble>
                     </div>
                     <div className="form-field">
-                        <label htmlFor="phoneMobile">Phone Mobile</label>
+                        <label htmlFor="phoneMobile">{t('register.fields.phone_mobile')}</label>
                         <HelpBubble field="phone_mobile" invalid={showError("phone_mobile")}>
                             <input type="text" id="phoneMobile" name="phoneMobile"
-                                   placeholder="Enter your phone mobile" required aria-describedby="phone_mobile-help" className={showError("phone_mobile") ? "input-invalid" : ""}
+                                   placeholder={t('register.placeholders.phone_mobile')} required aria-describedby="phone_mobile-help" className={showError("phone_mobile") ? "input-invalid" : ""}
                                    onChange={handlePhoneMobileChange} onBlur={handleBlur("phone_mobile")}/>
                         </HelpBubble>
                     </div>
                     <div className="form-field">
-                        <label htmlFor="phoneLandline">Phone Landline</label>
+                        <label htmlFor="phoneLandline">{t('register.fields.phone_landline')}</label>
                         <HelpBubble field="phone_landline" invalid={showError("phone_landline")}>
                             <input type="text" id="phoneLandline" name="phoneLandline"
-                                   placeholder="Enter your phone landline" required aria-describedby="phone_landline-help" className={showError("phone_landline") ? "input-invalid" : ""}
+                                   placeholder={t('register.placeholders.phone_landline')} required aria-describedby="phone_landline-help" className={showError("phone_landline") ? "input-invalid" : ""}
                                    onChange={handlePhoneLandlineChange} onBlur={handleBlur("phone_landline")}/>
                         </HelpBubble>
                     </div>
 
-                    <h3 className="register-section-title">Account</h3>
+                    <h3 className="register-section-title">{t('register.account')}</h3>
 
                     <div className="form-field form-field-full">
-                        <label htmlFor="username">Username</label>
+                        <label htmlFor="username">{t('register.fields.username')}</label>
                         <HelpBubble field="username" invalid={showError("username")}
                                     icon={username === '' ? undefined : (usernameIsValid && usernameStatus === "checking"
                                         ? <PendingIcon/>
                                         : <ValidityIcon valid={usernameIsValid && usernameStatus === "available"}/>)}>
                             <input type="text" id="username" name="username"
-                                   placeholder="Enter your username" required aria-describedby="username-help" className={showError("username") ? "input-invalid" : ""}
+                                   placeholder={t('register.placeholders.username')} required aria-describedby="username-help" className={showError("username") ? "input-invalid" : ""}
                                    onChange={handleUsernameChange} onBlur={handleBlur("username")}/>
                         </HelpBubble>
                     </div>
 
                     <div className="form-field">
-                        <label htmlFor="password">Password</label>
+                        <label htmlFor="password">{t('register.fields.password')}</label>
                         <HelpBubble field="password" invalid={showError("password")}>
                             <input type="password" id="password" name="password"
-                                   placeholder="Enter your password" required aria-describedby="password-help" className={showError("password") ? "input-invalid" : ""}
+                                   placeholder={t('register.placeholders.password')} required aria-describedby="password-help" className={showError("password") ? "input-invalid" : ""}
                                    onChange={handlePasswordChange} onBlur={handleBlur("password")}/>
                         </HelpBubble>
                     </div>
                     <div className="form-field">
-                        <label htmlFor="confirmPassword">Confirm Password</label>
+                        <label htmlFor="confirmPassword">{t('register.fields.confirmPassword')}</label>
                         <div className="input-with-icon">
                             <input type="password" id="confirmPassword" name="confirmPassword"
-                                   placeholder="Confirm your password" required onChange={handleConfirmPasswordChange}/>
+                                   placeholder={t('register.placeholders.confirmPassword')} required onChange={handleConfirmPasswordChange}/>
                             {confirmPassword!=='' && <ValidityIcon valid={passwordsMatch && isValidField("password", password)}/>}
                         </div>
                     </div>
 
                     <button type="submit" className="auth-form-submit register-submit" disabled={!canSubmit}>
-                        Submit
+                        {t('common.submit')}
                     </button>
                 </form>
 
-                <p className="auth-form-footer">Already registered?{' '}
+                <p className="auth-form-footer">{t('register.alreadyRegistered')}{' '}
                     <Link to="/auth/login">
-                        Login to your account
+                        {t('register.loginToAccount')}
                     </Link>
                 </p>
             </div>

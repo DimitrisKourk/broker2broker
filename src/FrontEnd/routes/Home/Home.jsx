@@ -1,20 +1,22 @@
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next"
 import {useAuth} from "../../components/AuthContext/AuthContext";
 import NavBarHome from "../../components/NavBarHome/NavBarHome";
 import "./Home.css";
 
 const AccountStatusBanner = ({role})=>{
+    const { t } = useTranslation();
     if(role===0){
         return (
             <div className="account-status-banner">
-                Your registration is pending admin approval. You'll get full access once it's reviewed.
+                {t('home.pendingBanner')}
             </div>
         );
     }
     else if(role===-1){
         return (
             <div className="account-status-banner">
-                You don't have an active subscription plan yet. Visit Pricing to pick one.
+                {t('home.noPlanBanner')}
             </div>
         );
     }
@@ -24,8 +26,7 @@ const AccountStatusBanner = ({role})=>{
 const quickActions = [
     {
         to: "/my-properties",
-        title: "My Properties",
-        description: "View, edit, and manage your listings",
+        key: "myProperties",
         icon: (
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
                 <path d="M4 2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zM4 5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM7.5 5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM4.5 8a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5z"/>
@@ -35,8 +36,7 @@ const quickActions = [
     },
     {
         to: "/my-properties/favourites",
-        title: "Favourites",
-        description: "Properties you've saved for later",
+        key: "favourites",
         icon: (
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
                 <path d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314"/>
@@ -45,8 +45,7 @@ const quickActions = [
     },
     {
         to: "/my-properties/associates-properties",
-        title: "Associates' Properties",
-        description: "Listings shared by your network",
+        key: "associatesProperties",
         icon: (
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
                 <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
@@ -58,6 +57,7 @@ const quickActions = [
 
 const Home = () => {
     const auth=useAuth()
+    const { t } = useTranslation()
 
     return (
         <>
@@ -65,16 +65,16 @@ const Home = () => {
             <main className="main home-dashboard">
                 <AccountStatusBanner role={auth.user?.role}/>
                 <div className="home-welcome">
-                    <h1>Welcome back, {auth.user?.name}</h1>
-                    <p className="home-welcome-subtitle">Here's a quick way back into your account.</p>
+                    <h1>{t('home.welcome', {name: auth.user?.name})}</h1>
+                    <p className="home-welcome-subtitle">{t('home.subtitle')}</p>
                 </div>
 
                 <div className="home-quick-actions">
                     {quickActions.map(action => (
-                        <Link to={action.to} className="home-quick-action-card" key={action.title}>
+                        <Link to={action.to} className="home-quick-action-card" key={action.key}>
                             <div className="home-quick-action-icon">{action.icon}</div>
-                            <h3>{action.title}</h3>
-                            <p>{action.description}</p>
+                            <h3>{t(`home.actions.${action.key}.title`)}</h3>
+                            <p>{t(`home.actions.${action.key}.description`)}</p>
                         </Link>
                     ))}
                 </div>

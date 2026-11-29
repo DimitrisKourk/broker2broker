@@ -1,12 +1,14 @@
 import { Link, useMatch, useResolvedPath } from "react-router"
+import { useTranslation } from "react-i18next"
 import './NavBarAdmin.css'
 function NavBarAdmin() {
+        const { t } = useTranslation();
         return (
             <div className="admin-nav-container">
                 <nav className="admin-nav">
                     <ul>
-                        <CustomLink to="/admin/home">Dashboard</CustomLink>
-                        <CustomLink to="/admin/registration-requests">Registration Requests</CustomLink>
+                        <CustomLink to="/admin/home">{t('nav.admin.dashboard')}</CustomLink>
+                        <CustomLink to="/admin/registration-requests">{t('nav.admin.registrationRequests')}</CustomLink>
                     </ul>
                 </nav>
             </div>

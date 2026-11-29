@@ -1,4 +1,5 @@
 import { useProfile } from "../UserProfileContext/UserProfileContext"
+import { useTranslation } from "react-i18next"
 import ProfilePicture from "../ProfilePicture/ProfilePicture";
 import TextInputComponent from "../TextInputComponent/TextInputComponent";
 import { useState } from "react";
@@ -8,6 +9,7 @@ import { useAuth } from "../AuthContext/AuthContext";
 function ProfileDetails() {
   const context=useProfile();
   const auth=useAuth();
+  const { t } = useTranslation();
   const [user,setUser]=useState(context.user)  
   
   const handleNameChange=(event)=>{
@@ -19,7 +21,7 @@ function ProfileDetails() {
             <ProfilePicture userId={auth.user.user_id}/>
             <UploadProfileImage/>
         </div>
-        <TextInputComponent mode={"text"} label={"Name"} inputId={'name'} value={user?.name} onChange={handleNameChange}/>
+        <TextInputComponent mode={"text"} label={t('profile.name')} inputId={'name'} value={user?.name} onChange={handleNameChange}/>
     </div>
   )
 }
