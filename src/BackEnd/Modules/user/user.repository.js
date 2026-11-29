@@ -201,20 +201,36 @@ const getRegionalUnit= async (database,locationId)=>{
     return rows[0] ?? null;
 }
 
-//the regional unit of a request's proposed office; null without a proposal or for an unknown request
-const getProposedRegionalUnit= async (database,requestId)=>{
-    const sql = `SELECT p.regional_unit_id
-                 FROM registrationrequests r JOIN locations p ON p.location_id = r.proposed_location_id
-                 WHERE r.request_id = $1`;
+//the settlement a request proposed as the registered office; null without a proposal or for an unknown request
+const getRequestProposedLocation= async (database,requestId)=>{
+    const sql = 'SELECT proposed_location_id FROM registrationrequests WHERE request_id = $1';
     const {rows} = await database.query(sql,[requestId]);
-    return rows[0]?.regional_unit_id ?? null;
+    return rows[0]?.proposed_location_id ?? null;
+}
+
+//a user's registration request status and proposed office (both null without a request), or null for an unknown user
+const getUserRegistration= async (database,userId)=>{
+    const sql = `SELECT u.user_id, r.status AS request_status, r.proposed_location_id
+                 FROM users u LEFT JOIN registrationrequests r ON r.user_id = u.user_id
+                 WHERE u.user_id = $1`;
+    const {rows} = await database.query(sql,[userId]);
+    return rows[0] ?? null;
+}
+
+//an admin's change of the verified primary regional unit, with its label; a no-op (rowCount 0) when the unit
+//is already the user's, so choosing the same unit doesn't overwrite the label or who set it
+const setHomeLocation= async (database,userId,{id,areaLabel},adminId)=>{
+    const sql = `UPDATE users SET home_location_id=$2, home_location_set_by=$3, home_location_set_at=NOW(), area_of_operation=$4
+                 WHERE user_id=$1 AND home_location_id IS DISTINCT FROM $2`;
+    const result = await database.query(sql,[userId,id,adminId,areaLabel]);
+    return {updated: result.rowCount>0};
 }
 
 //moves a request to newStatus and sets the requesting user's role in one transaction
 //only applies if the request is currently in one of fromStatuses - returns {updated:false} otherwise
 //declineReason is only written when given, so reversing a decline keeps the old reason as history
-//homeLocation ({id, areaLabel}) sets the verified primary regional unit in the same transaction, recorded as set by
-//the approver; a null areaLabel keeps area_of_operation as it is
+//homeLocation ({id, areaLabel}) sets the verified primary regional unit and its label in the same transaction,
+//recorded as set by the approver
 const applyRegistrationDecision= async (database,{requestId,fromStatuses,newStatus,approverId,declineReason,role,homeLocation})=>{
     const connection= await database.connect();
     try{
@@ -235,7 +251,7 @@ const applyRegistrationDecision= async (database,{requestId,fromStatuses,newStat
         //user_id comes from the request row itself, never from the client
         if(homeLocation){
             const userSql= `UPDATE users u SET role=$1, home_location_id=$3, home_location_set_by=$4, home_location_set_at=NOW(),
-                                   area_of_operation=COALESCE($5, u.area_of_operation)
+                                   area_of_operation=$5
                             FROM registrationrequests r WHERE r.user_id = u.user_id AND r.request_id=$2`;
             await connection.query(userSql,[role,requestId,homeLocation.id,approverId,homeLocation.areaLabel]);
         }
@@ -482,4 +498,4 @@ const getRegionalUnitsInRegions= async (database,userId,homeRegionId)=>{
     return rows.map(row=>row.location_id);
 }
 
-export {getRegionalUnit,getProposedRegionalUnit,getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+export {getRegionalUnit,getRequestProposedLocation,getUserRegistration,setHomeLocation,getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};

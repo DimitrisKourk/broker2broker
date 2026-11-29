@@ -1,0 +1,11 @@
+.regional-unit-select{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-bottom: var(--space-3);
+}
+
+.regional-unit-select-hint{
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}

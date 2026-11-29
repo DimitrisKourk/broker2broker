@@ -5,6 +5,7 @@ import * as userRepository from './user.repository.js';
 import bcrypt from 'bcrypt';
 import { validateRegistration } from '../../../Shared/registrationValidation.js';
 import { ValidationError } from '../../utils/validationError.js';
+import { NotFoundError } from '../../utils/notFoundError.js';
 import { buildLabel } from '../../utils/locationLabel.js';
 import { ROLES, COUNTRYWIDE_ROLES } from '../../utils/roles.js';
 
@@ -119,10 +120,11 @@ const getOwnRegistrationRequest= async (payload)=>{
 
 const REGIONAL_UNIT_ID=/^OTA-RU-\d{5}$/;
 
-//the admin-verified primary regional unit: it must be a real one. area_of_operation keeps the broker's
-//settlement label when the unit matches their proposal, otherwise (corrected, or no proposal) it becomes the unit's
-//name, so the label never names a place outside the verified unit. Returns {id, areaLabel} for the repository
-const resolveHomeLocation= async (database,unitId,requestId)=>{
+//the admin-verified primary regional unit: it must be a real one. area_of_operation becomes the broker's proposed
+//settlement label when the unit is the proposal's, otherwise (corrected, or no proposal) the unit's name, so the
+//label never names a place outside the verified unit. Used by approval and by later admin changes.
+//Returns {id, areaLabel} for the repository
+const resolveHomeLocation= async (database,unitId,proposedLocationId)=>{
     if(typeof unitId!=="string" || !REGIONAL_UNIT_ID.test(unitId)){
         throw new ValidationError("Invalid primary location", {home_location_id:"A regional unit id (OTA-RU-…) is required"});
     }
@@ -130,15 +132,39 @@ const resolveHomeLocation= async (database,unitId,requestId)=>{
     if(!unit){
         throw new ValidationError("Invalid primary location", {home_location_id:"Unknown regional unit"});
     }
-    const proposedUnitId= requestId===undefined ? null : await userRepository.getProposedRegionalUnit(database,requestId);
-    return {id:unit.location_id, areaLabel: proposedUnitId===unit.location_id ? null : `Π.Ε. ${unit.short_name}`};
+    const proposal= proposedLocationId ? await userRepository.getSettlementForLabel(database,proposedLocationId) : null;
+    const areaLabel= proposal?.regional_unit_id===unit.location_id ? buildLabel(proposal) : `Π.Ε. ${unit.short_name}`;
+    return {id:unit.location_id, areaLabel:areaLabel};
+}
+
+//an admin changing a broker's primary regional unit after approval; the only path besides approval that writes it.
+//Pending and declined users get theirs at approval (which would overwrite it), so they're refused here.
+//Users created without a request (by hand) are allowed
+const setHomeLocation= async (payload)=>{
+    const userId= Number(payload.userId);
+    if(!Number.isInteger(userId) || userId<1 || userId>2147483647){ //the integer column's range
+        throw new ValidationError("Invalid user", {userId:"A user id is required"});
+    }
+    const registration= await userRepository.getUserRegistration(payload.database,userId);
+    if(!registration){
+        throw new NotFoundError("User not found");
+    }
+    if(registration.request_status===0 || registration.request_status===2){
+        throw new ValidationError("The registration isn't approved; the primary location is set when it is approved");
+    }
+    const homeLocation= await resolveHomeLocation(payload.database,payload.homeLocationId,registration.proposed_location_id);
+    const result= await userRepository.setHomeLocation(payload.database,userId,homeLocation,payload.admin);
+    return {success:true,updated:result.updated,
+            message: result.updated ? "Primary location changed" : "Primary location already set to this regional unit"};
 }
 
 //request statuses: 0 pending, 1 approved, 2 declined
 //approving works from pending, and from declined so a decline can be reversed - approvals are final.
 //It needs the verified primary regional unit (home_location_id), set in the same transaction
 const approveRegistrationRequest= async (payload)=>{
-    const homeLocation= await resolveHomeLocation(payload.database,payload.homeLocationId,payload.request);
+    const proposedLocationId= payload.request===undefined ? null
+        : await userRepository.getRequestProposedLocation(payload.database,payload.request);
+    const homeLocation= await resolveHomeLocation(payload.database,payload.homeLocationId,proposedLocationId);
     const result= await userRepository.applyRegistrationDecision(payload.database,{
         requestId:payload.request,
         fromStatuses:[0,2],
@@ -222,4 +248,4 @@ const uploadProfilePicture= async (payload)=>{
 
 
 export {getAccessZone,getProfilePicture,getUserByBusinessName,getUserByUsername,
-                getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};
+                getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,setHomeLocation,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};

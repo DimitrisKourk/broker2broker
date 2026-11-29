@@ -106,6 +106,12 @@ export default function userRouter(data) {
         await userController.declineRegistrationRequest(req, res)
     })
 
+    //admin-only: no user-facing route may write a broker's primary location (anti-cheat)
+    router.put("/admin/home-location/:userId",isAdmin,async (req,res)=>{
+        res.locals.database=data.db;
+        await userController.setHomeLocation(req, res)
+    })
+
     router.get("/association-status/:userId",isActiveMember,async (req,res)=>{
         res.locals.database=data.db;
         await userController.getAssociationStatus(req, res)

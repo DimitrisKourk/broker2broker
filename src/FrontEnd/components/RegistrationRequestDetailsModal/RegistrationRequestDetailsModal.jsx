@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next"
 import Modal from "../Modal/Modal";
 import CloseWindowX from "../CloseWindowX/CloseWindow";
+import RegionalUnitSelect from "../RegionalUnitSelect/RegionalUnitSelect";
 import { apiFetch } from "../../utils/apiClient";
 import { formatDateTime } from "../../utils/formatDate";
 import './RegistrationRequestDetailsModal.css'
@@ -16,10 +17,10 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
     const [submitting,setSubmitting]=useState(false);
     const [error,setError]=useState(null);
     const [confirmingReverse,setConfirmingReverse]=useState(false);
-    //the verified primary regional unit sent with the approval, preset to the unit of the broker's proposed office
-    const [homeUnitId,setHomeUnitId]=useState(request.proposed_unit_id ?? "");
-    const [regionalUnits,setRegionalUnits]=useState([]);
-    const [unitsError,setUnitsError]=useState(false);
+    const [confirmingUnitChange,setConfirmingUnitChange]=useState(false);
+    //the verified primary regional unit: sent with the approval (preset to the unit of the broker's proposed office),
+    //or, once approved, the admin's change of it (preset to the current one)
+    const [homeUnitId,setHomeUnitId]=useState((request.status===1 ? request.home_location_id : request.proposed_unit_id) ?? "");
     const { t } = useTranslation();
 
     const isPending= request.status===0;
@@ -27,30 +28,10 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
     const approverName= request.approver_name ? `${request.approver_name} ${request.approver_surname}` : null;
     const canApprove= isPending || isDeclined;
 
-    //only needed while the request can still be approved
-    useEffect(()=>{
-        if(!canApprove) return;
-        apiFetch('/api/location/regional-units')
-        .then(res=>{
-            if(res.success) setRegionalUnits(res.regionalUnits);
-            else setUnitsError(true);
-        })
-        .catch(e=>{
-            setUnitsError(true);
-            console.log(e);
-        })
-    },[canApprove]);
-
-    //the dropdown's groups, in the server's region order
-    const unitsByRegion=regionalUnits.reduce((groups,unit)=>{
-        const last=groups[groups.length-1];
-        if(last && last.regionId===unit.region_id) last.units.push(unit);
-        else groups.push({regionId:unit.region_id, regionName:unit.region_name, units:[unit]});
-        return groups;
-    },[]);
-    const homeUnitName=regionalUnits.find(unit=>unit.location_id===homeUnitId)?.short_name;
-    //the server replaces the settlement label with the unit's name when the admin corrects the unit
-    const labelWillChange= homeUnitId!=="" && homeUnitId!==request.proposed_unit_id;
+    const isApproved= request.status===1;
+    //an approved broker's current unit, for the change form; Save stays off until it's changed
+    const currentUnitId= request.home_location_id ?? "";
+    const unitChanged= isApproved && homeUnitId!==currentUnitId;
 
     const submitDecision= (path,json)=> {
         setSubmitting(true);
@@ -72,6 +53,11 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
     const handleApprove= ()=> {
         setConfirmingReverse(false);
         submitDecision('/api/user/admin/approve-registration', {request_id: request.request_id, home_location_id: homeUnitId});
+    }
+
+    const handleUnitChange= ()=> {
+        setConfirmingUnitChange(false);
+        submitDecision(`/api/user/admin/home-location/${request.user_id}`, {home_location_id: homeUnitId});
     }
 
     const handleDecline= ()=> {
@@ -98,11 +84,6 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
                             ? t('admin.proposedOfficeValue', {unit: request.proposed_unit_name})
                             : t('admin.noProposedOffice')}</dd>
                     </div>
-                    {!canApprove &&
-                        <div>
-                            <dt>{t('admin.homeUnit')}</dt>
-                            <dd>{request.home_unit_name ? `Π.Ε. ${request.home_unit_name}` : '—'}</dd>
-                        </div>}
                     <div>
                         <dt>{t('admin.submitted')}</dt>
                         <dd>{formatDateTime(request.request_date)}</dd>
@@ -126,23 +107,10 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
                         <p>{request.decline_reason}</p>
                     </div>}
 
-                {canApprove && !declining &&
-                    <div className="registration-request-home-unit">
-                        <label htmlFor="home-unit">{t('admin.homeUnitRequired')}</label>
-                        <select id="home-unit" value={homeUnitId} disabled={submitting || !regionalUnits.length}
-                                onChange={e=>setHomeUnitId(e.target.value)}>
-                            <option value="" disabled>{unitsError ? t('admin.unitsError') : t('admin.selectHomeUnit')}</option>
-                            {unitsByRegion.map(region=>(
-                                <optgroup key={region.regionId} label={`Περιφέρεια ${region.regionName}`}>
-                                    {region.units.map(unit=>
-                                        <option key={unit.location_id} value={unit.location_id}>Π.Ε. {unit.short_name}</option>)}
-                                </optgroup>
-                            ))}
-                        </select>
-                        <span className="registration-request-hint">{t('admin.homeUnitHint')}</span>
-                        {labelWillChange && homeUnitName &&
-                            <span className="registration-request-hint">{t('admin.labelWillChange', {unit: homeUnitName})}</span>}
-                    </div>}
+                {(canApprove || isApproved) && !declining &&
+                    <RegionalUnitSelect id="home-unit" label={t(isApproved ? 'admin.homeUnit' : 'admin.homeUnitRequired')}
+                        value={homeUnitId} onChange={setHomeUnitId} disabled={submitting}
+                        proposedUnitId={request.proposed_unit_id}/>}
 
                 {declining &&
                     <div className="registration-request-decline-form">
@@ -169,6 +137,12 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
                         <button className="approve" disabled={submitting || !homeUnitId} onClick={()=>setConfirmingReverse(true)}>{t('admin.reverseApprove')}</button>}
                 </div>}
 
+            {isApproved &&
+                <div className="registration-request-actions">
+                    <button className="approve" disabled={submitting || !homeUnitId || !unitChanged}
+                            onClick={()=>setConfirmingUnitChange(true)}>{t('admin.saveHomeUnit')}</button>
+                </div>}
+
             {/* approving a declined request reverses an earlier decision, so make sure it's intended */}
             <Modal isOpen={confirmingReverse} modalStyle="registration-request-modal registration-request-confirm">
                 <h3>{t('admin.reverseTitle')}</h3>
@@ -176,6 +150,16 @@ function RegistrationRequestDetailsModal({request, onClose, onDecided}) {
                 <div className="registration-request-actions">
                     <button onClick={()=>setConfirmingReverse(false)}>{t('common.cancel')}</button>
                     <button className="approve" onClick={handleApprove}>{t('admin.reverseApprove')}</button>
+                </div>
+            </Modal>
+
+            {/* the primary unit decides which properties the broker can see */}
+            <Modal isOpen={confirmingUnitChange} modalStyle="registration-request-modal registration-request-confirm">
+                <h3>{t('admin.changeHomeUnitTitle')}</h3>
+                <p>{t('admin.changeHomeUnitText', {name: `${request.name} ${request.surname}`})}</p>
+                <div className="registration-request-actions">
+                    <button onClick={()=>setConfirmingUnitChange(false)}>{t('common.cancel')}</button>
+                    <button className="approve" onClick={handleUnitChange}>{t('admin.saveHomeUnit')}</button>
                 </div>
             </Modal>
         </Modal>

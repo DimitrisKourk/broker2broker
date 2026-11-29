@@ -1,6 +1,7 @@
 import * as userService from './user.service.js';
 import { trimImagePaths } from '../../utils/trimImagePaths.js';
 import { ValidationError } from '../../utils/validationError.js';
+import { NotFoundError } from '../../utils/notFoundError.js';
 
 const getAllUsers =  async (req, res) => {
     try{
@@ -223,6 +224,28 @@ const declineRegistrationRequest =  async (req, res) => {
     }
 };
 
+const setHomeLocation =  async (req, res) => {
+    try{
+        let payload={ database : res.locals.database,
+            admin:req.user[0].id,
+            userId:req.params.userId,
+            homeLocationId:req.body.home_location_id
+        };
+        let result = await userService.setHomeLocation(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        if (e instanceof NotFoundError) {
+            return res.status(404).json({success:false,message:e.message});
+        }
+        res.status(500).json({success:false,message:"Error changing the primary location"});
+        console.log(e)
+    }
+};
+
 const createAssociationRequest =  async (req, res) => {
     try{
         let payload={ database : res.locals.database,
@@ -338,4 +361,4 @@ const uploadProfilePicture= async(req,res)=>{
     }
 }
 
-export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};
+export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,setHomeLocation,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};
