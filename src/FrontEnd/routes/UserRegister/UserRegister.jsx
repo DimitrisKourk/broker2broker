@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import {useState,useEffect} from "react";
 import { apiFetch } from "../../utils/apiClient";
 import {useAuth} from "../../components/AuthContext/AuthContext";
+import LocationPicker from "../../components/LocationPicker/LocationPicker";
 import { isValidField, validateRegistration } from "../../../Shared/registrationValidation";
 import '../UserLogin/UserLogin.css'
 import './UserRegister.css'
@@ -50,7 +51,8 @@ function UserRegister() {
     const [surname,setSurname ] = useState("");
     const [businessName,setBusinessName ] = useState("");
     const [afm,setAfm ] = useState("");
-    const [areaOfOperation,setAreaOfOperation ] = useState("");
+    //the picked search result; only its settlement id is sent - the server writes area_of_operation from it
+    const [office,setOffice ] = useState(null);
     const [email,setEmail ] = useState("");
     const [phoneMobile,setPhoneMobile ] = useState("");
     const [phoneLandline,setPhoneLandline ] = useState("");
@@ -62,7 +64,7 @@ function UserRegister() {
     const auth = useAuth();
     const { t } = useTranslation();
 
-    const userData={name:name,surname:surname,business_name:businessName,afm:afm,area_of_operation:areaOfOperation,email:email,phone_mobile:phoneMobile,phone_landline:phoneLandline,username: username, password: password};
+    const userData={name:name,surname:surname,business_name:businessName,afm:afm,proposed_location_id:office?.location_id ?? "",email:email,phone_mobile:phoneMobile,phone_landline:phoneLandline,username: username, password: password};
     const errors = validateRegistration(userData);
     const usernameIsValid = isValidField("username", username);
 
@@ -117,8 +119,9 @@ function UserRegister() {
     const handleAfmChange = (event) => {
         setAfm(event.target.value);
     }
-    const handleAreaOfOperationChange = (event) => {
-        setAreaOfOperation(event.target.value);
+    const handleOfficeSelect = (location) => {
+        setOffice(location);
+        setTouched(prev => ({...prev, proposed_location_id: true}));
     }
     const handleEmailChange = (event) => {
         setEmail(event.target.value);
@@ -193,13 +196,19 @@ function UserRegister() {
                         </HelpBubble>
                     </div>
 
-                    <div className="form-field">
-                        <label htmlFor="areaOfOperation">{t('register.fields.area_of_operation')}</label>
-                        <HelpBubble field="area_of_operation" invalid={showError("area_of_operation")}>
-                            <input type="text" id="areaOfOperation" name="areaOfOperation"
-                                   placeholder={t('register.placeholders.area_of_operation')} required aria-describedby="area_of_operation-help" className={showError("area_of_operation") ? "input-invalid" : ""}
-                                   onChange={handleAreaOfOperationChange} onBlur={handleBlur("area_of_operation")}/>
+                    <div className="form-field form-field-full">
+                        <label htmlFor="registeredOffice">{t('register.fields.proposed_location_id')}</label>
+                        <HelpBubble field="proposed_location_id" invalid={showError("proposed_location_id")}>
+                            <LocationPicker plain inputId="registeredOffice" placeholder={t('register.placeholders.proposed_location_id')}
+                                            inputClassName={showError("proposed_location_id") ? "input-invalid" : ""}
+                                            describedBy="proposed_location_id-help" onSelect={handleOfficeSelect}
+                                            onBlur={handleBlur("proposed_location_id")}/>
                         </HelpBubble>
+                        {/* the picker keeps its last pick while the text is edited, so show what will be submitted */}
+                        {office &&
+                            <span className="register-office-picked">
+                                {t('register.officePicked', {place: office.label, unit: office.regional_unit_name})}
+                            </span>}
                     </div>
                     <div className="form-field">
                         <label htmlFor="email">{t('register.fields.email')}</label>

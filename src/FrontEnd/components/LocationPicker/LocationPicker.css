@@ -30,7 +30,7 @@
   transition: width 0.6s ease;
 }
 
-.location-picker input[type="text"] {
+.location-picker:not(.location-picker-plain) input[type="text"] {
   position: relative;
   width: 100%;
   background: none;
@@ -55,8 +55,14 @@
   width: 100%;
 }
 
-.location-picker input::placeholder {
+.location-picker:not(.location-picker-plain) input::placeholder {
   color: transparent;
+}
+
+/* plain: the input keeps the surrounding form's styles, only the dropdown comes from here */
+.location-picker.location-picker-plain {
+  padding-top: 0;
+  width: 100%;
 }
 
 .location-picker-list {

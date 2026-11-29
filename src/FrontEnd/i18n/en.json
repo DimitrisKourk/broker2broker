@@ -117,6 +117,7 @@
             "business_name": "Business Name",
             "afm": "AFM",
             "area_of_operation": "Area of Operation",
+            "proposed_location_id": "Registered office (as on ΓΕΜΗ)",
             "email": "Email",
             "phone_mobile": "Phone Mobile",
             "phone_landline": "Phone Landline",
@@ -129,7 +130,7 @@
             "surname": "Enter your surname",
             "business_name": "Enter your business name",
             "afm": "Enter your AFM",
-            "area_of_operation": "Enter your area of operation",
+            "proposed_location_id": "Search for the settlement of your office",
             "email": "Enter your email",
             "phone_mobile": "Enter your phone mobile",
             "phone_landline": "Enter your phone landline",
@@ -142,13 +143,14 @@
             "surname": "2-50 letters; spaces, hyphens and apostrophes allowed",
             "business_name": "2-100 characters; letters, digits and & . , - ' allowed",
             "afm": "Must be a valid 9-digit AFM",
-            "area_of_operation": "2-100 characters; letters, spaces, commas and hyphens allowed",
+            "proposed_location_id": "Pick the settlement of your registered office from the list; an admin verifies it against your ΓΕΜΗ record",
             "email": "Must be a valid email address",
             "phone_mobile": "Must be a Greek mobile number (69XXXXXXXX, optional +30)",
             "phone_landline": "Must be a Greek landline number (2XXXXXXXXX, optional +30)",
             "username": "3-20 characters; letters, digits, . and _ allowed",
             "password": "8-72 characters with at least one uppercase letter, one lowercase letter and one digit"
-        }
+        },
+        "officePicked": "{{place}} → Regional unit of {{unit}}"
     },
     "pending": {
         "title": "Registration received",

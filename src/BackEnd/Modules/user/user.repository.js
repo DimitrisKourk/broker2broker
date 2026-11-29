@@ -51,8 +51,8 @@ const createUser= async (database,userData)=>{
             RegisterUserSuccess=true;
 
             const id=result.rows[0].user_id;
-            const valuesRequest= [id];
-            const sqlRequest = 'INSERT INTO registrationrequests(request_date,status,user_id) VALUES (NOW(),0,$1)';
+            const valuesRequest= [id,userData.proposed_location_id];
+            const sqlRequest = 'INSERT INTO registrationrequests(request_date,status,user_id,proposed_location_id) VALUES (NOW(),0,$1,$2)';
 
             const result3 = await connection.query(sqlRequest,valuesRequest);
 
@@ -134,10 +134,24 @@ const checkSubscription= async (database,id)=>{
 
 }
 
+//the settlement the broker proposed at registration, with what buildLabel needs (null if it isn't a settlement)
+const getSettlementForLabel= async (database,locationId)=>{
+    const sql = `SELECT l.location_id, l.short_name, l.community, l.qualifier, l.regional_unit_id,
+                        m.short_name AS municipality_name,
+                        EXISTS (SELECT 1 FROM locations d
+                                WHERE d.parent_id = l.parent_id AND d.short_name = l.short_name
+                                  AND d.location_id <> l.location_id) AS ambiguous
+                 FROM locations l
+                 JOIN locations m ON m.location_id = l.municipality_id
+                 WHERE l.location_id = $1 AND l.level = 'settlement'`;
+    const {rows} = await database.query(sql,[locationId]);
+    return rows[0] ?? null;
+}
+
 //joins the requesting user (registration info, never username/password) and the deciding admin's name
 //LEFT JOIN on the approver because pending requests have none yet
 const getRegistrationRequestsByStatus= async (database,status)=>{
-    const sql = `SELECT r.request_id, r.request_date, r.status, r.decision_date, r.decline_reason,
+    const sql = `SELECT r.request_id, r.request_date, r.status, r.decision_date, r.decline_reason, r.proposed_location_id,
                         u.user_id, u.name, u.surname, u.business_name, u.afm, u.area_of_operation,
                         u.email, u.phone_mobile, u.phone_landline,
                         a.name AS approver_name, a.surname AS approver_surname
@@ -436,4 +450,4 @@ const getRegionalUnitsInRegions= async (database,userId,homeRegionId)=>{
     return rows.map(row=>row.location_id);
 }
 
-export {getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+export {getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};

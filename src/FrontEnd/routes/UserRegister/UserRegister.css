@@ -121,3 +121,8 @@
         grid-template-columns: 1fr;
     }
 }
+
+.register-office-picked {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}

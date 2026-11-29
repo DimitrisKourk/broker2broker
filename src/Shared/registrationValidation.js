@@ -17,9 +17,11 @@ export const REGISTRATION_RULES = {
         pattern: /^\d{9}$/,
         message: "Must be a valid 9-digit AFM",
     },
-    area_of_operation: {
-        pattern: /^\p{L}[\p{L}, -]{1,99}$/u,
-        message: "2-100 characters; letters, spaces, commas and hyphens allowed",
+    //the settlement of the registered office, picked from the location search; area_of_operation is
+    //written by the server from it, never sent by the client
+    proposed_location_id: {
+        pattern: /^OTA-SET-\d{5}$/,
+        message: "Pick the settlement of your registered office from the list",
     },
     email: {
         //254 is the longest valid address (and the users.email column)

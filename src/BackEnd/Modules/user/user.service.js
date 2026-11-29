@@ -5,6 +5,7 @@ import * as userRepository from './user.repository.js';
 import bcrypt from 'bcrypt';
 import { validateRegistration } from '../../../Shared/registrationValidation.js';
 import { ValidationError } from '../../utils/validationError.js';
+import { buildLabel } from '../../utils/locationLabel.js';
 import { ROLES, COUNTRYWIDE_ROLES } from '../../utils/roles.js';
 
 const getAllUsers= async (payload)=>{
@@ -41,6 +42,14 @@ const validateRegistrationData= (userData)=>{
 const createUser= async (payload)=>{
 
     validateRegistrationData(payload.userData);
+
+    //the proposed office must be a real settlement; its label becomes the display-only area_of_operation,
+    //so whatever a client sends in area_of_operation is overwritten
+    const settlement= await userRepository.getSettlementForLabel(payload.database,payload.userData.proposed_location_id);
+    if(!settlement){
+        throw new ValidationError("Invalid registration data", {proposed_location_id:"Unknown settlement"});
+    }
+    payload.userData.area_of_operation=buildLabel(settlement);
 
     //phones may be typed with +30; store every number the same way, as its 10 digits
     payload.userData.phone_mobile=payload.userData.phone_mobile.replace(/^\+30/,"");

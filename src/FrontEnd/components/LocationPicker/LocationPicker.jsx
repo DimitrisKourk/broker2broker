@@ -7,8 +7,10 @@ const QUERY_MIN_LENGTH=2;
 const DEBOUNCE_MS=250;
 
 //settlement and neighbourhood autocomplete over /api/location/search; hands the picked location to onSelect.
-//value is the picked location's label, which the parent rebuilds from its own state
-function LocationPicker({label,inputId,value,onSelect}) {
+//value is the picked location's label, which the parent rebuilds from its own state.
+//plain drops the floating label so the input takes the surrounding form's styling (the parent supplies the
+//<label>); placeholder, inputClassName, describedBy and onBlur pass through to the input
+function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,inputClassName,describedBy,onBlur}) {
     const [query,setQuery]=useState(value || "");
     const [locations,setLocations]=useState([]);
     const [open,setOpen]=useState(false);
@@ -111,15 +113,18 @@ function LocationPicker({label,inputId,value,onSelect}) {
     else if(!locations.length) status=t('propertyForm.noMatches');
 
     return (
-    <div className='location-picker'>
-        <div className="input-field">
-            <input id={inputId} type="text" placeholder={label} value={query} autoComplete="off"
+    <div className={plain ? 'location-picker location-picker-plain' : 'location-picker'}>
+        <div className={plain ? undefined : "input-field"}>
+            <input id={inputId} type="text" placeholder={plain ? placeholder : label} value={query} autoComplete="off"
+                className={inputClassName} aria-describedby={describedBy}
                 role="combobox" aria-expanded={showList} aria-controls={listId} aria-autocomplete="list"
                 aria-activedescendant={showList && activeIndex>=0 ? `${listId}-${activeIndex}` : undefined}
                 onChange={handleChange} onKeyDown={handleKeyDown}
-                onFocus={()=>setOpen(true)} onBlur={()=>setOpen(false)}/>
-            <label htmlFor={inputId}>{label}</label>
-            <div className="border-bottom"></div>
+                onFocus={()=>setOpen(true)} onBlur={(event)=>{setOpen(false); onBlur?.(event);}}/>
+            {!plain && <>
+                <label htmlFor={inputId}>{label}</label>
+                <div className="border-bottom"></div>
+            </>}
         </div>
         {showList &&
             <ul id={listId} ref={listRef} className="location-picker-list" role="listbox">
