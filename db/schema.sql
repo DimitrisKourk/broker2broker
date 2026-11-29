@@ -86,6 +86,8 @@ CREATE TABLE users (
     password          varchar(255),
     profile_image     varchar(50) DEFAULT 'profile-default.png'
 );
+-- usernames are unique ignoring case; the app looks them up with lower(username) = lower($1)
+CREATE UNIQUE INDEX users_username_lower_idx ON users (lower(username));
 CREATE INDEX users_role_idx ON users (role);
 CREATE INDEX users_business_name_trgm_idx ON users USING gin (normalize_text(business_name) gin_trgm_ops);
 

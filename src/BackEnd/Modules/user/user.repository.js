@@ -75,8 +75,9 @@ const createUser= async (database,userData)=>{
 
 
 
+//usernames are matched case-insensitively (users_username_lower_idx) but stored and shown as typed
 const checkUsernameExists= async (database,username)=>{
-    const sql = 'SELECT user_id FROM users where username= $1';
+    const sql = 'SELECT user_id FROM users where lower(username)= lower($1)';
     let values=[username];
     const {rows} = await database.query(sql,values);
     if(rows.length===0){
@@ -86,7 +87,7 @@ const checkUsernameExists= async (database,username)=>{
 
 }
 const getUserByUsername= async (database,username)=>{
-    const sql = `SELECT ${USER_PUBLIC_COLUMNS} FROM users where username= $1`;
+    const sql = `SELECT ${USER_PUBLIC_COLUMNS} FROM users where lower(username)= lower($1)`;
     let values=[username];
     const {rows} = await database.query(sql,values);
     if(rows.length===0){
@@ -98,7 +99,7 @@ const getUserByUsername= async (database,username)=>{
 
 //keeps the password hash, unlike getUserByUsername above - only for internal use by the login strategy, never returned to a client
 const getUserCredentials= async (database,username)=>{
-    const sql = 'SELECT * FROM users where username= $1';
+    const sql = 'SELECT * FROM users where lower(username)= lower($1)';
     let values=[username];
     const {rows} = await database.query(sql,values);
     if(rows.length===0){

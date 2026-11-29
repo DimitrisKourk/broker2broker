@@ -98,6 +98,10 @@ const createUser = async (req, res) => {
         if (e instanceof ValidationError) {
             return res.status(400).json({registerUser: false, createRequest: false, message: e.message, errors: e.errors});
         }
+        //someone took the same username (any casing) between the check above and the insert
+        if (e.code === '23505' && e.constraint === 'users_username_lower_idx') {
+            return res.status(500).json({registerUser: false, createRequest: false, message: "username unavailable"});
+        }
         res.status(500).json({success:false,message:e.message});
     }
 };
