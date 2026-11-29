@@ -8,6 +8,7 @@ import AuthProvider from "../../components/AuthContext/AuthContext";
 import PrivateRoute from "../../components/PrivateRoute/PrivateRoute";
 import Home from "../Home/Home";
 import './App.css'
+import SiteFooter from '../../components/SiteFooter/SiteFooter.jsx';
 import UserRegister from "../UserRegister/UserRegister";
 import AdminRoute from "../../components/AdminRoute/AdminRoute";
 import RegistrationRequests from "../../components/RegistrationRequests/RegistrationRequests";
@@ -96,6 +97,7 @@ function CustomRouter() {
                     </Route>
                 </Route>
             </Routes>
+            <SiteFooter/>
         </div>
     )
 }
