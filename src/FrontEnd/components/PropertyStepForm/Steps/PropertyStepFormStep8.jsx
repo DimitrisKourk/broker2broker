@@ -89,9 +89,6 @@ const PropertyStepFormStep8 = () => {
                 onChange={handleVisibilityChange}
                 options={visibilityOptions}
                 />
-            {/* Region isn't implemented server-side yet: canAccessProperty only lets the owner see it */}
-            {visibility==="Region" &&
-              <p className="field-hint" role="status">{t('propertyForm.regionNotLive')}</p>}
           </div>
         </div>
         <label htmlFor="description"><h2>{t('property.fields.description')}</h2></label>

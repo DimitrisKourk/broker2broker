@@ -2,7 +2,6 @@ import express from 'express';
 import * as propertyController from './property.controller.js';
 import {isActiveMember} from "../../utils/userAuthorization.js";
 import {uploadPropertyImages, handleUploadError} from '../../utils/multerConfig.js';
-import { associationStatus } from '../../utils/associationStatus.js';
 
 
 
@@ -35,7 +34,8 @@ export default function propertyRouter(data) {
         }
     );
 
-    router.get("/get-user-profile-properties/:userId",isActiveMember,(req,res,next)=>{res.locals.database = data.db; next();},associationStatus ,async (req, res) => {
+    router.get("/get-user-profile-properties/:userId",isActiveMember,async (req, res) => {
+        res.locals.database = data.db;
         await propertyController.getUserProfileProperties(req, res);
         }
     );

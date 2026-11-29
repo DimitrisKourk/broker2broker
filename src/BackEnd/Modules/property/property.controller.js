@@ -73,7 +73,7 @@ const getPropertyDetails=async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
             propertyId : req.params.propertyId,
-            requestorId: req.user[0].id
+            requestor: req.user[0]
         };
         let result = await propertyService.getPropertyDetails(payload);
         res.status(200).json(result);
@@ -89,7 +89,7 @@ const getPropertyImages=async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
             propertyId : req.params.propertyId,
-            requestorId: req.user[0].id
+            requestor: req.user[0]
         };
         let result = await propertyService.getPropertyImages(payload);
         res.status(200).json(result);        
@@ -122,7 +122,7 @@ const getUserProfileProperties=async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
             userId: req.params.userId,
-            association:res.locals.association
+            requestor: req.user[0]
         };
         let result = await propertyService.getUserProfileProperties(payload);
         console.log(result)
@@ -137,7 +137,7 @@ const getUserProfileProperties=async (req,res)=>{
 const getAssociatesProperties=async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
-            requestorId: req.user[0].id
+            requestor: req.user[0]
         };
         let result = await propertyService.getAssociatesProperties(payload);
                 
@@ -197,10 +197,10 @@ const addFavourite=async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
             propertyId : req.params.propertyId,
-            userId: req.user[0].id
+            requestor: req.user[0]
         };
         let result = await propertyService.addFavourite(payload);
-        res.status(200).json(result);
+        res.status(result.success ? 200 : 403).json(result);
         
     }
     catch (e) {
@@ -230,7 +230,7 @@ const removeFavourite=async (req,res)=>{
 const getFavouriteProperties=async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
-            userId: req.user[0].id
+            requestor: req.user[0]
         };
         let result = await propertyService.getFavouriteProperties(payload);
                 
@@ -248,6 +248,7 @@ const getPropertiesCount=async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
             userId: req.params.userId,
+            requestor: req.user[0]
         };
         let result = await propertyService.getPropertiesCount(payload);
                 

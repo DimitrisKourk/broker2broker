@@ -1,6 +1,15 @@
 import * as propertyRepository from './property.repository.js';
 import { ValidationError } from '../../utils/validationError.js';
 import { deletePropertyImageFiles } from '../../utils/deletePropertyImageFiles.js';
+import * as userService from '../user/user.service.js';
+import { ADMIN_ROLES } from '../../utils/roles.js';
+
+//who is asking, for the repository's visibility rule: requestor is the session user (req.user[0])
+const buildViewer= async (database,requestor)=>({
+    id:requestor.id,
+    isAdmin:ADMIN_ROLES.includes(requestor.role),
+    zone:await userService.getAccessZone({database,user:requestor})
+});
 
 const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
 //an OSM place, or the generated "Κέντρο" of a settlement (CTR-<location_id>)
@@ -220,7 +229,7 @@ const validateCondition= (propertyData)=>{
 }
 
 //mirrored by src/FrontEnd/utils/price.js and the Step 8 visibility options; the visibility CHECK in db/schema.sql
-//allows the same four. Region isn't implemented in canAccessProperty yet, so it's shown to the owner only
+//allows the same four, and VISIBLE_TO_VIEWER in property.repository.js says who each one reaches
 const PRICE_MAX=1000000000;
 //whole euros, as a number or as typed: plain digits, or groups of three split by "." "," or a space (150.000)
 const PRICE_TEXT=/^(\d+|\d{1,3}([., ]\d{3})+)$/;
@@ -294,14 +303,14 @@ const setPropertyImageOrder= async (payload)=>{
 }
 
 const getPropertyDetails=async(payload)=>{
+    const viewer=await buildViewer(payload.database,payload.requestor);
+    let result = await propertyRepository.getPropertyDetails(payload.database,payload.propertyId,viewer);
         
-    let result = await propertyRepository.getPropertyDetails(payload.database,payload.propertyId,payload.requestorId);
-        
-    //when the requestor is the original property uploader give all data
+    //the original uploader and admins get all data
     if(result.success===false){
         return result;
     }
-    if( result.property.user_id===payload.requestorId){
+    if(result.property.user_id===viewer.id || viewer.isAdmin){
         return result;
     }
 
@@ -319,7 +328,8 @@ const getUserProperties=async(payload)=>{
     return await propertyRepository.getUserProperties(payload.database,payload.requestorId);
 }
 const getUserProfileProperties=async(payload)=>{
-    return await propertyRepository.getUserProfileProperties(payload.database,payload.userId,payload.association);
+    const viewer=await buildViewer(payload.database,payload.requestor);
+    return await propertyRepository.getUserProfileProperties(payload.database,payload.userId,viewer);
 }
 
 const getFavouriteStatus=async(payload)=>{
@@ -327,10 +337,12 @@ const getFavouriteStatus=async(payload)=>{
 }
 
 const getAssociatesProperties=async(payload)=>{
-    return await propertyRepository.getAssociatesProperties(payload.database,payload.requestorId);
+    const viewer=await buildViewer(payload.database,payload.requestor);
+    return await propertyRepository.getAssociatesProperties(payload.database,viewer);
 }
 const getPropertyImages=async(payload)=>{
-    return await propertyRepository.getPropertyImages(payload.database,payload.propertyId,payload.requestorId);
+    const viewer=await buildViewer(payload.database,payload.requestor);
+    return await propertyRepository.getPropertyImages(payload.database,payload.propertyId,viewer);
 }
 
 const updateProperty= async (payload)=>{
@@ -338,18 +350,25 @@ const updateProperty= async (payload)=>{
     return await propertyRepository.updateProperty(payload.database,propertyData,payload.userId);
 }
 
+//only a property the user can see can be favourited
 const addFavourite= async (payload)=>{
-    return await propertyRepository.addFavourite(payload.database,payload.propertyId,payload.userId);
+    const viewer=await buildViewer(payload.database,payload.requestor);
+    if(!(await propertyRepository.canAccessProperty(payload.database,payload.propertyId,viewer))){
+        return {success:false,message:"You do not have access to this property"};
+    }
+    return await propertyRepository.addFavourite(payload.database,payload.propertyId,viewer.id);
 }
 const removeFavourite= async (payload)=>{
     return await propertyRepository.removeFavourite(payload.database,payload.propertyId,payload.userId);
 }
 
 const getFavouriteProperties=async(payload)=>{
-    return await propertyRepository.getFavouriteProperties(payload.database,payload.userId);
+    const viewer=await buildViewer(payload.database,payload.requestor);
+    return await propertyRepository.getFavouriteProperties(payload.database,viewer);
 }
 
 const getPropertiesCount=async(payload)=>{
-    return await propertyRepository.getPropertiesCount(payload.database,payload.userId);
+    const viewer=await buildViewer(payload.database,payload.requestor);
+    return await propertyRepository.getPropertiesCount(payload.database,payload.userId,viewer);
 }
 export {createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

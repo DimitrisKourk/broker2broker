@@ -52,7 +52,7 @@ const PropertyStepFormStep9 = ({type}) => {
             <dt>{t('propertyForm.summaryLocation')}</dt><dd>{place ? `${place}${property.region ? ` (${property.region})` : ""}` : t('common.notDefined')}</dd>
             <dt>{t('property.fields.property_address')}</dt><dd>{property.property_address?.trim() || t('common.notDefined')}</dd>
             <dt>{t('property.fields.visibility')}</dt>
-            <dd>{valueLabel("visibility",visibility)}{visibility==="Region" && <span className="listing-summary-note">{t('propertyForm.regionNote')}</span>}</dd>
+            <dd>{valueLabel("visibility",visibility)}</dd>
             <dt>{t('property.fields.files')}</dt><dd>{images}</dd>
             <dt>{t('property.fields.description')}</dt><dd className="listing-summary-description">{property.description?.trim() || t('common.none')}</dd>
         </dl>

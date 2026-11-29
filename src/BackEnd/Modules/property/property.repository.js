@@ -4,28 +4,37 @@ import { ValidationError } from '../../utils/validationError.js';
 //what properties.hero_image holds while a property has no images (the column default in db/schema.sql)
 const DEFAULT_HERO_IMAGE='/property-default.png';
 
-//true if requestorId is in the owner's associates list
-const isAssociateOf= async (database,ownerId,requestorId)=>{
-    const sql = 'SELECT EXISTS (SELECT * FROM associates WHERE user_id=$1 and friend_id=$2) as association_exists';
-    const {rows} = await database.query(sql,[ownerId,requestorId]);
-    return !!rows[0].association_exists;
+//who can see a property, as one SQL condition over `properties p JOIN locations l ON l.location_id = p.location_id`:
+//the owner and admins always; anyone else only inside their plan's access zone, and then by visibility:
+//Public = everyone, Associates = the owner's associates, Region = associates + brokers whose primary region is the
+//property's. $1..$5 are always the viewer (viewerParams), so the text never changes; a query's own values start at $6
+const VISIBLE_TO_VIEWER=`(
+    p.user_id = $1
+    OR $2::boolean
+    OR (($3::boolean OR l.regional_unit_id = ANY($4::varchar[]))
+        AND (p.visibility = 'Public'
+             OR (p.visibility IN ('Associates','Region')
+                 AND EXISTS (SELECT 1 FROM associates assoc WHERE assoc.user_id = p.user_id AND assoc.friend_id = $1))
+             OR (p.visibility = 'Region' AND l.region_id = $5::varchar)))
+)`;
+
+//viewer is built by the property service: {id, isAdmin, zone} with zone from userService.getAccessZone
+const viewerParams= (viewer)=>[viewer.id,viewer.isAdmin,viewer.zone.all,viewer.zone.unitIds,viewer.zone.homeRegionId];
+
+//the one access check for a single property; false for a property that doesn't exist
+const canAccessProperty= async (database,propertyId,viewer)=>{
+    const sql = `SELECT EXISTS (SELECT 1 FROM properties p JOIN locations l ON l.location_id = p.location_id
+                                WHERE p.property_id = $6 AND ${VISIBLE_TO_VIEWER}) AS can_access`;
+    const {rows} = await database.query(sql,[...viewerParams(viewer),parseInt(propertyId)]);
+    return rows[0].can_access;
 }
 
-//owner always has access; otherwise access follows the property's visibility level
-const canAccessProperty= async (database,property,requestorId)=>{
-    if(requestorId==property.user_id){
-        return true;
-    }
-    if(property.visibility==="Private"){
-        return false;
-    }
-    if(property.visibility==="Associates"){
-        return await isAssociateOf(database,property.user_id,requestorId);
-    }
-    return property.visibility==="Public";
+const propertyExists= async (database,propertyId)=>{
+    const {rows} = await database.query('SELECT EXISTS (SELECT 1 FROM properties WHERE property_id=$1) AS property_exists',[parseInt(propertyId)]);
+    return rows[0].property_exists;
 }
 
-const getPropertyDetails= async (database,propertyId,requestorId)=>{
+const getPropertyDetails= async (database,propertyId,viewer)=>{
     const sql = 'SELECT * FROM properties where property_id= $1';
     let values=[parseInt(propertyId)];
     const {rows} = await database.query(sql,values);
@@ -34,20 +43,18 @@ const getPropertyDetails= async (database,propertyId,requestorId)=>{
         return {success:false,message:"No property found matching the given id"};
     }
 
-    if(!(await canAccessProperty(database,rows[0],requestorId))){
+    if(!(await canAccessProperty(database,propertyId,viewer))){
         return {success:false,message:"You do not have access to this property"};
     }
     return {success:true,property:rows[0]};
 
 
 }
-const getPropertyImages= async (database,propertyId,requestorId)=>{
-    const propertySql = 'SELECT user_id,visibility FROM properties where property_id= $1';
-    const {rows:propertyRows} = await database.query(propertySql,[parseInt(propertyId)]);
-    if(propertyRows.length===0){
+const getPropertyImages= async (database,propertyId,viewer)=>{
+    if(!(await propertyExists(database,propertyId))){
         return {success:false,message:"No property found matching the given id"};
     }
-    if(!(await canAccessProperty(database,propertyRows[0],requestorId))){
+    if(!(await canAccessProperty(database,propertyId,viewer))){
         return {success:false,message:"You do not have access to this property's images"};
     }
 
@@ -77,37 +84,29 @@ const getUserProperties= async (database,requestorId)=>{
 
 }
 
-const getUserProfileProperties= async (database,userId,association)=>{
-    console.log(association,userId)
-    const values=[userId];
-    let sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image,floor,price,rental,property_type,neighborhood,city,municipality FROM properties WHERE user_id=$1';
-    if(association==='myself'){
-        sql+=' LIMIT 20'
-    }
-    else if(association==='associates'){
-        sql+=" AND visibility!='Private' LIMIT 20"
-    }
-    else if(association==='not associated'){
-        sql+=" AND visibility!='Private' AND visibility!='Associates' LIMIT 20"
-    }
-        
-        
-    const {rows} = await database.query(sql,values);
+//the user's listings that the viewer can see (all of them when viewing your own profile)
+const getUserProfileProperties= async (database,userId,viewer)=>{
+    const sql = `SELECT p.user_id,p.property_id,p.beds,p.baths,p.square_meters,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality
+                 FROM properties p JOIN locations l ON l.location_id = p.location_id
+                 WHERE p.user_id=$6 AND ${VISIBLE_TO_VIEWER} LIMIT 20`;
+    const {rows} = await database.query(sql,[...viewerParams(viewer),parseInt(userId)]);
     if(rows.length===0){
-        console.log("NOT found user profile properties");
         return {success:false,message:"No property found"};
     }
     else{
-        console.log("found user profile properties");
         return {success:true,properties:rows};
     }
 }
 
-const getAssociatesProperties= async (database,requestorId)=>{
-    const values=[requestorId];
-    const sql = "SELECT property_id,square_meters,beds,baths,hero_image,floor,price,rental,property_type,neighborhood,city,municipality,username AS uploader_username,associates.friend_id AS user_id FROM (properties LEFT JOIN associates ON associates.friend_id = properties.user_id)JOIN users on users.user_id=associates.friend_id WHERE associates.user_id=$1 and properties.visibility!='Private'";
-    const {rows} = await database.query(sql,values);
-    console.log(rows);
+//the viewer's associates' shared listings. Private stays out even for admins: this is the "shared with you" feed
+const getAssociatesProperties= async (database,viewer)=>{
+    const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id
+                 FROM associates a
+                 JOIN properties p ON p.user_id = a.friend_id
+                 JOIN users u ON u.user_id = p.user_id
+                 JOIN locations l ON l.location_id = p.location_id
+                 WHERE a.user_id=$1 AND p.visibility<>'Private' AND ${VISIBLE_TO_VIEWER}`;
+    const {rows} = await database.query(sql,viewerParams(viewer));
 
     if(rows.length===0){
         return {success:false,message:"No properties found"};
@@ -278,36 +277,32 @@ const removeFavourite= async (database,propertyId,userId)=>{
 
 }
 
-const getFavouriteProperties= async (database,userId)=>{
-    const values=[userId];
-    const sql = "SELECT properties.property_id,square_meters,beds,baths,hero_image,floor,price,rental,property_type,neighborhood,city,municipality,username AS uploader_username,properties.user_id AS user_id FROM (properties LEFT JOIN favourites ON favourites.property_id = properties.property_id)JOIN users on users.user_id=properties.user_id WHERE favourites.user_id=$1 and properties.visibility!='Private'";
-    const {rows} = await database.query(sql,values);
-    console.log(rows);
+//favourites the viewer can still see: one that has since left their zone or visibility stays saved but hidden
+const getFavouriteProperties= async (database,viewer)=>{
+    const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id
+                 FROM favourites f
+                 JOIN properties p ON p.property_id = f.property_id
+                 JOIN users u ON u.user_id = p.user_id
+                 JOIN locations l ON l.location_id = p.location_id
+                 WHERE f.user_id=$1 AND ${VISIBLE_TO_VIEWER}`;
+    const {rows} = await database.query(sql,viewerParams(viewer));
     if(rows.length===0){
         return {success:false,message:"No properties found"};
     }
     else{
         return {success:true,properties:rows};
     }
-        
-        
-
 }
 
-const getPropertiesCount= async (database,userId)=>{
-    const values=[userId];
+//counts only the user's listings the viewer can see, so a profile doesn't reveal how many are hidden
+const getPropertiesCount= async (database,userId,viewer)=>{
     //pg returns count() (bigint) as a string, so cast to int to keep these numbers in JSON
-    const sql = 'select count(*)::int total_properties, (count(*) filter (where rental=0))::int sale_properties, (count(*) filter (where rental=1))::int rental_properties from properties where user_id=$1';
-    const {rows} = await database.query(sql,values);
-    console.log(rows);
-    if(rows.length===0){
-        return {success:false,message:"No properties found"};
-    }
-    else{
-        return {success:true,...rows[0]};
-    }
-        
+    const sql = `SELECT count(*)::int total_properties, (count(*) filter (where p.rental=0))::int sale_properties, (count(*) filter (where p.rental=1))::int rental_properties
+                 FROM properties p JOIN locations l ON l.location_id = p.location_id
+                 WHERE p.user_id=$6 AND ${VISIBLE_TO_VIEWER}`;
+    const {rows} = await database.query(sql,[...viewerParams(viewer),parseInt(userId)]);
+    return {success:true,...rows[0]};
 }
 
 
-export {getLocationNames,createProperty,createPropertyImageReferences,syncHeroImage,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+export {canAccessProperty,getLocationNames,createProperty,createPropertyImageReferences,syncHeroImage,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

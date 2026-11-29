@@ -16,4 +16,7 @@ const ROLES={
 //roles whose access zone is the whole country. Enterprise is a placeholder until its employee access controls exist
 const COUNTRYWIDE_ROLES=[ROLES.UNLIMITED,ROLES.ENTERPRISE,ROLES.ADMIN,ROLES.SUPER_ADMIN];
 
-export {ROLES,COUNTRYWIDE_ROLES};
+//roles that see every property, Private included
+const ADMIN_ROLES=[ROLES.ADMIN,ROLES.SUPER_ADMIN];
+
+export {ROLES,COUNTRYWIDE_ROLES,ADMIN_ROLES};
