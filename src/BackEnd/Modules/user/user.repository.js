@@ -148,16 +148,22 @@ const getSettlementForLabel= async (database,locationId)=>{
     return rows[0] ?? null;
 }
 
-//joins the requesting user (registration info, never username/password) and the deciding admin's name
-//LEFT JOIN on the approver because pending requests have none yet
+//joins the requesting user (registration info, never username/password) and the deciding admin's name,
+//plus the proposed office's regional unit (to preset the approval dropdown) and the verified primary unit.
+//LEFT JOINs because pending requests have no approver, and requests from before the location pick no proposal
 const getRegistrationRequestsByStatus= async (database,status)=>{
     const sql = `SELECT r.request_id, r.request_date, r.status, r.decision_date, r.decline_reason, r.proposed_location_id,
+                        p.regional_unit_id AS proposed_unit_id, pru.short_name AS proposed_unit_name,
                         u.user_id, u.name, u.surname, u.business_name, u.afm, u.area_of_operation,
                         u.email, u.phone_mobile, u.phone_landline,
+                        u.home_location_id, hru.short_name AS home_unit_name,
                         a.name AS approver_name, a.surname AS approver_surname
                  FROM registrationrequests r
                  JOIN users u ON u.user_id = r.user_id
                  LEFT JOIN users a ON a.user_id = r.approver_id
+                 LEFT JOIN locations p ON p.location_id = r.proposed_location_id
+                 LEFT JOIN locations pru ON pru.location_id = p.regional_unit_id
+                 LEFT JOIN locations hru ON hru.location_id = u.home_location_id
                  WHERE r.status = $1
                  ORDER BY r.request_date DESC`;
     const {rows} = await database.query(sql,[status]);
@@ -188,10 +194,28 @@ const getOwnRegistrationRequest= async (database,userId)=>{
 
 }
 
+//a regional unit by id, or null if the id isn't one
+const getRegionalUnit= async (database,locationId)=>{
+    const sql = `SELECT location_id, short_name FROM locations WHERE location_id = $1 AND level = 'regional_unit'`;
+    const {rows} = await database.query(sql,[locationId]);
+    return rows[0] ?? null;
+}
+
+//the regional unit of a request's proposed office; null without a proposal or for an unknown request
+const getProposedRegionalUnit= async (database,requestId)=>{
+    const sql = `SELECT p.regional_unit_id
+                 FROM registrationrequests r JOIN locations p ON p.location_id = r.proposed_location_id
+                 WHERE r.request_id = $1`;
+    const {rows} = await database.query(sql,[requestId]);
+    return rows[0]?.regional_unit_id ?? null;
+}
+
 //moves a request to newStatus and sets the requesting user's role in one transaction
 //only applies if the request is currently in one of fromStatuses - returns {updated:false} otherwise
 //declineReason is only written when given, so reversing a decline keeps the old reason as history
-const applyRegistrationDecision= async (database,{requestId,fromStatuses,newStatus,approverId,declineReason,role})=>{
+//homeLocation ({id, areaLabel}) sets the verified primary regional unit in the same transaction, recorded as set by
+//the approver; a null areaLabel keeps area_of_operation as it is
+const applyRegistrationDecision= async (database,{requestId,fromStatuses,newStatus,approverId,declineReason,role,homeLocation})=>{
     const connection= await database.connect();
     try{
         await connection.query('BEGIN');
@@ -209,8 +233,16 @@ const applyRegistrationDecision= async (database,{requestId,fromStatuses,newStat
         }
 
         //user_id comes from the request row itself, never from the client
-        const roleSql= 'UPDATE users u SET role=$1 FROM registrationrequests r WHERE r.user_id = u.user_id AND r.request_id=$2';
-        await connection.query(roleSql,[role,requestId]);
+        if(homeLocation){
+            const userSql= `UPDATE users u SET role=$1, home_location_id=$3, home_location_set_by=$4, home_location_set_at=NOW(),
+                                   area_of_operation=COALESCE($5, u.area_of_operation)
+                            FROM registrationrequests r WHERE r.user_id = u.user_id AND r.request_id=$2`;
+            await connection.query(userSql,[role,requestId,homeLocation.id,approverId,homeLocation.areaLabel]);
+        }
+        else{
+            const roleSql= 'UPDATE users u SET role=$1 FROM registrationrequests r WHERE r.user_id = u.user_id AND r.request_id=$2';
+            await connection.query(roleSql,[role,requestId]);
+        }
 
         await connection.query('COMMIT');
         return {updated:true};
@@ -450,4 +482,4 @@ const getRegionalUnitsInRegions= async (database,userId,homeRegionId)=>{
     return rows.map(row=>row.location_id);
 }
 
-export {getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+export {getRegionalUnit,getProposedRegionalUnit,getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};

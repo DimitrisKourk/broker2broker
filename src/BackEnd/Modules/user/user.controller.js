@@ -192,7 +192,8 @@ const approveRegistrationRequest =  async (req, res) => {
     try{
         let payload={ database : res.locals.database,
             approver:req.user[0].id,
-            request:req.body.request_id
+            request:req.body.request_id,
+            homeLocationId:req.body.home_location_id
         };
         let requests = await userService.approveRegistrationRequest(payload);
         res.status(200).json(requests);

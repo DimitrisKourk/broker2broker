@@ -81,6 +81,18 @@
     resize: vertical;
 }
 
+.registration-request-home-unit{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-bottom: var(--space-3);
+}
+
+.registration-request-hint{
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
 .registration-request-counter{
     align-self: flex-end;
     font-size: var(--font-size-sm);

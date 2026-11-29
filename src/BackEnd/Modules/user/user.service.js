@@ -117,15 +117,35 @@ const getOwnRegistrationRequest= async (payload)=>{
     return await userRepository.getOwnRegistrationRequest(payload.database,payload.id);
 }
 
+const REGIONAL_UNIT_ID=/^OTA-RU-\d{5}$/;
+
+//the admin-verified primary regional unit: it must be a real one. area_of_operation keeps the broker's
+//settlement label when the unit matches their proposal, otherwise (corrected, or no proposal) it becomes the unit's
+//name, so the label never names a place outside the verified unit. Returns {id, areaLabel} for the repository
+const resolveHomeLocation= async (database,unitId,requestId)=>{
+    if(typeof unitId!=="string" || !REGIONAL_UNIT_ID.test(unitId)){
+        throw new ValidationError("Invalid primary location", {home_location_id:"A regional unit id (OTA-RU-…) is required"});
+    }
+    const unit= await userRepository.getRegionalUnit(database,unitId);
+    if(!unit){
+        throw new ValidationError("Invalid primary location", {home_location_id:"Unknown regional unit"});
+    }
+    const proposedUnitId= requestId===undefined ? null : await userRepository.getProposedRegionalUnit(database,requestId);
+    return {id:unit.location_id, areaLabel: proposedUnitId===unit.location_id ? null : `Π.Ε. ${unit.short_name}`};
+}
+
 //request statuses: 0 pending, 1 approved, 2 declined
-//approving works from pending, and from declined so a decline can be reversed - approvals are final
+//approving works from pending, and from declined so a decline can be reversed - approvals are final.
+//It needs the verified primary regional unit (home_location_id), set in the same transaction
 const approveRegistrationRequest= async (payload)=>{
+    const homeLocation= await resolveHomeLocation(payload.database,payload.homeLocationId,payload.request);
     const result= await userRepository.applyRegistrationDecision(payload.database,{
         requestId:payload.request,
         fromStatuses:[0,2],
         newStatus:1,
         approverId:payload.approver,
-        role:-1 //no active plan until the user subscribes
+        role:-1, //no active plan until the user subscribes
+        homeLocation:homeLocation
     });
     if(!result.updated){
         throw new ValidationError("Request not found or already approved");
