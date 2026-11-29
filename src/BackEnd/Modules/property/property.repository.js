@@ -249,32 +249,18 @@ const getFavouriteStatus= async (database,propertyId,userId)=>{
 
 }
 
+//idempotent, so a double click or a second tab doesn't fail: an already-favourited property stays one row
 const addFavourite= async (database,propertyId,userId)=>{
-
-    let values=[propertyId,userId];
-    const sql = 'INSERT INTO favourites  (property_id,user_id,date) VALUES ($1,$2,NOW())';
-    const result = await database.query(sql,values);
-    if(result.rowCount){
-        return {success:true};
-    }
-        
-    return {success:false,message:"Error Adding property to favourites"};
-        
-
+    const sql = 'INSERT INTO favourites (property_id,user_id,date) VALUES ($1,$2,NOW()) ON CONFLICT (user_id,property_id) DO NOTHING';
+    await database.query(sql,[propertyId,userId]);
+    return {success:true};
 }
 
+//idempotent too: removing a favourite that's already gone still succeeds
 const removeFavourite= async (database,propertyId,userId)=>{
-
-    let values=[propertyId,userId];
     const sql = 'DELETE FROM favourites WHERE property_id= $1 and user_id=$2';
-    const result = await database.query(sql,values);
-    if(result.rowCount){
-        return {success:true};
-    }
-        
-    return {success:false,message:"Error removing property from favourites"};
-        
-
+    await database.query(sql,[propertyId,userId]);
+    return {success:true};
 }
 
 //favourites the viewer can still see: one that has since left their zone or visibility stays saved but hidden
