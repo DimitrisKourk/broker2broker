@@ -42,6 +42,10 @@ const createUser= async (payload)=>{
 
     validateRegistrationData(payload.userData);
 
+    //phones may be typed with +30; store every number the same way, as its 10 digits
+    payload.userData.phone_mobile=payload.userData.phone_mobile.replace(/^\+30/,"");
+    payload.userData.phone_landline=payload.userData.phone_landline.replace(/^\+30/,"");
+
     const password  = payload.userData.password;
 
     //generate hash salt for password

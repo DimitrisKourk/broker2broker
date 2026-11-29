@@ -22,7 +22,8 @@ export const REGISTRATION_RULES = {
         message: "2-100 characters; letters, spaces, commas and hyphens allowed",
     },
     email: {
-        pattern: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+        //254 is the longest valid address (and the users.email column)
+        pattern: /^(?=.{6,254}$)[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
         message: "Must be a valid email address",
     },
     phone_mobile: {
