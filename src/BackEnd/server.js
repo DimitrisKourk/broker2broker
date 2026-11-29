@@ -10,10 +10,6 @@ app.use(cors({
     credentials: true
 }));
 
-//we need to implement auth system later for files
-app.use('/property-images',express.static(path.join(import.meta.dirname,'/imageUploads/properties'))); 
-app.use('/profile-images',express.static(path.join(import.meta.dirname,'/imageUploads/profiles'))); 
-
 
 import bodyParser from 'body-parser';
 app.use(bodyParser.json({limit:'50mb'}));
@@ -63,7 +59,12 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 import {passportConfig} from  './utils/passportAuthStrategy.js';
+import {isAuthenticated, isActiveMember} from './utils/userAuthorization.js';
 passportConfig(connection);
+
+//images need the session, so they're mounted after passport; per-property visibility checks are a separate follow-up
+app.use('/property-images',isActiveMember,express.static(path.join(import.meta.dirname,'/imageUploads/properties')));
+app.use('/profile-images',isAuthenticated,express.static(path.join(import.meta.dirname,'/imageUploads/profiles')));
 
 
 app.use("/api/user",userRouter({db:connection,redisStore:redisStore}));
