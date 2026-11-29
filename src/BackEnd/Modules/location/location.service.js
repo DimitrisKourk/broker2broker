@@ -63,4 +63,9 @@ const listNeighbourhoods= async (payload)=>{
     return {success:true,neighbourhoods:neighbourhoods};
 }
 
-export {searchLocations,listNeighbourhoods}
+const listRegionalUnits= async (payload)=>{
+    const regionalUnits= await locationRepository.listRegionalUnits(payload.database);
+    return {success:true,regionalUnits:regionalUnits};
+}
+
+export {searchLocations,listNeighbourhoods,listRegionalUnits}

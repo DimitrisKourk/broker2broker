@@ -39,7 +39,8 @@ CREATE TABLE locations (
         normalize_text(name || ' ' || short_name || ' ' || coalesce(name_latin, ''))
     ) STORED,
     -- redundant with the primary key, but lets a foreign key also pin the level it points at
-    -- (users.home_location_id must be a regional unit, locationaccess.region_id a region)
+    -- (users.home_location_id must be a regional unit, locationaccess.region_id a region,
+    -- registrationrequests.proposed_location_id a settlement)
     CONSTRAINT locations_id_level_key UNIQUE (location_id, level)
 );
 CREATE INDEX locations_parent_id_idx ON locations (parent_id);
@@ -80,7 +81,9 @@ CREATE TABLE users (
     surname           varchar(45),
     business_name     varchar(45),
     afm               varchar(9),
-    area_of_operation varchar(45),
+    -- display label only, written by the server from the registration pick (never typed by the broker);
+    -- 150 fits the longest place label (~120)
+    area_of_operation varchar(150),
     email             varchar(45),
     phone_landline    varchar(10),
     phone_mobile      varchar(10),
@@ -93,7 +96,10 @@ CREATE TABLE users (
     home_location_id    varchar(16),
     home_location_level varchar(16) GENERATED ALWAYS AS ('regional_unit') STORED,
     CONSTRAINT users_home_location_fk FOREIGN KEY (home_location_id, home_location_level)
-        REFERENCES locations (location_id, level)
+        REFERENCES locations (location_id, level),
+    -- the admin who last set home_location_id, and when (latest change only)
+    home_location_set_by integer CONSTRAINT users_home_location_set_by_fk REFERENCES users (user_id),
+    home_location_set_at timestamptz
 );
 -- usernames are unique ignoring case; the app looks them up with lower(username) = lower($1)
 CREATE UNIQUE INDEX users_username_lower_idx ON users (lower(username));
@@ -108,7 +114,13 @@ CREATE TABLE registrationrequests (
     decision_date  timestamptz,
     decline_reason varchar(500),
     user_id        integer NOT NULL CONSTRAINT registration_requestor_user_id_fk REFERENCES users (user_id),
-    CONSTRAINT registrationrequests_user_id_key UNIQUE (user_id)
+    -- the settlement of the registered office as the broker picked it; an admin checks it against AFM/ΓΕΜΗ and
+    -- sets users.home_location_id (its regional unit, or a corrected one) on approval. Kept as a record of the proposal
+    proposed_location_id    varchar(16),
+    proposed_location_level varchar(16) GENERATED ALWAYS AS ('settlement') STORED,
+    CONSTRAINT registrationrequests_user_id_key UNIQUE (user_id),
+    CONSTRAINT registrationrequests_proposed_location_fk FOREIGN KEY (proposed_location_id, proposed_location_level)
+        REFERENCES locations (location_id, level)
 );
 CREATE INDEX registrationrequests_approver_id_idx ON registrationrequests (approver_id);
 

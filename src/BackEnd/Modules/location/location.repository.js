@@ -64,4 +64,15 @@ const listNeighbourhoods= async (database,locationId)=>{
     return rows;
 }
 
-export {searchPlaces,listNeighbourhoods}
+//all 75 regional units, grouped by region in the same normalize_text() order as listNeighbourhoods
+const listRegionalUnits= async (database)=>{
+    const sql = `SELECT ru.location_id, ru.short_name, r.location_id AS region_id, r.short_name AS region_name
+                 FROM locations ru
+                 JOIN locations r ON r.location_id = ru.region_id
+                 WHERE ru.level = 'regional_unit'
+                 ORDER BY normalize_text(r.short_name), r.short_name, normalize_text(ru.short_name), ru.short_name`;
+    const {rows} = await database.query(sql);
+    return rows;
+}
+
+export {searchPlaces,listNeighbourhoods,listRegionalUnits}

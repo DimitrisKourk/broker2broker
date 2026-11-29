@@ -1,12 +1,25 @@
 import express from 'express';
 import * as locationController from './location.controller.js';
+import {rateLimit} from 'express-rate-limit';
 import {isActiveMember} from "../../utils/userAuthorization.js";
+import {isAdmin} from "../../utils/adminAuthorization.js";
 
 
 export default function locationRouter(data) {
     let router = express.Router();
 
-    router.get("/search",isActiveMember,async (req, res) => {
+    //public, as registration picks the registered office before the broker can log in; it's open ELSTAT/OSM
+    //data, but every query scans the settlements, so it's limited per IP. The store is in memory (per process),
+    //and behind a reverse proxy the IP needs app.set('trust proxy', …) or every request shares one limit
+    const searchLimiter=rateLimit({
+        windowMs: 60*1000,
+        limit: 60,
+        standardHeaders: 'draft-8',
+        legacyHeaders: false,
+        message: {success:false,message:"Too many location searches, try again in a minute"}
+    });
+
+    router.get("/search",searchLimiter,async (req, res) => {
         res.locals.database = data.db;
         await locationController.searchLocations(req, res);
         }
@@ -15,6 +28,13 @@ export default function locationRouter(data) {
     router.get("/:locationId/neighbourhoods",isActiveMember,async (req, res) => {
         res.locals.database = data.db;
         await locationController.listNeighbourhoods(req, res);
+        }
+    );
+
+    //every regional unit with its region, for the admin's primary-location dropdown
+    router.get("/regional-units",isAdmin,async (req, res) => {
+        res.locals.database = data.db;
+        await locationController.listRegionalUnits(req, res);
         }
     );
 

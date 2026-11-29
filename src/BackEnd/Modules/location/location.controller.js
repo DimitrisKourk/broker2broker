@@ -35,4 +35,15 @@ const listNeighbourhoods= async (req,res)=>{
     }
 };
 
-export {searchLocations,listNeighbourhoods}
+const listRegionalUnits= async (req,res)=>{
+    try{
+        let result = await locationService.listRegionalUnits({database : res.locals.database});
+        res.status(200).json(result);
+    }
+    catch (e) {
+        res.status(500).json({success:false,message:"Error listing regional units"});
+        console.log(e)
+    }
+};
+
+export {searchLocations,listNeighbourhoods,listRegionalUnits}
