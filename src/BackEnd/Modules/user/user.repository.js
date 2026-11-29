@@ -149,21 +149,20 @@ const getSettlementForLabel= async (database,locationId)=>{
 }
 
 //joins the requesting user (registration info, never username/password) and the deciding admin's name,
-//plus the proposed office's regional unit (to preset the approval dropdown) and the verified primary unit.
+//plus the proposed office's regional unit (to preset the approval dropdown) and the verified primary unit's id.
 //LEFT JOINs because pending requests have no approver, and requests from before the location pick no proposal
 const getRegistrationRequestsByStatus= async (database,status)=>{
     const sql = `SELECT r.request_id, r.request_date, r.status, r.decision_date, r.decline_reason, r.proposed_location_id,
                         p.regional_unit_id AS proposed_unit_id, pru.short_name AS proposed_unit_name,
                         u.user_id, u.name, u.surname, u.business_name, u.afm, u.area_of_operation,
                         u.email, u.phone_mobile, u.phone_landline,
-                        u.home_location_id, hru.short_name AS home_unit_name,
+                        u.home_location_id,
                         a.name AS approver_name, a.surname AS approver_surname
                  FROM registrationrequests r
                  JOIN users u ON u.user_id = r.user_id
                  LEFT JOIN users a ON a.user_id = r.approver_id
                  LEFT JOIN locations p ON p.location_id = r.proposed_location_id
                  LEFT JOIN locations pru ON pru.location_id = p.regional_unit_id
-                 LEFT JOIN locations hru ON hru.location_id = u.home_location_id
                  WHERE r.status = $1
                  ORDER BY r.request_date DESC`;
     const {rows} = await database.query(sql,[status]);
