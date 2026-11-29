@@ -5,6 +5,7 @@ import * as userRepository from './user.repository.js';
 import bcrypt from 'bcrypt';
 import { validateRegistration } from '../../../Shared/registrationValidation.js';
 import { ValidationError } from '../../utils/validationError.js';
+import { ROLES, COUNTRYWIDE_ROLES } from '../../utils/roles.js';
 
 const getAllUsers= async (payload)=>{
     return await userRepository.getAllUsers(payload.database);
@@ -66,6 +67,28 @@ const checkSubscription= async (payload)=>{
 }
 
 
+
+//the regional units the user's plan lets them see, for property queries to filter on:
+//{all} = the whole country, otherwise unitIds; homeRegionId is for Region visibility (null without a primary location).
+//Basic = the primary regional unit, Standard = the primary region + unlocked regions. Any other role, or a
+//Basic/Standard user without a primary location, gets an empty zone, so access fails closed.
+//user is the session user (req.user[0]): its role is re-read from the database on every request
+const getAccessZone= async (payload)=>{
+    const {database,user}=payload;
+    const home=await userRepository.getHomeLocation(database,user.id);
+    const zone={all:false,unitIds:[],homeRegionId:home.home_region_id};
+
+    if(COUNTRYWIDE_ROLES.includes(user.role)){
+        zone.all=true;
+    }
+    else if(user.role===ROLES.BASIC && home.home_location_id){
+        zone.unitIds=[home.home_location_id];
+    }
+    else if(user.role===ROLES.STANDARD && home.home_region_id){
+        zone.unitIds=await userRepository.getRegionalUnitsInRegions(database,user.id,home.home_region_id);
+    }
+    return zone;
+}
 
 const getPendingRegistrationRequests= async (payload)=>{
     return await userRepository.getPendingRegistrationRequests(payload.database);
@@ -165,5 +188,5 @@ const uploadProfilePicture= async (payload)=>{
 }
 
 
-export {getProfilePicture,getUserByBusinessName,getUserByUsername,
+export {getAccessZone,getProfilePicture,getUserByBusinessName,getUserByUsername,
                 getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};

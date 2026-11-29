@@ -416,4 +416,24 @@ const updateUserRole=async(database,userId,role)=>{
     }
 }
 
-export {getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+//the user's primary regional unit and the region it sits in; both null while no primary location is set
+const getHomeLocation= async (database,userId)=>{
+    const sql = `SELECT u.home_location_id, home.region_id AS home_region_id
+                 FROM users u LEFT JOIN locations home ON home.location_id = u.home_location_id
+                 WHERE u.user_id=$1`;
+    const {rows} = await database.query(sql,[userId]);
+    return rows[0] ?? {home_location_id:null, home_region_id:null};
+}
+
+//every regional unit in the home region plus in the user's unexpired unlocked regions (locationaccess)
+const getRegionalUnitsInRegions= async (database,userId,homeRegionId)=>{
+    const sql = `SELECT location_id FROM locations
+                 WHERE level='regional_unit' AND (region_id=$2 OR region_id IN (
+                     SELECT region_id FROM locationaccess
+                     WHERE user_id=$1 AND (expires_at IS NULL OR expires_at > now())))
+                 ORDER BY location_id`;
+    const {rows} = await database.query(sql,[userId,homeRegionId]);
+    return rows.map(row=>row.location_id);
+}
+
+export {getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
