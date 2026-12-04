@@ -119,6 +119,16 @@ const getOwnRegistrationRequest= async (payload)=>{
 }
 
 const REGIONAL_UNIT_ID=/^OTA-RU-\d{5}$/;
+const REGION_ID=/^OTA-REG-\d{5}$/;
+
+const parseUserId= (value)=>{
+    const userId= Number(value);
+    if(!Number.isInteger(userId) || userId<1 || userId>2147483647){ //the integer column's range
+        throw new ValidationError("Invalid user", {userId:"A user id is required"});
+    }
+    return userId;
+}
+
 
 //the admin-verified primary regional unit: it must be a real one. area_of_operation becomes the broker's proposed
 //settlement label when the unit is the proposal's, otherwise (corrected, or no proposal) the unit's name, so the
@@ -141,10 +151,7 @@ const resolveHomeLocation= async (database,unitId,proposedLocationId)=>{
 //Pending and declined users get theirs at approval (which would overwrite it), so they're refused here.
 //Users created without a request (by hand) are allowed
 const setHomeLocation= async (payload)=>{
-    const userId= Number(payload.userId);
-    if(!Number.isInteger(userId) || userId<1 || userId>2147483647){ //the integer column's range
-        throw new ValidationError("Invalid user", {userId:"A user id is required"});
-    }
+    const userId= parseUserId(payload.userId);
     const registration= await userRepository.getUserRegistration(payload.database,userId);
     if(!registration){
         throw new NotFoundError("User not found");
@@ -156,6 +163,72 @@ const setHomeLocation= async (payload)=>{
     const result= await userRepository.setHomeLocation(payload.database,userId,homeLocation,payload.admin);
     return {success:true,updated:result.updated,
             message: result.updated ? "Primary location changed" : "Primary location already set to this regional unit"};
+}
+
+//a Standard broker's add-on regions (locationaccess), granted by admins until a payment flow exists.
+//Lists every grant, expired ones included, so the admin sees what lapsed
+const getRegionAccess= async (payload)=>{
+    const userId= parseUserId(payload.userId);
+    const user= await userRepository.getUserForRegionAccess(payload.database,userId);
+    if(!user){
+        throw new NotFoundError("User not found");
+    }
+    const regions= await userRepository.getRegionAccess(payload.database,userId);
+    return {success:true,role:user.role,homeRegionId:user.home_region_id,regions:regions};
+}
+
+//only Standard reads locationaccess (getAccessZone), so grants for other roles would do nothing and are refused.
+//The primary region is refused too: it's already in the zone, and a grant row would silently become a real
+//add-on if the primary unit later moved to another region. Granting an existing region re-grants it
+//(new expiry, granter and time). expiresAt: an ISO date/time in the future, or null/absent for no expiry
+const grantRegionAccess= async (payload)=>{
+    const userId= parseUserId(payload.userId);
+    if(typeof payload.regionId!=="string" || !REGION_ID.test(payload.regionId)){
+        throw new ValidationError("Invalid region", {region_id:"A region id (OTA-REG-…) is required"});
+    }
+    let expiresAt=null;
+    if(payload.expiresAt!==undefined && payload.expiresAt!==null && payload.expiresAt!==""){
+        const date= typeof payload.expiresAt==="string" ? new Date(payload.expiresAt) : null;
+        if(!date || Number.isNaN(date.getTime())){
+            throw new ValidationError("Invalid expiry date", {expires_at:"A valid date is required"});
+        }
+        if(date<=new Date()){
+            throw new ValidationError("Invalid expiry date", {expires_at:"The expiry date must be in the future"});
+        }
+        expiresAt=date;
+    }
+
+    const user= await userRepository.getUserForRegionAccess(payload.database,userId);
+    if(!user){
+        throw new NotFoundError("User not found");
+    }
+    if(user.role!==ROLES.STANDARD){
+        throw new ValidationError("Add-on regions only apply to Standard plan brokers");
+    }
+    const region= await userRepository.getRegion(payload.database,payload.regionId);
+    if(!region){
+        throw new ValidationError("Invalid region", {region_id:"Unknown region"});
+    }
+    if(region.location_id===user.home_region_id){
+        throw new ValidationError("This is the broker's primary region, which their plan already includes", {region_id:"Primary region"});
+    }
+
+    const result= await userRepository.grantRegionAccess(payload.database,userId,region.location_id,expiresAt,payload.admin);
+    return {success:true,created:result.created,
+            message: result.created ? "Region access granted" : "Region access updated"};
+}
+
+//revoking works for any role, so stale grants can always be cleaned up
+const revokeRegionAccess= async (payload)=>{
+    const userId= parseUserId(payload.userId);
+    if(typeof payload.regionId!=="string" || !REGION_ID.test(payload.regionId)){
+        throw new ValidationError("Invalid region", {region_id:"A region id (OTA-REG-…) is required"});
+    }
+    const result= await userRepository.revokeRegionAccess(payload.database,userId,payload.regionId);
+    if(!result.deleted){
+        throw new NotFoundError("The user has no access grant for this region");
+    }
+    return {success:true,message:"Region access revoked"};
 }
 
 //request statuses: 0 pending, 1 approved, 2 declined
@@ -248,4 +321,4 @@ const uploadProfilePicture= async (payload)=>{
 
 
 export {getAccessZone,getProfilePicture,getUserByBusinessName,getUserByUsername,
-                getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,setHomeLocation,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};
+                getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,setHomeLocation,getRegionAccess,grantRegionAccess,revokeRegionAccess,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};

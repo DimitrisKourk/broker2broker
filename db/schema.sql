@@ -152,7 +152,7 @@ CREATE TABLE locationaccess (
     region_level varchar(16) GENERATED ALWAYS AS ('region') STORED,
     granted_by   integer CONSTRAINT locationaccess_granted_by_fk REFERENCES users (user_id),
     granted_at   timestamptz NOT NULL DEFAULT now(),
-    expires_at   timestamptz,  -- null = until the plan ends
+    expires_at   timestamptz,  -- null = no expiry (admin grants; a payment flow may set it from the subscription end)
     PRIMARY KEY (user_id, region_id),
     CONSTRAINT locationaccess_region_fk FOREIGN KEY (region_id, region_level)
         REFERENCES locations (location_id, level)

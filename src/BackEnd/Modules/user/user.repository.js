@@ -497,4 +497,50 @@ const getRegionalUnitsInRegions= async (database,userId,homeRegionId)=>{
     return rows.map(row=>row.location_id);
 }
 
-export {getRegionalUnit,getRequestProposedLocation,getUserRegistration,setHomeLocation,getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+//a user's role and primary region, for granting add-on regions; null for an unknown user
+const getUserForRegionAccess= async (database,userId)=>{
+    const sql = `SELECT u.user_id, u.role, home.region_id AS home_region_id
+                 FROM users u LEFT JOIN locations home ON home.location_id = u.home_location_id
+                 WHERE u.user_id = $1`;
+    const {rows} = await database.query(sql,[userId]);
+    return rows[0] ?? null;
+}
+
+const getRegion= async (database,locationId)=>{
+    const sql = `SELECT location_id, short_name FROM locations WHERE location_id = $1 AND level = 'region'`;
+    const {rows} = await database.query(sql,[locationId]);
+    return rows[0] ?? null;
+}
+
+//every add-on region granted to the user, expired ones included (flagged), with the granting admin's username
+const getRegionAccess= async (database,userId)=>{
+    const sql = `SELECT la.region_id, r.short_name AS region_name, la.granted_at, la.expires_at,
+                        la.granted_by, g.username AS granted_by_username,
+                        (la.expires_at IS NOT NULL AND la.expires_at <= now()) AS expired
+                 FROM locationaccess la
+                 JOIN locations r ON r.location_id = la.region_id
+                 LEFT JOIN users g ON g.user_id = la.granted_by
+                 WHERE la.user_id = $1
+                 ORDER BY normalize_text(r.short_name), r.short_name`;
+    const {rows} = await database.query(sql,[userId]);
+    return rows;
+}
+
+//grants an add-on region, or re-grants it (new expiry, granter and grant time) when the user already has it;
+//expiresAt null = no expiry
+const grantRegionAccess= async (database,userId,regionId,expiresAt,adminId)=>{
+    const sql = `INSERT INTO locationaccess (user_id, region_id, granted_by, granted_at, expires_at)
+                 VALUES ($1, $2, $3, now(), $4)
+                 ON CONFLICT (user_id, region_id)
+                 DO UPDATE SET granted_by = EXCLUDED.granted_by, granted_at = EXCLUDED.granted_at, expires_at = EXCLUDED.expires_at
+                 RETURNING (xmax = 0) AS created`;
+    const {rows} = await database.query(sql,[userId,regionId,adminId,expiresAt]);
+    return {created: rows[0].created};
+}
+
+const revokeRegionAccess= async (database,userId,regionId)=>{
+    const result = await database.query('DELETE FROM locationaccess WHERE user_id = $1 AND region_id = $2',[userId,regionId]);
+    return {deleted: result.rowCount>0};
+}
+
+export {getUserForRegionAccess,getRegion,getRegionAccess,grantRegionAccess,revokeRegionAccess,getRegionalUnit,getRequestProposedLocation,getUserRegistration,setHomeLocation,getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};

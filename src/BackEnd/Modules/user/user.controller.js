@@ -246,6 +246,70 @@ const setHomeLocation =  async (req, res) => {
     }
 };
 
+const getRegionAccess =  async (req, res) => {
+    try{
+        let payload={ database : res.locals.database,
+            userId:req.params.userId
+        };
+        let result = await userService.getRegionAccess(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        if (e instanceof NotFoundError) {
+            return res.status(404).json({success:false,message:e.message});
+        }
+        res.status(500).json({success:false,message:"Error loading the region access"});
+        console.log(e)
+    }
+};
+
+const grantRegionAccess =  async (req, res) => {
+    try{
+        let payload={ database : res.locals.database,
+            admin:req.user[0].id,
+            userId:req.params.userId,
+            regionId:req.body.region_id,
+            expiresAt:req.body.expires_at
+        };
+        let result = await userService.grantRegionAccess(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        if (e instanceof NotFoundError) {
+            return res.status(404).json({success:false,message:e.message});
+        }
+        res.status(500).json({success:false,message:"Error granting the region access"});
+        console.log(e)
+    }
+};
+
+const revokeRegionAccess =  async (req, res) => {
+    try{
+        let payload={ database : res.locals.database,
+            userId:req.params.userId,
+            regionId:req.params.regionId
+        };
+        let result = await userService.revokeRegionAccess(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        if (e instanceof NotFoundError) {
+            return res.status(404).json({success:false,message:e.message});
+        }
+        res.status(500).json({success:false,message:"Error revoking the region access"});
+        console.log(e)
+    }
+};
+
 const createAssociationRequest =  async (req, res) => {
     try{
         let payload={ database : res.locals.database,
@@ -361,4 +425,4 @@ const uploadProfilePicture= async(req,res)=>{
     }
 }
 
-export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,setHomeLocation,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};
+export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,setHomeLocation,getRegionAccess,grantRegionAccess,revokeRegionAccess,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};

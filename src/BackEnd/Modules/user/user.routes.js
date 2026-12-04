@@ -112,6 +112,22 @@ export default function userRouter(data) {
         await userController.setHomeLocation(req, res)
     })
 
+    //a Standard broker's add-on regions (locationaccess), admin-granted until a payment flow exists
+    router.get("/admin/region-access/:userId",isAdmin,async (req,res)=>{
+        res.locals.database=data.db;
+        await userController.getRegionAccess(req, res)
+    })
+
+    router.post("/admin/region-access/:userId",isAdmin,async (req,res)=>{
+        res.locals.database=data.db;
+        await userController.grantRegionAccess(req, res)
+    })
+
+    router.delete("/admin/region-access/:userId/:regionId",isAdmin,async (req,res)=>{
+        res.locals.database=data.db;
+        await userController.revokeRegionAccess(req, res)
+    })
+
     router.get("/association-status/:userId",isActiveMember,async (req,res)=>{
         res.locals.database=data.db;
         await userController.getAssociationStatus(req, res)
