@@ -38,5 +38,12 @@ export default function locationRouter(data) {
         }
     );
 
+    //the 13 regions, for the admin's add-on region picker
+    router.get("/regions",isAdmin,async (req, res) => {
+        res.locals.database = data.db;
+        await locationController.listRegions(req, res);
+        }
+    );
+
     return router;
 }

@@ -75,4 +75,12 @@ const listRegionalUnits= async (database)=>{
     return rows;
 }
 
-export {searchPlaces,listNeighbourhoods,listRegionalUnits}
+const listRegions= async (database)=>{
+    const sql = `SELECT location_id, short_name FROM locations
+                 WHERE level = 'region'
+                 ORDER BY normalize_text(short_name), short_name`;
+    const {rows} = await database.query(sql);
+    return rows;
+}
+
+export {searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions}
