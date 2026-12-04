@@ -9,6 +9,7 @@ function NavBarAdmin() {
                     <ul>
                         <CustomLink to="/admin/home">{t('nav.admin.dashboard')}</CustomLink>
                         <CustomLink to="/admin/registration-requests">{t('nav.admin.registrationRequests')}</CustomLink>
+                        <CustomLink to="/admin/users">{t('nav.admin.users')}</CustomLink>
                     </ul>
                 </nav>
             </div>

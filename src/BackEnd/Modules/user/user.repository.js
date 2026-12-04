@@ -1,12 +1,24 @@
 
 const USER_PUBLIC_COLUMNS = 'user_id,name,surname,business_name,afm,area_of_operation,email,phone_landline,phone_mobile,role,username,profile_image';
 
+//every user for the admin users page, any status: role with its roles-table name, the primary unit and region,
+//the registration request (status and proposed office's unit, both null without one)
 const getAllUsers= async (database)=>{
-    const sql = `SELECT ${USER_PUBLIC_COLUMNS} FROM users`;
+    const sql = `SELECT u.user_id, u.username, u.name, u.surname, u.business_name, u.email,
+                        u.role, ro.role_name,
+                        u.home_location_id, home.short_name AS home_unit_name,
+                        home.region_id AS home_region_id, region.short_name AS home_region_name,
+                        u.home_location_set_at,
+                        req.status AS request_status, proposed.regional_unit_id AS proposed_unit_id
+                 FROM users u
+                 LEFT JOIN roles ro ON ro.role_id = u.role
+                 LEFT JOIN locations home ON home.location_id = u.home_location_id
+                 LEFT JOIN locations region ON region.location_id = home.region_id
+                 LEFT JOIN registrationrequests req ON req.user_id = u.user_id
+                 LEFT JOIN locations proposed ON proposed.location_id = req.proposed_location_id
+                 ORDER BY lower(u.username)`;
     const {rows} = await database.query(sql);
-
     return rows;
-
 }
 
 const getUserByID= async (database,id)=>{

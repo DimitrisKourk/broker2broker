@@ -1,0 +1,18 @@
+.admin-users-filter{
+    width: min(400px, 100%);
+    margin: var(--space-4) 0;
+}
+
+.admin-users-status{
+    display: inline-block;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+}
+.admin-users-status.role-active{ color: var(--color-success); }
+.admin-users-status.role-pending{ color: var(--color-accent); }
+.admin-users-status.role-inactive{ color: var(--color-danger); }
+.admin-users-status.role-admin{ color: var(--color-text-muted); }

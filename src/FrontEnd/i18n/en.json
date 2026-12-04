@@ -10,7 +10,8 @@
         "home": "Home",
         "admin": {
             "dashboard": "Dashboard",
-            "registrationRequests": "Registration Requests"
+            "registrationRequests": "Registration Requests",
+            "users": "Users"
         },
         "profile": {
             "myProfile": "My Profile",
@@ -468,6 +469,45 @@
         "reverseTitle": "Reverse decline?",
         "reverseText": "{{name}}'s request will be approved. Approvals are final and can't be reversed.",
         "requestError": "Error during request: {{error}}",
-        "fetchError": "Error during fetching requests: {{error}}"
+        "fetchError": "Error during fetching requests: {{error}}",
+        "users": {
+            "filterPlaceholder": "Filter by username, name, business or email...",
+            "empty": "No users found",
+            "name": "Name",
+            "status": "Status",
+            "addOnRegions": "Add-on regions",
+            "homeRegion": "Primary region",
+            "unitLabel": "Regional unit",
+            "unitSaved": "Primary unit saved",
+            "unitAtApproval": "The primary unit is set when the registration request is approved.",
+            "noRegions": "No add-on regions",
+            "expired": "Expired",
+            "expiresAt": "Expires {{date}}",
+            "noExpiry": "No expiry",
+            "grantedBy": "granted by {{admin}} on {{date}}",
+            "revoke": "Revoke",
+            "grantRegion": "Grant a region",
+            "selectRegion": "Select a region...",
+            "expiryOptional": "Expires at the end of (optional)",
+            "grantHint": "Unlocks the region's Public listings. Granting a region the broker already has replaces its expiry.",
+            "grant": "Grant",
+            "regionGranted": "Region granted",
+            "regionUpdated": "Region grant updated",
+            "regionRevoked": "Region revoked",
+            "standardOnly": "Add-on regions only apply to Standard plan brokers.",
+            "roles": {
+                "-3": "Declined",
+                "-2": "Restricted",
+                "-1": "No active plan",
+                "0": "Pending approval",
+                "1": "Basic",
+                "2": "Standard",
+                "3": "Unlimited",
+                "4": "Enterprise",
+                "5": "Enterprise associate",
+                "10": "Admin",
+                "69": "Super admin"
+            }
+        }
     }
 }

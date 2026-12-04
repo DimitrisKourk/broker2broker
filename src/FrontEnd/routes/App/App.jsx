@@ -13,6 +13,7 @@ import SiteFooter from '../../components/SiteFooter/SiteFooter.jsx';
 import UserRegister from "../UserRegister/UserRegister";
 import AdminRoute from "../../components/AdminRoute/AdminRoute";
 import RegistrationRequests from "../../components/RegistrationRequests/RegistrationRequests";
+import AdminUsers from "../../components/AdminUsers/AdminUsers";
 import { AdminLayout } from "../Admin/Admin.jsx";
 import AdminDashboard from "../../components/AdminDashboard/AdminDashboard";
 import UnauthorizedArea from "../../components/UnauthorizedArea/UnauthorizedArea";
@@ -96,6 +97,7 @@ function CustomRouter() {
                     <Route path="/admin" element={<AdminLayout />}>
                         <Route path="home" element={<AdminDashboard />} />
                         <Route path="registration-requests" element={<RegistrationRequests />} />
+                        <Route path="users" element={<AdminUsers />} />
                     </Route>
                 </Route>
             </Routes>

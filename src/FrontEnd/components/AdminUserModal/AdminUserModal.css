@@ -1,0 +1,60 @@
+.admin-user-section{
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+.admin-user-section h3{
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.admin-user-note{
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.admin-user-notice{
+    color: var(--color-success);
+}
+
+.admin-user-regions{
+    list-style: none;
+    margin: 0 0 var(--space-3);
+    padding: 0;
+}
+
+.admin-user-regions li{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.admin-user-regions li .registration-request-actions{
+    padding-top: 0;
+}
+
+.admin-user-regions li.expired strong{
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+}
+
+.admin-user-expired{
+    margin-left: var(--space-2);
+    padding: 0 var(--space-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-danger);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+}
+
+.admin-user-grant{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}

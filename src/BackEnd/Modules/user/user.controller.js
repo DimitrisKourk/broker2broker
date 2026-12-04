@@ -8,10 +8,11 @@ const getAllUsers =  async (req, res) => {
         let payload={ database : res.locals.database
         };
         let users = await userService.getAllUsers(payload);
-        res.status(200).json(users);
+        res.status(200).json({success:true,users:users});
     }
     catch (e) {
-        res.status(500).json({success:false,message:e.message});
+        res.status(500).json({success:false,message:"Error listing users"});
+        console.log(e)
     }
 };
 
