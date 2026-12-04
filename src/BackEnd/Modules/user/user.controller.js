@@ -247,6 +247,49 @@ const setHomeLocation =  async (req, res) => {
     }
 };
 
+const setUserRole =  async (req, res) => {
+    try{
+        let payload={ database : res.locals.database,
+            admin:{id:req.user[0].id, role:req.user[0].role},
+            userId:req.params.userId,
+            role:req.body.role
+        };
+        let result = await userService.setUserRole(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        if (e instanceof NotFoundError) {
+            return res.status(404).json({success:false,message:e.message});
+        }
+        res.status(500).json({success:false,message:"Error changing the role"});
+        console.log(e)
+    }
+};
+
+const updateUserDetails =  async (req, res) => {
+    try{
+        let payload={ database : res.locals.database,
+            userId:req.params.userId,
+            details:req.body
+        };
+        let result = await userService.updateUserDetails(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        if (e instanceof NotFoundError) {
+            return res.status(404).json({success:false,message:e.message});
+        }
+        res.status(500).json({success:false,message:"Error saving the user details"});
+        console.log(e)
+    }
+};
+
 const getRegionAccess =  async (req, res) => {
     try{
         let payload={ database : res.locals.database,
@@ -426,4 +469,4 @@ const uploadProfilePicture= async(req,res)=>{
     }
 }
 
-export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,setHomeLocation,getRegionAccess,grantRegionAccess,revokeRegionAccess,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};
+export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,setHomeLocation,setUserRole,updateUserDetails,getRegionAccess,grantRegionAccess,revokeRegionAccess,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};

@@ -5,12 +5,18 @@ import CloseWindowX from "../CloseWindowX/CloseWindow";
 import RegionalUnitSelect from "../RegionalUnitSelect/RegionalUnitSelect";
 import { apiFetch } from "../../utils/apiClient";
 import { formatDateTime } from "../../utils/formatDate";
-import { roleGroup } from "../../utils/roles";
+import { roleGroup, ROLES } from "../../utils/roles";
+import { useAuth } from "../AuthContext/AuthContext";
 import '../RegistrationRequestDetailsModal/RegistrationRequestDetailsModal.css'
 import '../AdminUsers/AdminUsers.css'
 import './AdminUserModal.css'
 
 const STANDARD_ROLE=2; //only Standard's zone reads add-on regions, so the server refuses grants for other roles
+//the roles the server lets an admin set (setUserRole in user.service.js); a super admin may also set Admin
+const ASSIGNABLE_ROLES=[-2,-1,1,2,3];
+//contact and business details an admin may edit, labelled register.fields.<field>; username isn't editable
+const EDITABLE_DETAILS=['name','surname','business_name','afm','email','phone_mobile','phone_landline'];
+const pickDetails= (user)=> Object.fromEntries(EDITABLE_DETAILS.map(field=>[field, user[field] ?? ""]));
 
 //the picked day as the end of that day in Greek winter time, so a grant never lapses before the chosen day is over
 //(in summer it runs to 00:59 the next morning)
@@ -21,10 +27,16 @@ const today= ()=> {
     return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 };
 
-//one user's primary regional unit (editable) and add-on regions (listed, granted, revoked), for the admin users page.
-//onChanged reloads the users list after a change
+//one user for the admin users page: details and role (editable), primary regional unit (editable) and add-on regions
+//(listed, granted, revoked). onChanged reloads the users list after a change, which refreshes `user`
 function AdminUserModal({user, onClose, onChanged}) {
     const { t } = useTranslation();
+    const auth=useAuth();
+    const [editingDetails,setEditingDetails]=useState(false);
+    const [details,setDetails]=useState(()=>pickDetails(user));
+    const [fieldErrors,setFieldErrors]=useState({});
+    const [roleValue,setRoleValue]=useState(user.role);
+    const [confirmingRoleChange,setConfirmingRoleChange]=useState(false);
     const [homeUnitId,setHomeUnitId]=useState(user.home_location_id ?? "");
     const [confirmingUnitChange,setConfirmingUnitChange]=useState(false);
     const [access,setAccess]=useState(null); //{homeRegionId, regions} from the server
@@ -40,6 +52,19 @@ function AdminUserModal({user, onClose, onChanged}) {
     const currentUnitId= user.home_location_id ?? "";
     const unitChanged= homeUnitId!==currentUnitId;
     const isStandard= user.role===STANDARD_ROLE;
+
+    //mirrors the server's role rules, so the control is only offered when a change can succeed
+    const myRole= auth.user?.role;
+    const assignableRoles= myRole===ROLES.SUPER_ADMIN ? [...ASSIGNABLE_ROLES,ROLES.ADMIN] : ASSIGNABLE_ROLES;
+    const roleLockReason=
+        user.user_id===auth.user?.user_id ? 'admin.users.roleLockedSelf'
+        : user.role===ROLES.SUPER_ADMIN ? 'admin.users.roleLockedSuperAdmin'
+        : user.role===ROLES.ADMIN && myRole!==ROLES.SUPER_ADMIN ? 'admin.users.roleLockedAdmin'
+        : (user.request_status===0 || user.request_status===2 || user.role===0 || user.role===-3) ? 'admin.users.roleLockedRequest'
+        : null;
+    //a current role that can't be set here (e.g. Enterprise) is still shown as the selected option
+    const roleOptions= assignableRoles.includes(user.role) ? assignableRoles : [user.role,...assignableRoles];
+    const roleLabel= (role)=> t(`admin.users.roles.${role}`, {defaultValue: role===user.role ? (user.role_name ?? String(role)) : String(role)});
 
     const loadAccess= useCallback(()=>{
         return apiFetch(`/api/user/admin/region-access/${user.user_id}`)
@@ -65,9 +90,11 @@ function AdminUserModal({user, onClose, onChanged}) {
         return apiFetch(path,options)
         .then(res=>{
             if(!res.success){
-                setError(Object.values(res.errors ?? {})[0] ?? res.message ?? t('common.somethingWrong'));
+                setFieldErrors(res.errors ?? {});
+                setError(res.message ?? t('common.somethingWrong'));
                 return false;
             }
+            setFieldErrors({});
             setNotice(successNotice(res));
             return Promise.all([loadAccess(),onChanged()]).then(()=>true);
         })
@@ -83,6 +110,28 @@ function AdminUserModal({user, onClose, onChanged}) {
         submit(`/api/user/admin/home-location/${user.user_id}`,
             {method:"PUT", json:{home_location_id: homeUnitId}},
             ()=>t('admin.users.unitSaved'));
+    }
+
+    const handleRoleChange= ()=>{
+        setConfirmingRoleChange(false);
+        submit(`/api/user/admin/role/${user.user_id}`,
+            {method:"PUT", json:{role: roleValue}},
+            ()=>t('admin.users.roleSaved'));
+    }
+
+    const startEditingDetails= ()=>{
+        setDetails(pickDetails(user));
+        setFieldErrors({});
+        setError(null);
+        setNotice(null);
+        setEditingDetails(true);
+    }
+
+    const handleSaveDetails= ()=>{
+        submit(`/api/user/admin/details/${user.user_id}`,
+            {method:"PUT", json:details},
+            ()=>t('admin.users.detailsSaved'))
+        .then(ok=>{ if(ok) setEditingDetails(false); });
     }
 
     const handleGrant= ()=>{
@@ -115,18 +164,55 @@ function AdminUserModal({user, onClose, onChanged}) {
                     {t(`admin.users.roles.${user.role}`, {defaultValue: user.role_name ?? String(user.role)})}
                 </span>
 
-                <dl className="registration-request-fields">
-                    <div><dt>{t('common.username')}</dt><dd>{user.username}</dd></div>
-                    <div><dt>{t('admin.business')}</dt><dd>{user.business_name || '—'}</dd></div>
-                    <div><dt>{t('register.fields.email')}</dt><dd>{user.email || '—'}</dd></div>
-                    <div>
-                        <dt>{t('admin.users.homeRegion')}</dt>
-                        <dd>{user.home_region_name ? `Περιφέρεια ${user.home_region_name}` : '—'}</dd>
+                <section className="admin-user-section">
+                    <h3>{t('admin.users.details')}</h3>
+                    <dl className="registration-request-fields">
+                        <div><dt>{t('common.username')}</dt><dd>{user.username}</dd></div>
+                        <div><dt>{t('register.fields.area_of_operation')}</dt><dd>{user.area_of_operation || '—'}</dd></div>
+                        {EDITABLE_DETAILS.map(field=>(
+                            <div key={field}>
+                                <dt>{editingDetails
+                                    ? <label htmlFor={`admin-user-${field}`}>{t(`register.fields.${field}`)}</label>
+                                    : t(`register.fields.${field}`)}</dt>
+                                <dd>{editingDetails ? <>
+                                    <input id={`admin-user-${field}`} className="admin-user-input" value={details[field]}
+                                           disabled={submitting} aria-invalid={!!fieldErrors[field]}
+                                           onChange={e=>setDetails({...details, [field]: e.target.value})}/>
+                                    {fieldErrors[field] && <span className="admin-user-field-error">{fieldErrors[field]}</span>}
+                                </> : (user[field] || '—')}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <div className="registration-request-actions">
+                        {editingDetails ? <>
+                            <button disabled={submitting} onClick={()=>{setEditingDetails(false); setFieldErrors({}); setError(null);}}>{t('common.cancel')}</button>
+                            <button className="approve" disabled={submitting} onClick={handleSaveDetails}>{t('admin.users.saveDetails')}</button>
+                        </> : <button disabled={submitting} onClick={startEditingDetails}>{t('admin.users.editDetails')}</button>}
                     </div>
-                </dl>
+                </section>
+
+                <section className="admin-user-section">
+                    <h3>{t('admin.users.role')}</h3>
+                    {roleLockReason ? (
+                        <p className="admin-user-note">{roleLabel(user.role)}. {t(roleLockReason)}</p>
+                    ) : <>
+                        <select aria-label={t('admin.users.role')} value={roleValue} disabled={submitting}
+                                onChange={e=>setRoleValue(Number(e.target.value))}>
+                            {roleOptions.map(role=>
+                                <option key={role} value={role} disabled={!assignableRoles.includes(role)}>{roleLabel(role)}</option>)}
+                        </select>
+                        <span className="regional-unit-select-hint">{t('admin.users.roleHint')}</span>
+                        <div className="registration-request-actions">
+                            <button className="approve" disabled={submitting || roleValue===user.role}
+                                    onClick={()=>setConfirmingRoleChange(true)}>{t('admin.users.saveRole')}</button>
+                        </div>
+                    </>}
+                </section>
 
                 <section className="admin-user-section">
                     <h3>{t('admin.homeUnit')}</h3>
+                    {user.home_region_name &&
+                        <p className="admin-user-note">{t('admin.users.homeRegion')}: Περιφέρεια {user.home_region_name}</p>}
                     {canEditUnit ? <>
                         <RegionalUnitSelect id="admin-user-home-unit" label={t('admin.users.unitLabel')}
                             value={homeUnitId} onChange={setHomeUnitId} disabled={submitting}
@@ -192,6 +278,16 @@ function AdminUserModal({user, onClose, onChanged}) {
                 {error && <p className="registration-request-error">{error}</p>}
                 {notice && <p className="admin-user-notice">{notice}</p>}
             </div>
+
+            {/* the role is the plan, which decides which properties the broker can see */}
+            <Modal isOpen={confirmingRoleChange} modalStyle="registration-request-modal registration-request-confirm">
+                <h3>{t('admin.users.changeRoleTitle')}</h3>
+                <p>{t('admin.users.changeRoleText', {name: `${user.name} ${user.surname}`, from: roleLabel(user.role), to: roleLabel(roleValue)})}</p>
+                <div className="registration-request-actions">
+                    <button onClick={()=>setConfirmingRoleChange(false)}>{t('common.cancel')}</button>
+                    <button className="approve" onClick={handleRoleChange}>{t('admin.users.saveRole')}</button>
+                </div>
+            </Modal>
 
             {/* the primary unit decides which properties the broker can see */}
             <Modal isOpen={confirmingUnitChange} modalStyle="registration-request-modal registration-request-confirm">

@@ -112,6 +112,18 @@ export default function userRouter(data) {
         await userController.setHomeLocation(req, res)
     })
 
+    //a user's role (their plan); which roles an admin may set is decided in the service
+    router.put("/admin/role/:userId",isAdmin,async (req,res)=>{
+        res.locals.database=data.db;
+        await userController.setUserRole(req, res)
+    })
+
+    //a user's contact and business details; username, password and area_of_operation aren't editable
+    router.put("/admin/details/:userId",isAdmin,async (req,res)=>{
+        res.locals.database=data.db;
+        await userController.updateUserDetails(req, res)
+    })
+
     //a Standard broker's add-on regions (locationaccess), admin-granted until a payment flow exists
     router.get("/admin/region-access/:userId",isAdmin,async (req,res)=>{
         res.locals.database=data.db;

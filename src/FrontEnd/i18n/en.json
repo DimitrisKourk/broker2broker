@@ -507,7 +507,21 @@
                 "5": "Enterprise associate",
                 "10": "Admin",
                 "69": "Super admin"
-            }
+            },
+            "details": "Details",
+            "editDetails": "Edit details",
+            "saveDetails": "Save details",
+            "detailsSaved": "Details saved",
+            "role": "Plan / role",
+            "saveRole": "Save role",
+            "roleSaved": "Role saved",
+            "roleHint": "The role is the plan: it decides which properties the user can see, starting with their next request.",
+            "roleLockedSelf": "You can't change your own role.",
+            "roleLockedSuperAdmin": "A super admin's role can't be changed here.",
+            "roleLockedAdmin": "Only a super admin can change an admin's role.",
+            "roleLockedRequest": "Approve or decline the registration request first.",
+            "changeRoleTitle": "Change role?",
+            "changeRoleText": "{{name}} goes from {{from}} to {{to}}. This changes which properties they can see straight away."
         }
     }
 }

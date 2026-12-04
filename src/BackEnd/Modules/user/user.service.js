@@ -3,7 +3,7 @@
 import * as userRepository from './user.repository.js';
 
 import bcrypt from 'bcrypt';
-import { validateRegistration } from '../../../Shared/registrationValidation.js';
+import { validateRegistration, isValidField, REGISTRATION_RULES } from '../../../Shared/registrationValidation.js';
 import { ValidationError } from '../../utils/validationError.js';
 import { NotFoundError } from '../../utils/notFoundError.js';
 import { buildLabel } from '../../utils/locationLabel.js';
@@ -165,6 +165,72 @@ const setHomeLocation= async (payload)=>{
             message: result.updated ? "Primary location changed" : "Primary location already set to this regional unit"};
 }
 
+//roles an admin may set from the users page. Pending (0) and declined (-3) belong to the registration
+//approve/decline flow, and Enterprise (4/5) is parked until its employee access controls exist.
+//Only a super admin may make a user an admin or remove one
+const ADMIN_ASSIGNABLE_ROLES=[ROLES.RESTRICTED,ROLES.NO_PLAN,ROLES.BASIC,ROLES.STANDARD,ROLES.UNLIMITED];
+const SUPER_ADMIN_ASSIGNABLE_ROLES=[...ADMIN_ASSIGNABLE_ROLES,ROLES.ADMIN];
+
+//an admin's change of a user's role (their plan). admin is the session user ({id, role}).
+//Refused: the admin's own role, a super admin's, an admin's unless by a super admin, and users whose request is
+//pending or declined (approve or decline it first). Add-on region grants are kept, inert outside Standard
+const setUserRole= async (payload)=>{
+    const userId= parseUserId(payload.userId);
+    const {admin}=payload;
+    const assignable= admin.role===ROLES.SUPER_ADMIN ? SUPER_ADMIN_ASSIGNABLE_ROLES : ADMIN_ASSIGNABLE_ROLES;
+    if(!Number.isInteger(payload.role) || !assignable.includes(payload.role)){
+        throw new ValidationError("This role can't be set here", {role:"Not an assignable role"});
+    }
+    if(userId===admin.id){
+        throw new ValidationError("You can't change your own role");
+    }
+    const user= await userRepository.getUserForRoleChange(payload.database,userId);
+    if(!user){
+        throw new NotFoundError("User not found");
+    }
+    if(user.role===ROLES.SUPER_ADMIN){
+        throw new ValidationError("A super admin's role can't be changed here");
+    }
+    if(user.role===ROLES.ADMIN && admin.role!==ROLES.SUPER_ADMIN){
+        throw new ValidationError("Only a super admin can change an admin's role");
+    }
+    if(user.request_status===0 || user.request_status===2 || user.role===ROLES.PENDING || user.role===ROLES.DECLINED){
+        throw new ValidationError("The registration isn't approved; approve or decline the request first");
+    }
+    const result= await userRepository.setUserRole(payload.database,userId,payload.role);
+    return {success:true,updated:result.updated,
+            message: result.updated ? "Role changed" : "The user already has this role"};
+}
+
+//the details an admin may edit, checked with the registration rules. Username (the login), password and
+//area_of_operation (written from the primary unit) aren't editable
+const EDITABLE_DETAILS=['name','surname','business_name','afm','email','phone_mobile','phone_landline'];
+
+const updateUserDetails= async (payload)=>{
+    const userId= parseUserId(payload.userId);
+    const details={};
+    const errors={};
+    for(const field of EDITABLE_DETAILS){
+        const value= typeof payload.details?.[field]==="string" ? payload.details[field].trim() : payload.details?.[field];
+        if(!isValidField(field,value)){
+            errors[field]=REGISTRATION_RULES[field].message;
+        }
+        details[field]=value;
+    }
+    if(Object.keys(errors).length){
+        throw new ValidationError("Invalid user details", errors);
+    }
+    //phones may be typed with +30; stored as their 10 digits, like at registration
+    details.phone_mobile=details.phone_mobile.replace(/^\+30/,"");
+    details.phone_landline=details.phone_landline.replace(/^\+30/,"");
+
+    const result= await userRepository.updateUserDetails(payload.database,userId,details);
+    if(!result.found){
+        throw new NotFoundError("User not found");
+    }
+    return {success:true,message:"User details saved"};
+}
+
 //a Standard broker's add-on regions (locationaccess), granted by admins until a payment flow exists.
 //Lists every grant, expired ones included, so the admin sees what lapsed
 const getRegionAccess= async (payload)=>{
@@ -321,4 +387,4 @@ const uploadProfilePicture= async (payload)=>{
 
 
 export {getAccessZone,getProfilePicture,getUserByBusinessName,getUserByUsername,
-                getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,setHomeLocation,getRegionAccess,grantRegionAccess,revokeRegionAccess,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};
+                getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,setHomeLocation,setUserRole,updateUserDetails,getRegionAccess,grantRegionAccess,revokeRegionAccess,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};

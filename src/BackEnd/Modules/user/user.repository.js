@@ -4,7 +4,8 @@ const USER_PUBLIC_COLUMNS = 'user_id,name,surname,business_name,afm,area_of_oper
 //every user for the admin users page, any status: role with its roles-table name, the primary unit and region,
 //the registration request (status and proposed office's unit, both null without one)
 const getAllUsers= async (database)=>{
-    const sql = `SELECT u.user_id, u.username, u.name, u.surname, u.business_name, u.email,
+    const sql = `SELECT u.user_id, u.username, u.name, u.surname, u.business_name, u.afm, u.email,
+                        u.phone_mobile, u.phone_landline, u.area_of_operation,
                         u.role, ro.role_name,
                         u.home_location_id, home.short_name AS home_unit_name,
                         home.region_id AS home_region_id, region.short_name AS home_region_name,
@@ -518,6 +519,30 @@ const getUserForRegionAccess= async (database,userId)=>{
     return rows[0] ?? null;
 }
 
+//a user's role and registration request status (null without a request), for an admin's role change; null for an unknown user
+const getUserForRoleChange= async (database,userId)=>{
+    const sql = `SELECT u.user_id, u.role, r.status AS request_status
+                 FROM users u LEFT JOIN registrationrequests r ON r.user_id = u.user_id
+                 WHERE u.user_id = $1`;
+    const {rows} = await database.query(sql,[userId]);
+    return rows[0] ?? null;
+}
+
+//an admin's change of a user's role (the plan); a no-op (updated false) when it's already that role
+const setUserRole= async (database,userId,role)=>{
+    const result = await database.query('UPDATE users SET role=$2 WHERE user_id=$1 AND role IS DISTINCT FROM $2',[userId,role]);
+    return {updated: result.rowCount>0};
+}
+
+//an admin's edit of a user's contact and business details (already validated); found false for an unknown user
+const updateUserDetails= async (database,userId,details)=>{
+    const sql = `UPDATE users SET name=$2, surname=$3, business_name=$4, afm=$5, email=$6, phone_mobile=$7, phone_landline=$8
+                 WHERE user_id=$1`;
+    const result = await database.query(sql,[userId,details.name,details.surname,details.business_name,details.afm,
+                                             details.email,details.phone_mobile,details.phone_landline]);
+    return {found: result.rowCount>0};
+}
+
 const getRegion= async (database,locationId)=>{
     const sql = `SELECT location_id, short_name FROM locations WHERE location_id = $1 AND level = 'region'`;
     const {rows} = await database.query(sql,[locationId]);
@@ -555,4 +580,4 @@ const revokeRegionAccess= async (database,userId,regionId)=>{
     return {deleted: result.rowCount>0};
 }
 
-export {getUserForRegionAccess,getRegion,getRegionAccess,grantRegionAccess,revokeRegionAccess,getRegionalUnit,getRequestProposedLocation,getUserRegistration,setHomeLocation,getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+export {getUserForRoleChange,setUserRole,updateUserDetails,getUserForRegionAccess,getRegion,getRegionAccess,grantRegionAccess,revokeRegionAccess,getRegionalUnit,getRequestProposedLocation,getUserRegistration,setHomeLocation,getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};

@@ -58,3 +58,13 @@
     flex-direction: column;
     gap: var(--space-1);
 }
+
+.admin-user-input{
+    width: 100%;
+}
+
+.admin-user-field-error{
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-danger);
+}
