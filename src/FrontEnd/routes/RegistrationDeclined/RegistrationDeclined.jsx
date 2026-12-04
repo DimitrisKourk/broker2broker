@@ -2,10 +2,9 @@ import {useEffect, useState} from "react";
 import { useTranslation } from "react-i18next"
 import {useAuth} from "../../components/AuthContext/AuthContext";
 import {apiFetch} from "../../utils/apiClient";
+import {CONTACT_EMAIL} from "../../utils/contact";
 import '../UserLogin/UserLogin.css'
 import './RegistrationDeclined.css'
-
-const CONTACT_EMAIL="contact@broker2broker.gr";
 
 //shown to role -3 users - an admin declined their registration request
 function RegistrationDeclinedPage() {

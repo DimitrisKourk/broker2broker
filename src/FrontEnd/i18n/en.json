@@ -537,6 +537,8 @@
         "noUnlockedRegions": "No unlocked regions",
         "expires": "expires {{date}}",
         "noExpiry": "no expiry",
-        "loadError": "Could not load your plan details"
+        "loadError": "Could not load your plan details",
+        "changeUnit": "Your primary regional unit is verified by our team. To change it, contact us at",
+        "primaryUnitLabel": "Primary regional unit: {{unit}}"
     }
 }

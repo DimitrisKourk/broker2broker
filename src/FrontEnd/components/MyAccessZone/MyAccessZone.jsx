@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next"
 import { apiFetch } from "../../utils/apiClient";
 import { formatDateTime } from "../../utils/formatDate";
+import PrimaryUnitChangeNote from "../PrimaryUnitChangeNote/PrimaryUnitChangeNote";
 import './MyAccessZone.css'
 
 //read-only: the logged-in broker's plan, primary regional unit and the properties it lets them see, plus their
@@ -64,6 +65,8 @@ function MyAccessZone() {
                             ))}
                         </ul>}
                 </section>}
+
+            <PrimaryUnitChangeNote/>
         </div>
     )
 }

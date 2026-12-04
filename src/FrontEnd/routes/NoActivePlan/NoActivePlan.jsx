@@ -2,10 +2,9 @@ import {useEffect, useState} from "react";
 import { useTranslation } from "react-i18next"
 import {useAuth} from "../../components/AuthContext/AuthContext";
 import {apiFetch} from "../../utils/apiClient";
+import {CONTACT_EMAIL} from "../../utils/contact";
 import SubscriptionPlans from "../../components/SubscriptionPlans/SubscriptionPlans";
 import './NoActivePlan.css'
-
-const CONTACT_EMAIL="contact@broker2broker.gr";
 
 //shown to role -1 users - approved but never subscribed, or their plan has lapsed
 function NoActivePlanPage() {
