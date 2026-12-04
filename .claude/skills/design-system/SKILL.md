@@ -51,8 +51,13 @@ colour comes from `background-color` (a token), so the same tile works in any
 palette.
 
 - Tiles live in `src/FrontEnd/assets/dither/` at fixed densities:
-  `bayer-25.svg`, `bayer-50.svg`, `bayer-75.svg` (% of pixels on).
-  Add a density only when an existing one can't do the job.
+  `bayer-25.svg`, `bayer-50.svg`, `bayer-75.svg` (% of pixels on), for bands,
+  placeholders and skeletons.
+- **Large background fields (heroes): `sparse-16.svg`**, one dot per 16×16 tile
+  (`mask-size: var(--dither-cell-16)`). The landing hero uses it for both the navy
+  field and the one-tile-tall orange strip. Large fields stay this quiet: no
+  denser edges or vignettes on top.
+- Add a density only when an existing one can't do the job.
 - Layer it on a pseudo-element so the dither never touches the content box:
 
   ```css
@@ -84,7 +89,8 @@ layer `var(--color-accent)`. Size each art pixel as a whole multiple of
 
 ### Scale
 - Tokens in `src/index.css`: `--dither-dot: 2px` (one Bayer pixel) and
-  `--dither-cell: calc(var(--dither-dot) * 4)` (one 4×4 tile).
+  `--dither-cell: calc(var(--dither-dot) * 4)` (one 4×4 tile), plus
+  `--dither-cell-16: calc(var(--dither-dot) * 16)` for the sparse tile.
 - `--dither-dot` becomes 3px from the large breakpoint (≥1200px) up; the
   override lives in `src/index.css`, so components never set dot sizes themselves.
 - Bayer thresholds nest (every pixel on at 25% is also on at 50%), so stacking

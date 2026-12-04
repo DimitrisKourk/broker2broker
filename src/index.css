@@ -39,6 +39,8 @@
   /* dithering - one dot is one Bayer pixel, one cell is one 4x4 tile; whole pixels only */
   --dither-dot: 2px;
   --dither-cell: calc(var(--dither-dot) * 4);
+  /* one 16x16 sparse tile (sparse-16.svg) - a single dot per tile for large, quiet fields */
+  --dither-cell-16: calc(var(--dither-dot) * 16);
 
   color-scheme: dark;
   font-family: var(--font-family);
