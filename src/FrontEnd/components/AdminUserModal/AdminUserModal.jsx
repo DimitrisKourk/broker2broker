@@ -64,7 +64,7 @@ function AdminUserModal({user, onClose, onChanged}) {
         : null;
     //a current role that can't be set here (e.g. Enterprise) is still shown as the selected option
     const roleOptions= assignableRoles.includes(user.role) ? assignableRoles : [user.role,...assignableRoles];
-    const roleLabel= (role)=> t(`admin.users.roles.${role}`, {defaultValue: role===user.role ? (user.role_name ?? String(role)) : String(role)});
+    const roleLabel= (role)=> t(`roles.${role}`, {defaultValue: role===user.role ? (user.role_name ?? String(role)) : String(role)});
 
     const loadAccess= useCallback(()=>{
         return apiFetch(`/api/user/admin/region-access/${user.user_id}`)
@@ -161,7 +161,7 @@ function AdminUserModal({user, onClose, onChanged}) {
             <div className="registration-request-content">
                 <h2>{user.name} {user.surname}</h2>
                 <span className={`admin-users-status role-${roleGroup(user.role)}`}>
-                    {t(`admin.users.roles.${user.role}`, {defaultValue: user.role_name ?? String(user.role)})}
+                    {t(`roles.${user.role}`, {defaultValue: user.role_name ?? String(user.role)})}
                 </span>
 
                 <section className="admin-user-section">

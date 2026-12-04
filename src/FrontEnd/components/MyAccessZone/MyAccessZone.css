@@ -1,0 +1,58 @@
+.my-access-zone{
+    width: 100%;
+    max-width: 640px;
+    padding: var(--space-4);
+    color: var(--color-text);
+}
+
+.my-access-zone h2{
+    margin: 0 0 var(--space-3);
+}
+
+.my-access-zone h3{
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.my-access-zone-fields{
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+}
+
+.my-access-zone-fields dt{
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.my-access-zone-fields dd{
+    margin: 0;
+}
+
+.my-access-zone-scope{
+    margin: var(--space-4) 0 0;
+    padding: var(--space-3);
+    border-left: 3px solid var(--color-accent);
+    background-color: var(--color-bg-elevated-2);
+    border-radius: var(--radius-sm);
+}
+
+.my-access-zone-regions{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.my-access-zone-regions li{
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.my-access-zone-muted{
+    color: var(--color-text-muted);
+}
+
+.my-access-zone-error{
+    color: var(--color-danger);
+}

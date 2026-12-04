@@ -73,6 +73,13 @@ export default function userRouter(data) {
         await userController.checkSubscription(req, res)
     });
 
+    //read-only: the session user's own primary unit and plan coverage; no user id is taken, and nothing here
+    //writes home_location_id (admins set it)
+    router.get("/my-access-zone",isAuthenticated, async (req,res)=> {
+        res.locals.database = data.db;
+        await userController.getOwnAccessZone(req, res)
+    });
+
     //isAuthenticated only - pending/declined users need it, and it's scoped to the session user's own request
     router.get("/registration-status",isAuthenticated, async (req,res)=> {
         res.locals.database = data.db;

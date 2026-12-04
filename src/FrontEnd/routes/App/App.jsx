@@ -14,6 +14,7 @@ import UserRegister from "../UserRegister/UserRegister";
 import AdminRoute from "../../components/AdminRoute/AdminRoute";
 import RegistrationRequests from "../../components/RegistrationRequests/RegistrationRequests";
 import AdminUsers from "../../components/AdminUsers/AdminUsers";
+import MyAccessZone from "../../components/MyAccessZone/MyAccessZone";
 import { AdminLayout } from "../Admin/Admin.jsx";
 import AdminDashboard from "../../components/AdminDashboard/AdminDashboard";
 import UnauthorizedArea from "../../components/UnauthorizedArea/UnauthorizedArea";
@@ -86,7 +87,7 @@ function CustomRouter() {
                         <Route index element={<MyProfilePage/>}/>
                         <Route path="dashboard" element={<div>{t('placeholders.dashboard')}</div>}/>
                         <Route path="associates" element={<Associates/>}/>
-                        <Route path="subscription" element={<div>{t('placeholders.subscription')}</div>}/>
+                        <Route path="subscription" element={<MyAccessZone/>}/>
                         
                     </Route> 
                     <Route path="/profile/:user" element={<UserProfile />}>

@@ -104,6 +104,27 @@ const getAccessZone= async (payload)=>{
     return zone;
 }
 
+//the session user's own plan coverage, read-only, for their profile: what getAccessZone gives them, with names.
+//scope: country (whole country), region (Standard: primary region + add-ons), unit (Basic), none (empty zone).
+//Add-on regions are listed for Standard only (the only plan they apply to), unexpired, without who granted them
+const getOwnAccessZone= async (payload)=>{
+    const {database,user}=payload;
+    const zone= await getAccessZone({database,user});
+    const home= await userRepository.getHomeLocationNames(database,user.id);
+    const scope= zone.all ? 'country'
+        : !zone.unitIds.length ? 'none'
+        : user.role===ROLES.STANDARD ? 'region' : 'unit';
+    const addOnRegions= scope==='region'
+        ? (await userRepository.getRegionAccess(database,user.id))
+            .filter(grant=>!grant.expired)
+            .map(grant=>({id:grant.region_id, name:grant.region_name, expires_at:grant.expires_at}))
+        : [];
+    return {success:true, role:user.role, scope,
+            primaryUnit: home.unit_id ? {id:home.unit_id, name:home.unit_name} : null,
+            primaryRegion: home.region_id ? {id:home.region_id, name:home.region_name} : null,
+            addOnRegions};
+}
+
 const getPendingRegistrationRequests= async (payload)=>{
     return await userRepository.getPendingRegistrationRequests(payload.database);
 }
@@ -386,5 +407,5 @@ const uploadProfilePicture= async (payload)=>{
 }
 
 
-export {getAccessZone,getProfilePicture,getUserByBusinessName,getUserByUsername,
+export {getAccessZone,getOwnAccessZone,getProfilePicture,getUserByBusinessName,getUserByUsername,
                 getAllUsers, validateRegistrationData, createUser,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,setHomeLocation,setUserRole,updateUserDetails,getRegionAccess,grantRegionAccess,revokeRegionAccess,declineRegistrationRequest,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture};

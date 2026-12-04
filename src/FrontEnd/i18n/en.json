@@ -179,8 +179,7 @@
     "placeholders": {
         "restricted": "You are restricted",
         "propertyAlert": "Property alert",
-        "dashboard": "Dashboard",
-        "subscription": "Subscription"
+        "dashboard": "Dashboard"
     },
     "home": {
         "pendingBanner": "Your registration is pending admin approval. You'll get full access once it's reviewed.",
@@ -423,6 +422,19 @@
         "noDescription": "There is no description set for this property.",
         "detailsCaption": "Property Details"
     },
+    "roles": {
+        "-3": "Declined",
+        "-2": "Restricted",
+        "-1": "No active plan",
+        "0": "Pending approval",
+        "1": "Basic",
+        "2": "Standard",
+        "3": "Unlimited",
+        "4": "Enterprise",
+        "5": "Enterprise associate",
+        "10": "Admin",
+        "69": "Super admin"
+    },
     "admin": {
         "dashboardTitle": "Admin Dashboard",
         "tabs": {
@@ -494,19 +506,6 @@
             "regionUpdated": "Region grant updated",
             "regionRevoked": "Region revoked",
             "standardOnly": "Add-on regions only apply to Standard plan brokers.",
-            "roles": {
-                "-3": "Declined",
-                "-2": "Restricted",
-                "-1": "No active plan",
-                "0": "Pending approval",
-                "1": "Basic",
-                "2": "Standard",
-                "3": "Unlimited",
-                "4": "Enterprise",
-                "5": "Enterprise associate",
-                "10": "Admin",
-                "69": "Super admin"
-            },
             "details": "Details",
             "editDetails": "Edit details",
             "saveDetails": "Save details",
@@ -522,5 +521,22 @@
             "changeRoleTitle": "Change role?",
             "changeRoleText": "{{name}} goes from {{from}} to {{to}}. This changes which properties they can see straight away."
         }
+    },
+    "myPlan": {
+        "title": "My plan & area",
+        "plan": "Plan",
+        "primaryUnit": "Primary regional unit",
+        "notSet": "Not set yet",
+        "scope": {
+            "unit": "You see properties in Π.Ε. {{unit}}.",
+            "region": "You see properties in Περιφέρεια {{region}}, plus any regions you have unlocked.",
+            "country": "You see properties across all of Greece.",
+            "none": "You don't have an access zone yet, so no properties from other brokers are shown."
+        },
+        "unlockedRegions": "Unlocked regions",
+        "noUnlockedRegions": "No unlocked regions",
+        "expires": "expires {{date}}",
+        "noExpiry": "no expiry",
+        "loadError": "Could not load your plan details"
     }
 }

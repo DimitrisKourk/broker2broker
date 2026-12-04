@@ -290,6 +290,19 @@ const updateUserDetails =  async (req, res) => {
     }
 };
 
+//the session user's own plan coverage; takes no user id, so it can only ever read the caller's
+const getOwnAccessZone =  async (req, res) => {
+    try{
+        let result = await userService.getOwnAccessZone({database:res.locals.database,
+            user:{id:req.user[0].id, role:req.user[0].role}});
+        res.status(200).json(result);
+    }
+    catch (e) {
+        res.status(500).json({success:false,message:"Error loading your access zone"});
+        console.log(e)
+    }
+};
+
 const getRegionAccess =  async (req, res) => {
     try{
         let payload={ database : res.locals.database,
@@ -469,4 +482,4 @@ const uploadProfilePicture= async(req,res)=>{
     }
 }
 
-export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,setHomeLocation,setUserRole,updateUserDetails,getRegionAccess,grantRegionAccess,revokeRegionAccess,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};
+export {getProfilePicture,uploadProfilePicture,getUserByBusinessName,getAllUsers,getUserByUsername,createUser,logoutUser,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,approveRegistrationRequest,declineRegistrationRequest,setHomeLocation,getOwnAccessZone,setUserRole,updateUserDetails,getRegionAccess,grantRegionAccess,revokeRegionAccess,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,cancelAssociationRequest,deleteAssociation,getAssociates};

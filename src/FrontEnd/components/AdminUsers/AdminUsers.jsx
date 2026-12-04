@@ -72,7 +72,7 @@ function AdminUsers() {
                                 <td>{user.business_name || '—'}</td>
                                 <td>
                                     <span className={`admin-users-status role-${roleGroup(user.role)}`}>
-                                        {t(`admin.users.roles.${user.role}`, {defaultValue: user.role_name ?? String(user.role)})}
+                                        {t(`roles.${user.role}`, {defaultValue: user.role_name ?? String(user.role)})}
                                     </span>
                                 </td>
                                 <td>{user.home_unit_name ? `Π.Ε. ${user.home_unit_name}` : '—'}</td>

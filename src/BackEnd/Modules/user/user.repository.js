@@ -510,6 +510,18 @@ const getRegionalUnitsInRegions= async (database,userId,homeRegionId)=>{
     return rows.map(row=>row.location_id);
 }
 
+//the names of a user's primary regional unit and its region, for their own plan display; nulls without one
+const getHomeLocationNames= async (database,userId)=>{
+    const sql = `SELECT home.location_id AS unit_id, home.short_name AS unit_name,
+                        region.location_id AS region_id, region.short_name AS region_name
+                 FROM users u
+                 LEFT JOIN locations home ON home.location_id = u.home_location_id
+                 LEFT JOIN locations region ON region.location_id = home.region_id
+                 WHERE u.user_id = $1`;
+    const {rows} = await database.query(sql,[userId]);
+    return rows[0] ?? {unit_id:null, unit_name:null, region_id:null, region_name:null};
+}
+
 //a user's role and primary region, for granting add-on regions; null for an unknown user
 const getUserForRegionAccess= async (database,userId)=>{
     const sql = `SELECT u.user_id, u.role, home.region_id AS home_region_id
@@ -580,4 +592,4 @@ const revokeRegionAccess= async (database,userId,regionId)=>{
     return {deleted: result.rowCount>0};
 }
 
-export {getUserForRoleChange,setUserRole,updateUserDetails,getUserForRegionAccess,getRegion,getRegionAccess,grantRegionAccess,revokeRegionAccess,getRegionalUnit,getRequestProposedLocation,getUserRegistration,setHomeLocation,getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
+export {getHomeLocationNames,getUserForRoleChange,setUserRole,updateUserDetails,getUserForRegionAccess,getRegion,getRegionAccess,grantRegionAccess,revokeRegionAccess,getRegionalUnit,getRequestProposedLocation,getUserRegistration,setHomeLocation,getSettlementForLabel,getHomeLocation,getRegionalUnitsInRegions,getProfilePicture,getUserByBusinessName,getUserByID,getAllUsers,createUser,getUserByUsername,getUserCredentials,getUserPassport,checkUsernameExists,checkSubscription,getPendingRegistrationRequests,getApprovedRegistrationRequests,getDeclinedRegistrationRequests,getOwnRegistrationRequest,applyRegistrationDecision,createAssociationRequest,acceptAssociationRequest,declineAssociationRequest,getAssociationStatus,getAssociationRequest,cancelAssociationRequest,deleteAssociation,getAssociates,uploadProfilePicture,updateUserRole};
