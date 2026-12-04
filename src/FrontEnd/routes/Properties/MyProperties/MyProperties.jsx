@@ -7,6 +7,7 @@ import './MyProperties.css'
 
 function MyProperties() {
   const [properties, setProperties]=useState([]);
+  const [loading, setLoading]=useState(true);
   //const [pageNumber,setPageNumber]=useState(1)//use later for pagination
   const auth=useAuth();
 
@@ -21,11 +22,12 @@ function MyProperties() {
             .catch(e => {
                 console.log(e)
             })
+            .finally(() => setLoading(false))
     },[])
   return (
     <div className="my-properties-wrapper">      
         <PropertiesCounter userId={auth.user.user_id} totalCounter={true} forSaleCounter={true} rentalsCounter={true}/>
-        <PropertyCardGrid properties={properties}/>
+        <PropertyCardGrid properties={properties} loading={loading}/>
     </div>
   )
 }

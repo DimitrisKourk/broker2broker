@@ -9,6 +9,8 @@ const UserProfileProvider = ({ children }) => {
     const [associationStatus,setAssociationStatus]=useState({});
     const [modalOpen, setModalOpen] = useState(false);
     const [properties,setProperties]=useState([])
+    //true while a profile's properties are being fetched, so the grid doesn't flash its empty state
+    const [propertiesLoading,setPropertiesLoading]=useState(false)
     
     const handleModalClose = () => {
         setModalOpen(false);
@@ -19,6 +21,7 @@ const UserProfileProvider = ({ children }) => {
 
  
     const getUserData=(username,getProperties)=>{
+        if(getProperties) setPropertiesLoading(true);
         apiFetch('/api/user/get-user/'+username)
             .then(res => {
                 if(res.success===true){
@@ -31,10 +34,12 @@ const UserProfileProvider = ({ children }) => {
                 }
                 else if(res.success==false){
                     console.log(res.message);
+                    setPropertiesLoading(false);
                 }
             })
             .catch(e => {
                 console.log(e)
+                setPropertiesLoading(false);
             })
     }
    const getUserProperties=(userId)=>{
@@ -51,6 +56,7 @@ const UserProfileProvider = ({ children }) => {
             .catch(e => {
                 console.log(e)
             })
+            .finally(() => setPropertiesLoading(false))
     }
 
     const getAssociationStatus=()=>{
@@ -162,7 +168,7 @@ const UserProfileProvider = ({ children }) => {
     }
 
     return (
-        <UserProfileContext.Provider value={{user,associationStatus,getUserData,getAssociationStatus,sendAssociationRequest,cancelAssociationRequest,declineAssociationRequest,acceptAssociationRequest,deleteAssociation,modalOpen,handleModalClose,handleModalOpen,updateUserData,updateProfilePicture,properties}}>
+        <UserProfileContext.Provider value={{user,associationStatus,getUserData,getAssociationStatus,sendAssociationRequest,cancelAssociationRequest,declineAssociationRequest,acceptAssociationRequest,deleteAssociation,modalOpen,handleModalClose,handleModalOpen,updateUserData,updateProfilePicture,properties,propertiesLoading}}>
             {children}
         </UserProfileContext.Provider>
     );

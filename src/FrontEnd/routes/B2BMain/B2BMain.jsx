@@ -35,16 +35,19 @@ function B2BMain() {
   const { t } = useTranslation()
   return (
     <main className="main landing">
-      <section className="landing-hero">
-        <h1>{t('landing.heroTitle')}</h1>
-        <p className="landing-hero-subtitle">
-          {t('landing.heroSubtitle')}
-        </p>
-        <div className="landing-hero-actions">
-          <Link to="/auth/register" className="landing-cta landing-cta-primary">{t('landing.getStarted')}</Link>
-          <Link to="/auth/login" className="landing-cta landing-cta-secondary">{t('common.logIn')}</Link>
-        </div>
-      </section>
+      <div className="landing-hero-band">
+        <section className="landing-hero">
+          <h1>{t('landing.heroTitle')}</h1>
+          <p className="landing-hero-subtitle">
+            {t('landing.heroSubtitle')}
+          </p>
+          <div className="landing-hero-actions">
+            <Link to="/auth/register" className="landing-cta landing-cta-primary">{t('landing.getStarted')}</Link>
+            <Link to="/auth/login" className="landing-cta landing-cta-secondary">{t('common.logIn')}</Link>
+          </div>
+        </section>
+        <div className="landing-hero-accent" aria-hidden="true"/>
+      </div>
 
       <section className="landing-features">
         {features.map(feature => (

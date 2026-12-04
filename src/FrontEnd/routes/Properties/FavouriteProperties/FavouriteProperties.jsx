@@ -3,6 +3,7 @@ import PropertyCardGrid from "../../../components/PropertyCardGrid/PropertyCardG
 import { apiFetch } from "../../../utils/apiClient";
 function FavouriteProperties() {
     const [properties, setProperties]=useState([]);
+    const [loading, setLoading]=useState(true);
     //const [pageNumber,setPageNumber]=useState(1)//use later for pagination
 
     useEffect(()=>{
@@ -16,11 +17,12 @@ function FavouriteProperties() {
             .catch(e => {
                 console.log(e)
             })
+            .finally(() => setLoading(false))
     },[])
 
   return (
     <>
-        <PropertyCardGrid properties={properties}/>
+        <PropertyCardGrid properties={properties} loading={loading}/>
     </>
   )
 }

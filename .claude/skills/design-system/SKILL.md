@@ -73,15 +73,22 @@ palette.
   `mask-composite: intersect`, or step between density tiles in bands. Don't
   fade with `opacity`; that just greys the dither out.
 
-**Illustrations (status pages, empty states, placeholders): pre-dithered SVGs**
-using `currentColor` (plus at most one accent fill), stored in
-`src/FrontEnd/assets/dither/illustrations/`. They are decorative:
-`alt=""` / `aria-hidden="true"`; the message lives in real, translated text.
+**Illustrations (status pages, empty states, placeholders): pre-dithered pixel-art
+SVGs**, stored in `src/FrontEnd/assets/dither/illustrations/`, one file per colour
+layer: `<name>.svg` (body) and optionally `<name>-accent.svg` (at most one accent
+layer). Render them as CSS masks on a decorative element, not `<img>`, so the
+colours come from tokens: body layer `background-color: currentColor`, accent
+layer `var(--color-accent)`. Size each art pixel as a whole multiple of
+`--dither-dot` (see `.property-grid-empty-art`). They are decorative
+(`aria-hidden="true"`); the message lives in real, translated text.
 
 ### Scale
-- Add tokens to `src/index.css`: `--dither-dot: 2px` (one Bayer pixel) and
+- Tokens in `src/index.css`: `--dither-dot: 2px` (one Bayer pixel) and
   `--dither-cell: calc(var(--dither-dot) * 4)` (one 4×4 tile).
-- Use `--dither-dot: 3px` from the large breakpoint up.
+- `--dither-dot` becomes 3px from the large breakpoint (≥1200px) up; the
+  override lives in `src/index.css`, so components never set dot sizes themselves.
+- Bayer thresholds nest (every pixel on at 25% is also on at 50%), so stacking
+  tiles of the same colour and grid origin reads as one smooth density step.
 - Dots are whole CSS pixels and rendered with `image-rendering: pixelated`, so
   they stay crisp on high-DPI screens. Never scale a tile by a fractional amount.
 

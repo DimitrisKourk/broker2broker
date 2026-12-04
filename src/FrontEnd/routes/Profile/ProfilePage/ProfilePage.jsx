@@ -66,7 +66,7 @@ function ProfilePage() {
                 <PropertiesCounter userId={context.user.user_id} totalCounter={true} forSaleCounter={true} rentalsCounter={true}/>
                 {auth.user.username!==user?<AssociationStatus/>:null}
                 <h3>{t('profile.userProperties')}</h3>
-                <PropertyCardGrid properties={context.properties}/>
+                <PropertyCardGrid properties={context.properties} loading={context.propertiesLoading}/>
             </>
         :<h2>{t('common.notFound')}</h2>}
         

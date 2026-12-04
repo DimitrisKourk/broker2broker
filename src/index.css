@@ -36,6 +36,10 @@
   --radius-md: 10px;
   --radius-lg: 1.5rem;
 
+  /* dithering - one dot is one Bayer pixel, one cell is one 4x4 tile; whole pixels only */
+  --dither-dot: 2px;
+  --dither-cell: calc(var(--dither-dot) * 4);
+
   color-scheme: dark;
   font-family: var(--font-family);
   line-height: 1.5;
@@ -119,4 +123,11 @@ textarea {
 input::placeholder,
 textarea::placeholder {
   color: var(--color-text-muted);
+}
+
+/* large screens get bigger dither dots so the pattern keeps its texture */
+@media (min-width: 1200px) {
+  :root {
+    --dither-dot: 3px;
+  }
 }

@@ -4,6 +4,7 @@ import { apiFetch } from "../../../utils/apiClient";
 function AssociatesProperties() {
 
     const [properties, setProperties]=useState([]);
+    const [loading, setLoading]=useState(true);
       const [pageNumber,setPageNumber]=useState(1)//use later for pagination
 
       useEffect(()=>{
@@ -17,11 +18,12 @@ function AssociatesProperties() {
                 .catch(e => {
                     console.log(e)
                 })
+                .finally(() => setLoading(false))
         },[])
 
   return (
     <>
-        <PropertyCardGrid properties={properties}/>
+        <PropertyCardGrid properties={properties} loading={loading}/>
     </>
   )
 }

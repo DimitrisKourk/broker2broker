@@ -3,10 +3,90 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: var(--space-5) var(--space-4);
+    padding: 0 0 var(--space-5);
     gap: var(--space-5);
 }
 
+/* full-width band behind the hero: a 25% dither everywhere, 50% outside a central ellipse,
+   and an orange strip along the bottom (the screen's one accented dither).
+   Masks only read alpha, so the gradient colours below are plain black/transparent. */
+.landing-hero-band {
+    position: relative;
+    isolation: isolate; /* keeps the z-index:-1 layers above the page but behind the hero */
+    width: 100%;
+    flex-shrink: 0; /* .main is a fixed-height scroll column; without this, overflow:hidden lets the band collapse */
+    display: flex;
+    justify-content: center;
+    padding: var(--space-5) var(--space-4) calc(var(--space-5) + var(--space-4));
+    overflow: hidden;
+}
+.landing-hero-band::before,
+.landing-hero-band::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-bg-elevated-2);
+    mask-size: var(--dither-cell);
+    mask-repeat: repeat;
+    image-rendering: pixelated;
+    pointer-events: none;
+    animation: landing-dither-fade-in 1.2s ease-out both;
+}
+.landing-hero-band::before {
+    mask-image: url(../../assets/dither/bayer-25.svg);
+}
+.landing-hero-band::after {
+    mask-image:
+        url(../../assets/dither/bayer-50.svg),
+        radial-gradient(ellipse 70% 85% at 50% 45%, transparent 99%, black 100%);
+    mask-size: var(--dither-cell), 100% 100%;
+    mask-repeat: repeat, no-repeat;
+    mask-composite: intersect;
+}
+
+.landing-hero-accent {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: calc(var(--dither-cell) * 2);
+    pointer-events: none;
+    animation: landing-dither-fade-in 1.2s ease-out both;
+}
+.landing-hero-accent::before,
+.landing-hero-accent::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    background-color: var(--color-accent);
+    mask-size: var(--dither-cell);
+    mask-repeat: repeat;
+    image-rendering: pixelated;
+}
+/* 25% over the whole strip, 50% on its bottom cell - Bayer thresholds nest, so the two read as one gradient */
+.landing-hero-accent::before {
+    top: 0;
+    mask-image: url(../../assets/dither/bayer-25.svg);
+}
+.landing-hero-accent::after {
+    height: var(--dither-cell);
+    mask-image: url(../../assets/dither/bayer-50.svg);
+}
+
+@keyframes landing-dither-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .landing-hero-band::before,
+    .landing-hero-band::after,
+    .landing-hero-accent {
+        animation: none;
+    }
+}
+
+/* solid backing so the text never sits on the dither */
 .landing-hero {
     max-width: 720px;
     text-align: center;
@@ -14,6 +94,9 @@
     flex-direction: column;
     align-items: center;
     gap: var(--space-3);
+    background-color: var(--color-bg);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
 }
 
 .landing-hero h1 {
@@ -67,6 +150,7 @@
 .landing-features {
     width: 100%;
     max-width: 1000px;
+    padding-inline: var(--space-4);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-4);
@@ -99,6 +183,9 @@
 @media (max-width: 768px) {
     .landing-features {
         grid-template-columns: 1fr;
+    }
+    .landing-hero {
+        padding: var(--space-4) var(--space-3);
     }
     .landing-hero-actions {
         flex-direction: column;
