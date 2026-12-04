@@ -6,8 +6,9 @@ import './SubscriptionPlans.css'
 //plan ids stay English: they're the card's CSS class, the /buy-plan/<id> route and the #<id>-details anchor
 const PLANS=[
     {id:'Basic', price:10, targetGroup:'basic', benefits:['oneRegionalUnit','favourites','unlimitedAssociates']},
-    {id:'Standard', price:20, targetGroup:'standard', benefits:['oneRegion','multipleRegions','allPublic','favourites','unlimitedAssociates']},
-    {id:'Unlimited', price:35, targetGroup:'unlimited', benefits:['allProperties','boosts']},
+    {id:'Standard', price:20, targetGroup:'standard', benefits:['oneRegion','multipleRegions','favourites','unlimitedAssociates']},
+    //property boosts are parked until the feature exists; don't advertise them here before then
+    {id:'Unlimited', price:35, targetGroup:'unlimited', benefits:['everythingStandard','allProperties']},
     {id:'Enterprise', price:null, targetGroup:'enterprise', benefits:['everythingUnlimited','adminAccount','employeeAccounts']},
 ];
 

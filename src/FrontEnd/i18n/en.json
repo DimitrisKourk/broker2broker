@@ -84,12 +84,11 @@
         "benefits": {
             "oneRegionalUnit": "Access properties in 1 REGIONAL UNIT",
             "oneRegion": "Access properties in 1 REGION",
-            "multipleRegions": "Can Unlock Access to Multiple Regions",
-            "allPublic": "Access All Public Properties",
-            "allProperties": "Access ALL Properties",
-            "boosts": "2 Free Property Boosts/month",
+            "multipleRegions": "Unlock extra regions (their Public listings)",
+            "allProperties": "Access properties across all of Greece",
             "favourites": "Save Favourite Properties",
             "unlimitedAssociates": "Unlimited Associates",
+            "everythingStandard": "Everything from Standard",
             "everythingUnlimited": "Everything from Unlimited",
             "adminAccount": "1 Administrator account",
             "employeeAccounts": "Limited Access accounts for employees"
