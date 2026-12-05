@@ -1,10 +1,11 @@
 import * as locationRepository from './location.repository.js';
 import { ValidationError } from '../../utils/validationError.js';
-import { buildLabel } from '../../utils/locationLabel.js';
+import { buildLabel, buildAreaLabel } from '../../utils/locationLabel.js';
 
 const QUERY_MIN_LENGTH=2;
 const QUERY_MAX_LENGTH=50;
 const RESULT_LIMIT=10;
+const AREA_SLOTS=3;     //of RESULT_LIMIT, at most this many municipalities/regional units (scope=search)
 const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
 
 const searchLocations= async (payload)=>{
@@ -19,8 +20,13 @@ const searchLocations= async (payload)=>{
         throw new ValidationError("Invalid search query", {q:"The query needs at least one word"});
     }
 
+    if(payload.scope!==undefined && payload.scope!=="search"){
+        throw new ValidationError("Invalid scope", {scope:"Leave it out, or search"});
+    }
+
     const rows= await locationRepository.searchPlaces(payload.database,query,words,RESULT_LIMIT);
     const locations= rows.map(settlement=>({
+        level: settlement.neighbourhood_id ? "neighbourhood" : "settlement",
         location_id: settlement.location_id,
         //both null for a settlement
         neighbourhood_id: settlement.neighbourhood_id,
@@ -33,9 +39,38 @@ const searchLocations= async (payload)=>{
         regional_unit_id: settlement.regional_unit_id,
         regional_unit_name: settlement.regional_unit_name,
         region_id: settlement.region_id,
-        region_name: settlement.region_name
+        region_name: settlement.region_name,
+        score: settlement.score,
+        population: settlement.population_2021
     }));
-    return {success:true,locations:locations};
+
+    //property search can also pick a whole municipality or regional unit. Up to AREA_SLOTS of the RESULT_LIMIT go
+    //to them, as a short query ("Λαμ") scores every small village above "Δ. Λαμιέων"; the rest stay places,
+    //and the two then merge by score (then population)
+    if(payload.scope==="search"){
+        const areas= await locationRepository.searchAreas(payload.database,query,words,AREA_SLOTS);
+        locations.length=Math.min(locations.length,RESULT_LIMIT-areas.length);
+        locations.push(...areas.map(area=>({
+            level: area.level,
+            location_id: area.location_id,
+            neighbourhood_id: null,
+            label: buildAreaLabel(area),
+            regional_unit_id: area.regional_unit_id ?? area.location_id,
+            regional_unit_name: area.regional_unit_name ?? area.short_name,
+            region_id: area.region_id,
+            region_name: area.region_name,
+            score: area.score,
+            population: area.population_2021
+        })));
+        locations.sort((a,b)=>(b.score-a.score) || ((b.population ?? -1)-(a.population ?? -1)));
+    }
+
+    //score and population only rank the list
+    return {success:true,locations:locations.map(location=>{
+        delete location.score;
+        delete location.population;
+        return location;
+    })};
 }
 
 //all of a settlement's neighbourhoods, for the dropdown shown after a settlement is picked;

@@ -16,4 +16,10 @@ const buildLabel=(settlement)=>{
     return parts.join(" · ");
 }
 
-export {buildLabel}
+//a municipality or regional unit picked in property search: "Δ. Λαμιέων · Π.Ε. Φθιώτιδας" / "Π.Ε. Φθιώτιδας"
+//(both names are genitive, like the settlement label's municipality)
+const buildAreaLabel=(area)=>area.level==="municipality"
+    ? `Δ. ${area.short_name} · Π.Ε. ${area.regional_unit_name}`
+    : `Π.Ε. ${area.short_name}`;
+
+export {buildLabel,buildAreaLabel}

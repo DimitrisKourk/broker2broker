@@ -37,6 +37,7 @@ const searchPlaces= async (database,query,words,limit)=>{
                         m.short_name AS municipality_name,
                         ru.short_name AS regional_unit_name,
                         r.short_name AS region_name,
+                        matches.score, l.population_2021,
                         EXISTS (SELECT 1 FROM locations d
                                 WHERE d.parent_id = l.parent_id AND d.short_name = l.short_name
                                   AND d.location_id <> l.location_id) AS ambiguous
@@ -83,4 +84,29 @@ const listRegions= async (database)=>{
     return rows;
 }
 
-export {searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions}
+//municipalities and regional units, for property search (scope=search), where a broker may want a whole area.
+//A municipality needs a word of its own and every word has to match it or its regional unit ("Λαμιέων
+//Φθιώτιδας"); a regional unit has to match every word itself. Ranked like searchPlaces so the service can merge
+//the two lists by score, but on the short name: search_name adds "Δήμος"/"Περιφερειακή ενότητα" and the Latin
+//name, which pull the score down until every settlement outranks the area ("Λαμ" lost "Δ. Λαμιέων")
+const searchAreas= async (database,query,words,limit)=>{
+    const wordParams=words.map((word,index)=>`'%' || normalize_text($${index+3}) || '%'`);
+    const municipalityOwnMatch=wordParams.map(word=>`a.search_name LIKE ${word}`).join(' OR ');
+    const municipalityMatch=wordParams.map(word=>`(a.search_name LIKE ${word} OR ru.search_name LIKE ${word})`).join(' AND ');
+    const unitMatch=wordParams.map(word=>`a.search_name LIKE ${word}`).join(' AND ');
+    const sql = `SELECT a.location_id, a.level, a.short_name,
+                        a.regional_unit_id, ru.short_name AS regional_unit_name,
+                        a.region_id, r.short_name AS region_name,
+                        similarity(normalize_text(a.short_name), normalize_text($1)) AS score, a.population_2021
+                 FROM locations a
+                 LEFT JOIN locations ru ON ru.location_id = a.regional_unit_id
+                 JOIN locations r ON r.location_id = a.region_id
+                 WHERE (a.level = 'municipality' AND (${municipalityOwnMatch}) AND ${municipalityMatch})
+                    OR (a.level = 'regional_unit' AND ${unitMatch})
+                 ORDER BY score DESC, a.population_2021 DESC NULLS LAST
+                 LIMIT $2`;
+    const {rows} = await database.query(sql,[query,limit,...words]);
+    return rows;
+}
+
+export {searchAreas,searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions}

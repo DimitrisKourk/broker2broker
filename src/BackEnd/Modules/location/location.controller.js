@@ -4,7 +4,8 @@ import { ValidationError } from '../../utils/validationError.js';
 const searchLocations= async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
-            query : req.query.q
+            query : req.query.q,
+            scope : req.query.scope
         };
         let result = await locationService.searchLocations(payload);
         res.status(200).json(result);
