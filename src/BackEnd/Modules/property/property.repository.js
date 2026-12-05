@@ -291,4 +291,67 @@ const getPropertiesCount= async (database,userId,viewer)=>{
 }
 
 
-export {canAccessProperty,getLocationNames,createProperty,createPropertyImageReferences,syncHeroImage,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+//search sorts, by name: never built from client input. property_id last keeps paging stable ("Load more"
+//never repeats or skips a listing when two share a price or date). A price or area of 0 is "not set" (the form
+//stores 0 when left out), so those listings go last instead of reading as the cheapest
+const SEARCH_ORDER={
+    newest:"p.upload_date DESC",
+    price_asc:"NULLIF(p.price,0) ASC NULLS LAST",
+    price_desc:"NULLIF(p.price,0) DESC NULLS LAST",
+    ppm:"NULLIF(p.price,0)::numeric / NULLIF(p.square_meters,0) ASC NULLS LAST"
+};
+
+//filters come validated from the property service (validateSearchQuery). Each one adds a fixed condition with
+//its own placeholder, numbered after the viewer's $1..$5. The viewer's own listings are left out (My Properties
+//has them), and so are Private ones, even for admins, as in the associates feed. A price or area range leaves
+//out listings without one (stored as 0)
+const searchProperties= async (database,filters,viewer)=>{
+    const values=viewerParams(viewer);
+    const param=(value)=>{ values.push(value); return `$${values.length}`; };
+    const conditions=["p.user_id <> $1","p.visibility <> 'Private'",VISIBLE_TO_VIEWER];
+
+    if(filters.listing!==null) conditions.push(`coalesce(p.rental,0) = ${param(filters.listing==="rent" ? 1 : 0)}`);
+
+    const {settlements,neighbourhoods,municipalities,regionalUnits}=filters.locations;
+    const places=[];
+    if(settlements.length) places.push(`p.location_id = ANY(${param(settlements)}::varchar[])`);
+    if(neighbourhoods.length) places.push(`p.neighbourhood_id = ANY(${param(neighbourhoods)}::varchar[])`);
+    if(municipalities.length) places.push(`l.municipality_id = ANY(${param(municipalities)}::varchar[])`);
+    if(regionalUnits.length) places.push(`l.regional_unit_id = ANY(${param(regionalUnits)}::varchar[])`);
+    if(places.length) conditions.push(`(${places.join(" OR ")})`);
+
+    for(const word of filters.words){
+        conditions.push(`p.search_address LIKE '%' || normalize_text(${param(word)}) || '%'`);
+    }
+
+    if(filters.types.length) conditions.push(`p.property_type = ANY(${param(filters.types)}::varchar[])`);
+    if(filters.priceMin!==null) conditions.push(`NULLIF(p.price,0) >= ${param(filters.priceMin)}`);
+    if(filters.priceMax!==null) conditions.push(`NULLIF(p.price,0) <= ${param(filters.priceMax)}`);
+    if(filters.sqmMin!==null) conditions.push(`NULLIF(p.square_meters,0) >= ${param(filters.sqmMin)}`);
+    if(filters.sqmMax!==null) conditions.push(`NULLIF(p.square_meters,0) <= ${param(filters.sqmMax)}`);
+    if(filters.bedsMin!==null) conditions.push(`p.beds >= ${param(filters.bedsMin)}`);
+    if(filters.floorMin!==null) conditions.push(`p.floor >= ${param(filters.floorMin)}`);
+    if(filters.builtAfter!==null) conditions.push(`p.construction_date >= ${param(filters.builtAfter)}`);
+    if(filters.elevator) conditions.push("p.elevator > 0");
+    if(filters.parking) conditions.push("p.parking_space > 0");
+    if(filters.balcony) conditions.push("p.balcony > 0");
+    if(filters.state!==null) conditions.push(`p.property_state = ${param(filters.state)}`);
+    if(filters.energyClasses.length) conditions.push(`p.energy_class = ANY(${param(filters.energyClasses)}::varchar[])`);
+    if(filters.associatesOnly) conditions.push("EXISTS (SELECT 1 FROM associates a WHERE a.user_id = $1 AND a.friend_id = p.user_id)");
+
+    const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,
+                        p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id,
+                        count(*) OVER ()::int AS total
+                 FROM properties p
+                 JOIN users u ON u.user_id = p.user_id
+                 JOIN locations l ON l.location_id = p.location_id
+                 WHERE ${conditions.join("\n                   AND ")}
+                 ORDER BY ${SEARCH_ORDER[filters.sort]}, p.property_id DESC
+                 LIMIT ${param(filters.limit)} OFFSET ${param(filters.offset)}`;
+    const {rows} = await database.query(sql,values);
+    //an offset past the end has no rows to carry the total, so it reads as 0 there
+    const total=rows.length ? rows[0].total : 0;
+    return {success:true,total,properties:rows.map(row=>{ delete row.total; return row; })};
+}
+
+export {searchProperties,canAccessProperty,getLocationNames,createProperty,createPropertyImageReferences,syncHeroImage,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

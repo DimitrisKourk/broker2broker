@@ -371,4 +371,129 @@ const getPropertiesCount=async(payload)=>{
     const viewer=await buildViewer(payload.database,payload.requestor);
     return await propertyRepository.getPropertiesCount(payload.database,payload.userId,viewer);
 }
-export {createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+//---- search ----
+//GET /api/property/search: every query parameter is checked against a fixed list here, and anything else is a 400,
+//so the repository only ever sees clean values. Repeatable parameters (loc, type) arrive as an array
+const SEARCH_PAGE_SIZE=24;
+const SEARCH_MAX_OFFSET=SEARCH_PAGE_SIZE*400;
+const SEARCH_MAX_LOCATIONS=10;
+const SEARCH_MAX_WORDS=6;
+const SEARCH_MAX_TEXT=100;
+const INT_MAX=2147483647;   //the integer columns' ceiling
+const SEARCH_SORTS=["newest","price_asc","price_desc","ppm"];
+const SEARCH_PARAMS=["listing","loc","q","type","priceMin","priceMax","sqmMin","sqmMax","bedsMin","floorMin",
+    "builtAfter","elevator","parking","balcony","state","energyMin","by","sort","offset"];
+//a picked place, by level: a property matches on its settlement, its neighbourhood, or the municipality or
+//regional unit its settlement sits in
+const SEARCH_LOCATION_LEVELS=[
+    ["settlements",SETTLEMENT_ID],
+    ["neighbourhoods",NEIGHBOURHOOD_ID],
+    ["municipalities",/^OTA-MUN-\d{5}$/],
+    ["regionalUnits",/^OTA-RU-\d{5}$/]];
+
+const asList= (value)=>value===undefined ? [] : (Array.isArray(value) ? value : [value]);
+
+//one value of a parameter that may appear once; "" counts as left out
+const single= (query,key)=>{
+    const value=query[key];
+    if(Array.isArray(value)) throw new ValidationError(`Invalid ${key}`, {[key]:"Give it once"});
+    return value===undefined || value==="" ? null : value;
+}
+
+const searchInteger= (query,key,min,max)=>{
+    const value=single(query,key);
+    if(value===null) return null;
+    if(typeof value!=="string" || !/^-?\d{1,10}$/.test(value) || Number(value)<min || Number(value)>max){
+        throw new ValidationError(`Invalid ${key}`, {[key]:`A whole number from ${min} to ${max}`});
+    }
+    return Number(value);
+}
+
+const searchChoice= (query,key,allowed)=>{
+    const value=single(query,key);
+    if(value!==null && !allowed.includes(value)){
+        throw new ValidationError(`Invalid ${key}`, {[key]:`One of: ${allowed.join(", ")}`});
+    }
+    return value;
+}
+
+const searchRange= (query,minKey,maxKey)=>{
+    const min=searchInteger(query,minKey,0,INT_MAX);
+    const max=searchInteger(query,maxKey,0,INT_MAX);
+    if(min!==null && max!==null && min>max){
+        throw new ValidationError(`Invalid ${minKey}`, {[minKey]:`Can't be more than ${maxKey}`});
+    }
+    return [min,max];
+}
+
+const validateSearchQuery= (query)=>{
+    const unknown=Object.keys(query).filter(key=>!SEARCH_PARAMS.includes(key));
+    if(unknown.length){
+        throw new ValidationError("Unknown search parameter", Object.fromEntries(unknown.map(key=>[key,"Not a search parameter"])));
+    }
+
+    const listing=searchChoice(query,"listing",["sale","rent"]);
+
+    const locations=Object.fromEntries(SEARCH_LOCATION_LEVELS.map(([level])=>[level,[]]));
+    const locs=asList(query.loc);
+    if(locs.length>SEARCH_MAX_LOCATIONS){
+        throw new ValidationError("Invalid loc", {loc:`At most ${SEARCH_MAX_LOCATIONS} places`});
+    }
+    for(const loc of locs){
+        const level=typeof loc==="string" && SEARCH_LOCATION_LEVELS.find(([,pattern])=>pattern.test(loc));
+        if(!level) throw new ValidationError("Invalid loc", {loc:"Pick a listed place"});
+        if(!locations[level[0]].includes(loc)) locations[level[0]].push(loc);
+    }
+
+    //free text: every word has to appear in the address; LIKE wildcards are dropped so they match literally nothing
+    const text=single(query,"q");
+    if(text!==null && (typeof text!=="string" || text.length>SEARCH_MAX_TEXT)){
+        throw new ValidationError("Invalid q", {q:`At most ${SEARCH_MAX_TEXT} characters`});
+    }
+    const words=text===null ? [] : text.replace(/[%_\\]/g," ").split(/\s+/).filter(Boolean);
+    if(words.length>SEARCH_MAX_WORDS){
+        throw new ValidationError("Invalid q", {q:`At most ${SEARCH_MAX_WORDS} words`});
+    }
+
+    const types=[...new Set(asList(query.type))];
+    if(types.some(type=>!PROPERTY_TYPES.includes(type))){
+        throw new ValidationError("Invalid type", {type:`One of: ${PROPERTY_TYPES.join(", ")}`});
+    }
+
+    const [priceMin,priceMax]=searchRange(query,"priceMin","priceMax");
+    const [sqmMin,sqmMax]=searchRange(query,"sqmMin","sqmMax");
+
+    //energyMin is the worst class still wanted: ENERGY_CLASSES runs from best to worst
+    const energyMin=searchChoice(query,"energyMin",ENERGY_CLASSES);
+
+    return {
+        listing,
+        locations,
+        words,
+        types,
+        priceMin,priceMax,sqmMin,sqmMax,
+        bedsMin:searchInteger(query,"bedsMin",1,4),
+        floorMin:searchInteger(query,"floorMin",-2,10),
+        builtAfter:searchInteger(query,"builtAfter",CONSTRUCTION_YEAR_MIN,new Date().getFullYear()+CONSTRUCTION_YEARS_AHEAD),
+        elevator:searchChoice(query,"elevator",["1"])!==null,
+        parking:searchChoice(query,"parking",["1"])!==null,
+        balcony:searchChoice(query,"balcony",["1"])!==null,
+        state:searchChoice(query,"state",PROPERTY_STATES),
+        energyClasses:energyMin===null ? [] : ENERGY_CLASSES.slice(0,ENERGY_CLASSES.indexOf(energyMin)+1),
+        associatesOnly:searchChoice(query,"by",["any","associates"])==="associates",
+        sort:searchChoice(query,"sort",SEARCH_SORTS) ?? "newest",
+        offset:searchInteger(query,"offset",0,SEARCH_MAX_OFFSET) ?? 0,
+        limit:SEARCH_PAGE_SIZE
+    };
+}
+
+const searchProperties=async(payload)=>{
+    const filters=validateSearchQuery(payload.query);
+    if(filters.offset%SEARCH_PAGE_SIZE!==0){
+        throw new ValidationError("Invalid offset", {offset:`A multiple of ${SEARCH_PAGE_SIZE}`});
+    }
+    const viewer=await buildViewer(payload.database,payload.requestor);
+    return await propertyRepository.searchProperties(payload.database,filters,viewer);
+}
+
+export {searchProperties,createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

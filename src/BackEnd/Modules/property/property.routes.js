@@ -86,5 +86,11 @@ export default function propertyRouter(data) {
         }
     );
 
+    router.get("/search",isActiveMember,async (req, res) => {
+        res.locals.database = data.db;
+        await propertyController.searchProperties(req, res);
+        }
+    );
+
     return router;
 }

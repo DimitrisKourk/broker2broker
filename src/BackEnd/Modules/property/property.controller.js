@@ -262,4 +262,23 @@ const getPropertiesCount=async (req,res)=>{
     }
 };
 
-export {uploadPropertyData,uploadPropertyImages,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updatePropertyData,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties};
+//search filters come from the query string; a bad one is a 400 with the field that failed
+const searchProperties=async (req,res)=>{
+    try{
+        let payload={ database : res.locals.database,
+            requestor: req.user[0],
+            query: req.query
+        };
+        let result = await propertyService.searchProperties(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        res.status(500).json({success:false,message:"Error searching properties"});
+        console.log(e)
+    }
+};
+
+export {searchProperties,uploadPropertyData,uploadPropertyImages,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updatePropertyData,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties};
