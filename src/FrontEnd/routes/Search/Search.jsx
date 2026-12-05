@@ -2,24 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import NavBarHome from "../../components/NavBarHome/NavBarHome";
-import LocationPicker from "../../components/LocationPicker/LocationPicker";
+import PropertySearchBar from "../../components/PropertySearchBar/PropertySearchBar";
 import PropertyCard from "../../components/PropertyCard/PropertyCard";
 import SearchFilters from "./SearchFilters";
-import { FILTER_PARAMS, filterChips } from "./filterParams";
+import { FILTER_PARAMS, filterChips, parsePlace, placeParam } from "./filterParams";
 import { apiFetch } from "../../utils/apiClient";
 import "../../components/PropertyCardGrid/PropertyCardGrid.css";
 import "./Search.css";
 
 const SORTS=["newest","price_asc","price_desc","ppm"];
-const MAX_PLACES=10;
 
-//the URL is the search: refresh, back/forward and shared links all give the same results. Each picked place is a
-//loc=<id>~<label> entry; the server only reads the id, the label brings the chip back after a reload
-const parsePlace=(value)=>{
-    const [id,...label]=value.split("~");
-    return {id,label:label.join("~") || id};
-}
-const placeParam=(place)=>`${place.id}~${place.label}`;
+//the URL is the search: refresh, back/forward and shared links all give the same results
 
 function Search() {
     const { t } = useTranslation();
@@ -129,24 +122,10 @@ function Search() {
         <main className="main search-page">
             <h1 className="visually-hidden">{t('search.title')}</h1>
 
-            <section className="search-bar" aria-label={t('search.title')}>
-                <div className="search-listing-toggle" role="group" aria-label={t('search.listingType')}>
-                    {["sale","rent"].map(value=>
-                        <button key={value} type="button" aria-pressed={listing===value}
-                            className={listing===value ? "active" : ""}
-                            onClick={()=>update({listing:value==="sale" ? null : value})}>
-                            {t(value==="sale" ? 'search.forSale' : 'search.forRent')}
-                        </button>
-                    )}
-                </div>
-                <div className="search-location">
-                    <label htmlFor="search-location" className="visually-hidden">{t('search.locationLabel')}</label>
-                    <LocationPicker multiple inputId="search-location" scope="search"
-                        placeholder={t('search.locationPlaceholder')}
-                        selected={places} onChange={handlePlacesChange}
-                        value={text} onSubmitText={handleTextSubmit}
-                        maxSelected={MAX_PLACES}/>
-                </div>
+            <section aria-label={t('search.title')}>
+                <PropertySearchBar listing={listing} onListingChange={(value)=>update({listing:value==="sale" ? null : value})}
+                    places={places} onPlacesChange={handlePlacesChange}
+                    text={text} onTextSubmit={handleTextSubmit}/>
             </section>
 
             <div className="search-body">

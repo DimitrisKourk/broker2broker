@@ -1,0 +1,63 @@
+/* sale/rent toggle + the location picker (+ the Search button on /home) */
+.search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.search-listing-toggle {
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background-color: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+.search-listing-toggle button {
+    min-height: 42px;
+    padding: 0 var(--space-3);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+}
+.search-listing-toggle button:hover {
+    background-color: var(--color-bg-elevated-2);
+}
+.search-listing-toggle button.active {
+    background-color: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-weight: 600;
+}
+.search-listing-toggle button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.search-location {
+    flex: 1 1 22rem;
+    min-width: 0;
+}
+
+.search-bar-submit {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    border-radius: var(--radius-md);
+    color: var(--color-accent-contrast);
+    font-weight: 600;
+}
+.search-bar-submit:hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+}
+
+@media (max-width: 768px) {
+    .search-bar-submit {
+        flex: 1 1 100%;
+    }
+}

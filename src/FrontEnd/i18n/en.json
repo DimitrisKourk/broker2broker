@@ -186,6 +186,9 @@
         "noPlanBanner": "You don't have an active subscription plan yet. Visit Pricing to pick one.",
         "welcome": "Welcome back, {{name}}",
         "subtitle": "Here's a quick way back into your account.",
+        "search": {
+            "submit": "Search"
+        },
         "actions": {
             "myProperties": {
                 "title": "My Properties",

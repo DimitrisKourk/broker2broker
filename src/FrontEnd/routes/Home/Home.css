@@ -29,6 +29,56 @@
     color: var(--color-text-muted);
 }
 
+/* search bar + type/price/area fields; placeholder styling until the real design */
+.home-search {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+.home-search-filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+}
+.home-search-filter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+.home-search-filter legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
+}
+.home-search-range {
+    display: flex;
+    gap: var(--space-2);
+}
+.home-search-range-item {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+}
+.home-search-range input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+}
+.home-search-error {
+    margin: 0;
+    color: var(--color-danger, #ff6b6b);
+}
+
 .home-quick-actions {
     width: 100%;
     max-width: 900px;
@@ -68,7 +118,8 @@
 }
 
 @media (max-width: 768px) {
-    .home-quick-actions {
+    .home-quick-actions,
+    .home-search-filters {
         grid-template-columns: 1fr;
     }
 }

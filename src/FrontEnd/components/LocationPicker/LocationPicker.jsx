@@ -15,9 +15,10 @@ const DEBOUNCE_MS=250;
 //multiple (property search) keeps several picks as chips: selected is [{id,label,level}] and onChange gets the new
 //list; value is then the free text, handed to onSubmitText on Enter when no suggestion is highlighted. Backspace in
 //an empty input removes the last chip, and scope is passed to the search ("search" adds municipalities and
-//regional units)
+//regional units). onTextChange reports the typed text as it changes, for a parent with its own submit button; it
+//must not be fed back as value, which would stop the suggestions
 function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,inputClassName,describedBy,onBlur,
-                         multiple=false,selected=[],onChange,onSubmitText,maxSelected=10,scope}) {
+                         multiple=false,selected=[],onChange,onSubmitText,onTextChange,maxSelected=10,scope}) {
     const [query,setQuery]=useState(value || "");
     const [locations,setLocations]=useState([]);
     const [open,setOpen]=useState(false);
@@ -84,6 +85,7 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
             if(!full) onChange([...selected,{id:placeId(location),label:location.label,level:location.level}]);
             selectedLabel.current=null;
             setQuery("");
+            onTextChange?.("");
             setLocations([]);
             setOpen(false);
             setActiveIndex(-1);
@@ -99,6 +101,7 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
 
     const handleChange=(event)=>{
         setQuery(event.target.value);
+        onTextChange?.(event.target.value);
         setOpen(true);
     }
 

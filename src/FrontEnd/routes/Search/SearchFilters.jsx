@@ -4,36 +4,7 @@ import Select from "react-select";
 import { valueOptions } from "../../utils/valueLabels";
 import { floorOptions } from "../../utils/floors";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
-import { PROPERTY_STATES, ENERGY_CLASSES, BEDS, AMENITIES, TYPING_DELAY_MS, INT_MAX, YEAR_MIN, YEAR_MAX } from "./filterParams";
-
-//react-select on the page's tokens; the menu is portaled so the mobile filter panel can't clip it
-const selectStyles={
-    menuPortal:base=>({...base,zIndex:1000}),
-    control:(base,state)=>({...base,minHeight:44,backgroundColor:"var(--color-bg)",
-        borderColor:state.isFocused ? "var(--color-accent)" : "var(--color-border-strong)",
-        boxShadow:state.isFocused ? "0 0 0 1px var(--color-accent)" : "none",
-        "&:hover":{borderColor:"var(--color-accent)"}}),
-    placeholder:base=>({...base,color:"var(--color-text-muted)"}),
-    input:base=>({...base,color:"var(--color-text)"}),
-    menu:base=>({...base,backgroundColor:"var(--color-bg-elevated)",border:"1px solid var(--color-border-strong)"}),
-    option:(base,state)=>({...base,color:"var(--color-text)",
-        backgroundColor:state.isFocused ? "var(--color-bg-elevated-2)" : "transparent"}),
-    multiValue:base=>({...base,backgroundColor:"var(--color-bg-elevated-2)",borderRadius:999}),
-    multiValueLabel:base=>({...base,color:"var(--color-text)",paddingLeft:10}),
-    multiValueRemove:base=>({...base,color:"var(--color-text-muted)",borderRadius:999,
-        "&:hover":{backgroundColor:"var(--color-bg-elevated)",color:"var(--color-text)"}}),
-    indicatorSeparator:base=>({...base,backgroundColor:"var(--color-border-strong)"}),
-    dropdownIndicator:base=>({...base,color:"var(--color-text-muted)"}),
-    clearIndicator:base=>({...base,color:"var(--color-text-muted)"}),
-    noOptionsMessage:base=>({...base,color:"var(--color-text-muted)"})
-};
-
-//a typed number: Greek thousands dots and spaces are dropped; "" is "not set" and anything else non-numeric is null
-const parseWhole=(value)=>{
-    const digits=value.replace(/[.\s]/g,"");
-    if(digits==="") return "";
-    return /^\d{1,10}$/.test(digits) && Number(digits)<=INT_MAX ? Number(digits) : null;
-}
+import { PROPERTY_STATES, ENERGY_CLASSES, BEDS, AMENITIES, TYPING_DELAY_MS, YEAR_MIN, YEAR_MAX, parseWhole, selectStyles } from "./filterParams";
 
 //min/max number fields (or one field, with a single key). Typing updates the URL once it pauses or the field is
 //left; a value the server would refuse, or a min above the max, shows an error here and isn't sent

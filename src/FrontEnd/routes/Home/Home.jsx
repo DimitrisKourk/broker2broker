@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { useTranslation } from "react-i18next"
 import {useAuth} from "../../components/AuthContext/AuthContext";
 import NavBarHome from "../../components/NavBarHome/NavBarHome";
+import HomeSearch from "./HomeSearch";
 import "./Home.css";
 
 const AccountStatusBanner = ({role})=>{
@@ -68,6 +69,8 @@ const Home = () => {
                     <h1>{t('home.welcome', {name: auth.user?.name})}</h1>
                     <p className="home-welcome-subtitle">{t('home.subtitle')}</p>
                 </div>
+
+                <HomeSearch/>
 
                 <div className="home-quick-actions">
                     {quickActions.map(action => (
