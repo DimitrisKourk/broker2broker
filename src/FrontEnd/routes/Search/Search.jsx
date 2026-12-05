@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import NavBarHome from "../../components/NavBarHome/NavBarHome";
 import LocationPicker from "../../components/LocationPicker/LocationPicker";
 import PropertyCard from "../../components/PropertyCard/PropertyCard";
+import SearchFilters from "./SearchFilters";
+import { FILTER_PARAMS, filterChips } from "./filterParams";
 import { apiFetch } from "../../utils/apiClient";
 import "../../components/PropertyCardGrid/PropertyCardGrid.css";
 import "./Search.css";
@@ -34,6 +36,10 @@ function Search() {
     const [loadMoreFailed,setLoadMoreFailed]=useState(false);
     //responses older than the latest search are dropped (apiFetch can't abort)
     const latestRequest=useRef(0);
+    //below the narrow breakpoint the sidebar is a panel opened from the "Filters" button
+    const [filtersOpen,setFiltersOpen]=useState(false);
+    const filtersButton=useRef(null);
+    const filtersClose=useRef(null);
 
     //the API takes the page's own parameters, with the sale/rent default spelled out
     const apiQuery=(offset)=>{
@@ -105,6 +111,17 @@ function Search() {
     const handleTextSubmit=(value)=>update({q:value});
 
     const headingKey=listing==="rent" ? "search.resultsForRent" : "search.resultsForSale";
+    const chips=filterChips(params,t);
+    const clearFilters=()=>update(Object.fromEntries(FILTER_PARAMS.map(key=>[key,null])));
+
+    //the panel takes focus when it opens and hands it back to the button when it closes
+    useEffect(()=>{
+        if(filtersOpen) filtersClose.current?.focus();
+    },[filtersOpen]);
+    const closeFilters=()=>{
+        setFiltersOpen(false);
+        filtersButton.current?.focus();
+    }
 
     return (
     <>
@@ -132,7 +149,35 @@ function Search() {
                 </div>
             </section>
 
+            <div className="search-body">
+            <aside id="search-filters" aria-label={t('search.filters.title')}
+                className={filtersOpen ? "search-filters open" : "search-filters"}
+                onKeyDown={(event)=>{ if(event.key==="Escape" && filtersOpen) closeFilters(); }}>
+                <button type="button" ref={filtersClose} className="search-filters-close" onClick={closeFilters}>
+                    {t('search.filters.done')}
+                </button>
+                <SearchFilters params={params} update={update} onClear={clearFilters} hasFilters={chips.length>0}/>
+            </aside>
+
             <section className="search-results" aria-label={t('search.results')}>
+                <button type="button" ref={filtersButton} className="search-filters-toggle search-button-secondary"
+                    aria-controls="search-filters" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(true)}>
+                    {chips.length ? t('search.filters.showCount',{count:chips.length}) : t('search.filters.title')}
+                </button>
+
+                {chips.length>0 &&
+                    <ul className="search-chips" aria-label={t('search.chips.label')}>
+                        {chips.map(chip=>
+                            <li key={chip.id} className="location-picker-chip">
+                                <span className="location-picker-chip-label">{chip.label}</span>
+                                <button type="button" aria-label={t('search.chips.remove',{filter:chip.label})}
+                                    onClick={()=>update(chip.remove)}>
+                                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.6"/></svg>
+                                </button>
+                            </li>
+                        )}
+                    </ul>}
+
                 <div className="search-results-header">
                     <h2 aria-live="polite">
                         {status==="ready" ? t(headingKey,{count:total}) : ""}
@@ -175,6 +220,7 @@ function Search() {
                         </div>}
                 </>}
             </section>
+            </div>
         </main>
     </>
     )

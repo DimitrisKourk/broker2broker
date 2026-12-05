@@ -573,6 +573,56 @@
         "error": "The search failed.",
         "retry": "Try again",
         "loadMore": "Load more",
-        "loadMoreFailed": "Couldn't load more properties."
+        "loadMoreFailed": "Couldn't load more properties.",
+        "filters": {
+            "title": "Filters",
+            "showCount": "Filters ({{count}})",
+            "done": "Show results",
+            "clearAll": "Clear all",
+            "type": "Property type",
+            "anyType": "Any type",
+            "noMoreTypes": "No more types",
+            "price": "Price (€)",
+            "sqm": "Area (m²)",
+            "min": "Min",
+            "max": "Max",
+            "beds": "Bedrooms",
+            "any": "Any",
+            "atLeast": "{{value}}+",
+            "floor": "Floor",
+            "floorOption": "{{floor}} and up",
+            "builtAfter": "Built in or after",
+            "year": "Year",
+            "mustHave": "Must have",
+            "elevator": "Elevator",
+            "parking": "Parking",
+            "balcony": "Balcony",
+            "state": "Condition",
+            "energy": "Energy class",
+            "energyOption": "{{energyClass}} or better",
+            "by": "Listed by",
+            "byAnyone": "Anyone",
+            "byAssociates": "My associates",
+            "errors": {
+                "number": "Whole numbers only",
+                "range": "From {{min}} to {{max}}",
+                "minOverMax": "Min is above max"
+            }
+        },
+        "chips": {
+            "label": "Active filters",
+            "remove": "Remove filter: {{filter}}",
+            "priceRange": "€{{min}} – €{{max}}",
+            "priceMin": "From €{{min}}",
+            "priceMax": "Up to €{{max}}",
+            "sqmRange": "{{min}} – {{max}} m²",
+            "sqmMin": "From {{min}} m²",
+            "sqmMax": "Up to {{max}} m²",
+            "beds_one": "{{count}}+ bedroom",
+            "beds_other": "{{count}}+ bedrooms",
+            "floor": "Floor: {{floor}} and up",
+            "builtAfter": "Built {{year}} or later",
+            "energy": "Energy {{energyClass}} or better"
+        }
     }
 }
