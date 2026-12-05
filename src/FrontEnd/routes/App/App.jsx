@@ -8,6 +8,7 @@ import Pricing from "../Pricing/Pricing.jsx";
 import AuthProvider from "../../components/AuthContext/AuthContext";
 import PrivateRoute from "../../components/PrivateRoute/PrivateRoute";
 import Home from "../Home/Home";
+import Search from "../Search/Search";
 import './App.css'
 import SiteFooter from '../../components/SiteFooter/SiteFooter.jsx';
 import UserRegister from "../UserRegister/UserRegister";
@@ -76,6 +77,7 @@ function CustomRouter() {
 
                 <Route element={<PrivateRoute />}>
                     <Route path="/home" element={<Home />} />
+                    <Route path="/search" element={<Search />} />
                     <Route path="/my-properties" element={<Properties/>}>
                         <Route index element={<MyProperties/>}/>
                         <Route path="associates-properties" element={<AssociatesProperties/>}/>

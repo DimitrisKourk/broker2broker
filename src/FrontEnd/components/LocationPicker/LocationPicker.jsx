@@ -4,13 +4,20 @@ import { apiFetch } from "../../utils/apiClient";
 import './LocationPicker.css'
 
 const QUERY_MIN_LENGTH=2;
+//a settlement and its neighbourhoods share a location_id, so a picked place is keyed by the narrower id
+const placeId=(location)=>location.neighbourhood_id ?? location.location_id;
 const DEBOUNCE_MS=250;
 
 //settlement and neighbourhood autocomplete over /api/location/search; hands the picked location to onSelect.
 //value is the picked location's label, which the parent rebuilds from its own state.
 //plain drops the floating label so the input takes the surrounding form's styling (the parent supplies the
-//<label>); placeholder, inputClassName, describedBy and onBlur pass through to the input
-function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,inputClassName,describedBy,onBlur}) {
+//<label>); placeholder, inputClassName, describedBy and onBlur pass through to the input.
+//multiple (property search) keeps several picks as chips: selected is [{id,label,level}] and onChange gets the new
+//list; value is then the free text, handed to onSubmitText on Enter when no suggestion is highlighted. Backspace in
+//an empty input removes the last chip, and scope is passed to the search ("search" adds municipalities and
+//regional units)
+function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,inputClassName,describedBy,onBlur,
+                         multiple=false,selected=[],onChange,onSubmitText,maxSelected=10,scope}) {
     const [query,setQuery]=useState(value || "");
     const [locations,setLocations]=useState([]);
     const [open,setOpen]=useState(false);
@@ -42,7 +49,7 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
         const requestId=++latestRequest.current;
         setLoading(true);
         const timer=setTimeout(()=>{
-            apiFetch('/api/location/search?q='+encodeURIComponent(trimmed))
+            apiFetch('/api/location/search?q='+encodeURIComponent(trimmed)+(scope ? '&scope='+encodeURIComponent(scope) : ''))
                 .then(res=>{
                     if(requestId!==latestRequest.current) return;
                     setLocations(res.success ? res.locations : []);
@@ -60,7 +67,11 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
                 });
         },DEBOUNCE_MS);
         return ()=>clearTimeout(timer);
-    },[query]);
+    },[query,scope]);
+
+    //places already picked as chips aren't offered again; the keyboard index runs over this list
+    const options=multiple ? locations.filter(location=>!selected.some(place=>place.id===placeId(location))) : locations;
+    const full=multiple && selected.length>=maxSelected;
 
     //keep the keyboard-highlighted option visible inside the scrolling list
     useEffect(()=>{
@@ -69,6 +80,15 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
     },[activeIndex]);
 
     const selectLocation=(location)=>{
+        if(multiple){
+            if(!full) onChange([...selected,{id:placeId(location),label:location.label,level:location.level}]);
+            selectedLabel.current=null;
+            setQuery("");
+            setLocations([]);
+            setOpen(false);
+            setActiveIndex(-1);
+            return;
+        }
         onSelect(location);
         selectedLabel.current=location.label;
         setQuery(location.label);
@@ -86,17 +106,28 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
         if(event.key==="ArrowDown"){
             event.preventDefault();
             setOpen(true);
-            if(locations.length) setActiveIndex((activeIndex+1)%locations.length);
+            if(options.length) setActiveIndex((activeIndex+1)%options.length);
         }
         else if(event.key==="ArrowUp"){
             event.preventDefault();
-            if(locations.length) setActiveIndex(activeIndex<=0 ? locations.length-1 : activeIndex-1);
+            if(options.length) setActiveIndex(activeIndex<=0 ? options.length-1 : activeIndex-1);
         }
         else if(event.key==="Enter"){
-            if(open && activeIndex>=0 && locations[activeIndex]){
+            if(open && activeIndex>=0 && options[activeIndex] && !full){
                 event.preventDefault();
-                selectLocation(locations[activeIndex]);
+                selectLocation(options[activeIndex]);
             }
+            else if(multiple){
+                //no suggestion picked: search the typed text as it is
+                event.preventDefault();
+                selectedLabel.current=query;
+                setOpen(false);
+                setActiveIndex(-1);
+                onSubmitText?.(query.trim());
+            }
+        }
+        else if(event.key==="Backspace" && multiple && query==="" && selected.length){
+            onChange(selected.slice(0,-1));
         }
         else if(event.key==="Escape"){
             setOpen(false);
@@ -108,35 +139,50 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
     const showList=open && query.trim().length>=QUERY_MIN_LENGTH && query!==selectedLabel.current;
 
     let status=null;
-    if(loading && !locations.length) status=t('propertyForm.searching');
+    if(full) status=t('search.maxPlaces',{max:maxSelected});
+    else if(loading && !options.length) status=t('propertyForm.searching');
     else if(error) status=t('propertyForm.searchFailed');
-    else if(!locations.length) status=t('propertyForm.noMatches');
+    else if(!options.length) status=t('propertyForm.noMatches');
+
+    const classNames=['location-picker'];
+    if(plain || multiple) classNames.push('location-picker-plain');
+    if(multiple) classNames.push('location-picker-multiple');
 
     return (
-    <div className={plain ? 'location-picker location-picker-plain' : 'location-picker'}>
-        <div className={plain ? undefined : "input-field"}>
-            <input id={inputId} type="text" placeholder={plain ? placeholder : label} value={query} autoComplete="off"
+    <div className={classNames.join(' ')}>
+        <div className={multiple ? "location-picker-box" : (plain ? undefined : "input-field")}>
+            {multiple && selected.map((place,index)=>
+                <span className="location-picker-chip" key={place.id}>
+                    <span className="location-picker-chip-label" title={place.label}>{place.label}</span>
+                    <button type="button" aria-label={t('search.removePlace',{place:place.label})}
+                        onClick={()=>onChange(selected.filter((_,i)=>i!==index))}>
+                        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.6"/></svg>
+                    </button>
+                </span>
+            )}
+            <input id={inputId} type="text" placeholder={plain || multiple ? placeholder : label} value={query} autoComplete="off"
                 className={inputClassName} aria-describedby={describedBy}
                 role="combobox" aria-expanded={showList} aria-controls={listId} aria-autocomplete="list"
                 aria-activedescendant={showList && activeIndex>=0 ? `${listId}-${activeIndex}` : undefined}
                 onChange={handleChange} onKeyDown={handleKeyDown}
                 onFocus={()=>setOpen(true)} onBlur={(event)=>{setOpen(false); onBlur?.(event);}}/>
-            {!plain && <>
+            {!plain && !multiple && <>
                 <label htmlFor={inputId}>{label}</label>
                 <div className="border-bottom"></div>
             </>}
         </div>
         {showList &&
             <ul id={listId} ref={listRef} className="location-picker-list" role="listbox">
-                {locations.map((location,index)=>
-                    //a settlement and its neighbourhoods share a location_id
-                    <li key={location.neighbourhood_id ?? location.location_id} id={`${listId}-${index}`} role="option"
+                {!full && options.map((location,index)=>
+                    <li key={placeId(location)} id={`${listId}-${index}`} role="option"
                         aria-selected={index===activeIndex}
                         className={index===activeIndex ? "active" : ""}
                         //mousedown fires before the input's blur closes the list
                         onMouseDown={(event)=>{event.preventDefault(); selectLocation(location);}}
                         onMouseEnter={()=>setActiveIndex(index)}>
                         {location.label}
+                        {multiple && location.level &&
+                            <span className="location-picker-level">{t(`search.levels.${location.level}`)}</span>}
                     </li>
                 )}
                 {status && <li className="location-picker-status" aria-live="polite">{status}</li>}

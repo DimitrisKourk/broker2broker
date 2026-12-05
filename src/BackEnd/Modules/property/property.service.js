@@ -377,6 +377,7 @@ const getPropertiesCount=async(payload)=>{
 const SEARCH_PAGE_SIZE=24;
 const SEARCH_MAX_OFFSET=SEARCH_PAGE_SIZE*400;
 const SEARCH_MAX_LOCATIONS=10;
+const SEARCH_MAX_LOC_LENGTH=200;  //an id plus its label
 const SEARCH_MAX_WORDS=6;
 const SEARCH_MAX_TEXT=100;
 const INT_MAX=2147483647;   //the integer columns' ceiling
@@ -439,10 +440,13 @@ const validateSearchQuery= (query)=>{
     if(locs.length>SEARCH_MAX_LOCATIONS){
         throw new ValidationError("Invalid loc", {loc:`At most ${SEARCH_MAX_LOCATIONS} places`});
     }
+    //the search page keeps each place's label in its URL after a "~" (id~label) so it can show the chips again
+    //after a reload; only the id counts here, the label is dropped unread
     for(const loc of locs){
-        const level=typeof loc==="string" && SEARCH_LOCATION_LEVELS.find(([,pattern])=>pattern.test(loc));
+        const id=typeof loc==="string" && loc.length<=SEARCH_MAX_LOC_LENGTH ? loc.split("~")[0] : null;
+        const level=id && SEARCH_LOCATION_LEVELS.find(([,pattern])=>pattern.test(id));
         if(!level) throw new ValidationError("Invalid loc", {loc:"Pick a listed place"});
-        if(!locations[level[0]].includes(loc)) locations[level[0]].push(loc);
+        if(!locations[level[0]].includes(id)) locations[level[0]].push(id);
     }
 
     //free text: every word has to appear in the address; LIKE wildcards are dropped so they match literally nothing

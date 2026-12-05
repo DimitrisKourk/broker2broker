@@ -98,3 +98,96 @@
   font-style: italic;
   cursor: default;
 }
+
+/* multiple (property search): chips and the input share one box that wraps as places are added */
+.location-picker.location-picker-multiple {
+  width: 100%;
+}
+.location-picker-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+.location-picker-box:focus-within {
+  border-color: var(--color-accent);
+}
+.location-picker-box input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: 40px;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-base);
+}
+.location-picker-box input::placeholder {
+  color: var(--color-text-muted);
+}
+.location-picker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  background-color: var(--color-bg-elevated-2);
+  border-radius: 999px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+.location-picker-chip-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.location-picker-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.location-picker-chip button:hover {
+  color: var(--color-text);
+  background-color: var(--color-bg-elevated);
+}
+.location-picker-chip button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+.location-picker-multiple .location-picker-list {
+  top: calc(100% + var(--space-1));
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-elevated);
+  box-shadow: var(--shadow-raised);
+}
+.location-picker-multiple .location-picker-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  color: var(--color-text);
+}
+.location-picker-multiple .location-picker-list li.location-picker-status {
+  color: var(--color-text-muted);
+}
+.location-picker-level {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

@@ -540,5 +540,39 @@
         "loadError": "Could not load your plan details",
         "changeUnit": "Your primary regional unit is verified by our team. To change it, contact us at",
         "primaryUnitLabel": "Primary regional unit: {{unit}}"
+    },
+    "search": {
+        "title": "Search properties",
+        "listingType": "Listing type",
+        "forSale": "For sale",
+        "forRent": "For rent",
+        "locationLabel": "Location",
+        "locationPlaceholder": "Area, municipality or street",
+        "removePlace": "Remove {{place}}",
+        "maxPlaces": "Up to {{max}} places",
+        "levels": {
+            "settlement": "Town / village",
+            "neighbourhood": "Neighbourhood",
+            "municipality": "Municipality",
+            "regional_unit": "Regional unit"
+        },
+        "results": "Results",
+        "resultsForSale_one": "{{count}} property for sale",
+        "resultsForSale_other": "{{count}} properties for sale",
+        "resultsForRent_one": "{{count}} property for rent",
+        "resultsForRent_other": "{{count}} properties for rent",
+        "sort": {
+            "label": "Sort",
+            "newest": "Newest first",
+            "price_asc": "Price: low to high",
+            "price_desc": "Price: high to low",
+            "ppm": "Price per m²"
+        },
+        "noResults": "No properties match this search.",
+        "noResultsHint": "Try a wider area or fewer filters.",
+        "error": "The search failed.",
+        "retry": "Try again",
+        "loadMore": "Load more",
+        "loadMoreFailed": "Couldn't load more properties."
     }
 }
