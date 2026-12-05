@@ -577,6 +577,16 @@
         "retry": "Try again",
         "loadMore": "Load more",
         "loadMoreFailed": "Couldn't load more properties.",
+        "zone": {
+            "unit": "Showing properties in Π.Ε. {{unit}}, your plan's area.",
+            "region": "Showing properties in Περιφέρεια {{region}}, your plan's area.",
+            "regionPlus_one": "Showing properties in Περιφέρεια {{region}} and {{count}} unlocked region.",
+            "regionPlus_other": "Showing properties in Περιφέρεια {{region}} and {{count}} unlocked regions.",
+            "none": "You don't have an access zone yet, so the search can't show any properties. Contact us at",
+            "yourPlan": "Your plan",
+            "seePlans": "See plans",
+            "emptyHint": "Only properties inside your plan's area are searched."
+        },
         "filters": {
             "title": "Filters",
             "showCount": "Filters ({{count}})",

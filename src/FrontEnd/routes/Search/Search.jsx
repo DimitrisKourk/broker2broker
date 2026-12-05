@@ -5,6 +5,7 @@ import NavBarHome from "../../components/NavBarHome/NavBarHome";
 import PropertySearchBar from "../../components/PropertySearchBar/PropertySearchBar";
 import PropertyCard from "../../components/PropertyCard/PropertyCard";
 import SearchFilters from "./SearchFilters";
+import SearchZoneNote from "./SearchZoneNote";
 import { FILTER_PARAMS, filterChips, parsePlace, placeParam } from "./filterParams";
 import { apiFetch } from "../../utils/apiClient";
 import "../../components/PropertyCardGrid/PropertyCardGrid.css";
@@ -33,6 +34,14 @@ function Search() {
     const [filtersOpen,setFiltersOpen]=useState(false);
     const filtersButton=useRef(null);
     const filtersClose=useRef(null);
+    //the viewer's access zone, for the line under the result count; null until loaded, and left null on failure
+    const [zone,setZone]=useState(null);
+
+    useEffect(()=>{
+        apiFetch('/api/user/my-access-zone')
+            .then(res=>{ if(res.success===true) setZone(res); })
+            .catch(e=>console.log(e));
+    },[]);
 
     //the API takes the page's own parameters, with the sale/rent default spelled out
     const apiQuery=(offset)=>{
@@ -168,6 +177,7 @@ function Search() {
                         </select>
                     </label>
                 </div>
+                <SearchZoneNote zone={zone}/>
 
                 {status==="loading" &&
                     <p className="property-grid-status" role="status">{t('common.loading')}</p>}
@@ -184,6 +194,7 @@ function Search() {
                         <span className="property-grid-empty-art" aria-hidden="true"/>
                         <p>{t('search.noResults')}</p>
                         <p>{t('search.noResultsHint')}</p>
+                        {zone && zone.scope!=="country" && zone.scope!=="none" && <p>{t('search.zone.emptyHint')}</p>}
                     </div>}
 
                 {status==="ready" && properties.length>0 && <>

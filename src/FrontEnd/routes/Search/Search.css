@@ -28,6 +28,12 @@
     font-size: var(--font-size-lg);
 }
 
+.search-zone-note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
 .search-sort {
     display: flex;
     align-items: center;
