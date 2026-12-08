@@ -24,7 +24,7 @@ const searchLocations= async (payload)=>{
         throw new ValidationError("Invalid scope", {scope:"Leave it out, or search"});
     }
 
-    const rows= await locationRepository.searchPlaces(payload.database,query,words,RESULT_LIMIT);
+    const rows= await locationRepository.searchPlaces(payload.database,query,words,RESULT_LIMIT,payload.scope==="search");
     const locations= rows.map(settlement=>({
         level: settlement.neighbourhood_id ? "neighbourhood" : "settlement",
         location_id: settlement.location_id,

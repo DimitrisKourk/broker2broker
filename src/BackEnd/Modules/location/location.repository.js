@@ -2,10 +2,11 @@
 //Every word has to match the place or anything it sits in (neighbourhood, settlement, municipality, regional unit),
 //so "Αμπελόκηποι Αθ" narrows to the Athens neighbourhood and "Νεοχώρι Άρτα" to the Arta village. A place also
 //needs a word of its own, or typing "Τρίπολη" would list every village and neighbourhood in Δ. Τρίπολης.
-//The generated "Κέντρο" (CTR-…) rows are left to the neighbourhood dropdown.
+//The generated "Κέντρο" (CTR-…) rows are left to the property form's neighbourhood dropdown, so they only come
+//back with includeCentres (property search, which has no such dropdown).
 //Matching the parents' names means scanning every settlement (~25 ms), as an OR across joined tables can't use
 //the trigram index; similarity() orders by how close the place's own name is
-const searchPlaces= async (database,query,words,limit)=>{
+const searchPlaces= async (database,query,words,limit,includeCentres=false)=>{
     //one placeholder per word, from $3 on
     const wordParams=words.map((word,index)=>`'%' || normalize_text($${index+3}) || '%'`);
     const anyMatch=(word,columns)=>'('+columns.map(column=>`${column} LIKE ${word}`).join(' OR ')+')';
@@ -28,8 +29,8 @@ const searchPlaces= async (database,query,words,limit)=>{
                      JOIN locations l ON l.location_id = n.location_id
                      JOIN locations m ON m.location_id = l.municipality_id
                      JOIN locations ru ON ru.location_id = l.regional_unit_id
-                     WHERE n.neighbourhood_id NOT LIKE 'CTR-%'
-                       AND (${neighbourhoodOwnMatch}) AND ${neighbourhoodMatch}
+                     WHERE ${includeCentres ? '' : `n.neighbourhood_id NOT LIKE 'CTR-%' AND`}
+                       (${neighbourhoodOwnMatch}) AND ${neighbourhoodMatch}
                  )
                  SELECT l.location_id, matches.neighbourhood_id, matches.neighbourhood_name,
                         l.short_name, l.qualifier, l.community,
