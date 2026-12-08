@@ -2,12 +2,17 @@ import * as propertyRepository from './property.repository.js';
 import { ValidationError } from '../../utils/validationError.js';
 import { deletePropertyImageFiles } from '../../utils/deletePropertyImageFiles.js';
 import * as userService from '../user/user.service.js';
-import { ADMIN_ROLES } from '../../utils/roles.js';
+import { ADMIN_ROLES, ROLES } from '../../utils/roles.js';
+
+//how far a role's admin bypass goes (VISIBLE_TO_VIEWER's $2): admins see every listing but Private ones,
+//the super admin sees everything
+const adminLevel= (role)=>role===ROLES.SUPER_ADMIN ? 2 : role===ROLES.ADMIN ? 1 : 0;
 
 //who is asking, for the repository's visibility rule: requestor is the session user (req.user[0])
 const buildViewer= async (database,requestor)=>({
     id:requestor.id,
     isAdmin:ADMIN_ROLES.includes(requestor.role),
+    adminLevel:adminLevel(requestor.role),
     zone:await userService.getAccessZone({database,user:requestor})
 });
 

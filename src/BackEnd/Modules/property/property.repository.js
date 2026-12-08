@@ -5,12 +5,13 @@ import { ValidationError } from '../../utils/validationError.js';
 const DEFAULT_HERO_IMAGE='/property-default.png';
 
 //who can see a property, as one SQL condition over `properties p JOIN locations l ON l.location_id = p.location_id`:
-//the owner and admins always; anyone else only inside their plan's access zone, and then by visibility:
+//the owner always; admins by their admin level ($2: 0 = none, 1 = everything but Private, 2 = everything);
+//anyone else only inside their plan's access zone, and then by visibility:
 //Public = everyone, Associates = the owner's associates, Region = associates + brokers whose primary region is the
 //property's. $1..$5 are always the viewer (viewerParams), so the text never changes; a query's own values start at $6
 const VISIBLE_TO_VIEWER=`(
     p.user_id = $1
-    OR $2::boolean
+    OR $2::int >= CASE WHEN p.visibility = 'Private' THEN 2 ELSE 1 END
     OR (($3::boolean OR l.regional_unit_id = ANY($4::varchar[]))
         AND (p.visibility = 'Public'
              OR (p.visibility IN ('Associates','Region')
@@ -18,8 +19,8 @@ const VISIBLE_TO_VIEWER=`(
              OR (p.visibility = 'Region' AND l.region_id = $5::varchar)))
 )`;
 
-//viewer is built by the property service: {id, isAdmin, zone} with zone from userService.getAccessZone
-const viewerParams= (viewer)=>[viewer.id,viewer.isAdmin,viewer.zone.all,viewer.zone.unitIds,viewer.zone.homeRegionId];
+//viewer is built by the property service: {id, isAdmin, adminLevel, zone} with zone from userService.getAccessZone
+const viewerParams= (viewer)=>[viewer.id,viewer.adminLevel,viewer.zone.all,viewer.zone.unitIds,viewer.zone.homeRegionId];
 
 //the one access check for a single property; false for a property that doesn't exist
 const canAccessProperty= async (database,propertyId,viewer)=>{
