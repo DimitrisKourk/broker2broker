@@ -14,7 +14,7 @@ function PropertySearchBar({inputId="search-location",listing,onListingChange,pl
     const { t } = useTranslation();
 
     return (
-        <div className="search-bar">
+        <div className="property-search-bar">
             <div className="search-listing-toggle" role="group" aria-label={t('search.listingType')}>
                 {["sale","rent"].map(value=>
                     <button key={value} type="button" aria-pressed={listing===value}
@@ -32,7 +32,7 @@ function PropertySearchBar({inputId="search-location",listing,onListingChange,pl
                     value={text} onTextChange={onTextChange} onSubmitText={onTextSubmit}
                     maxSelected={MAX_PLACES}/>
             </div>
-            {submitLabel && <button type="submit" className="search-bar-submit">{submitLabel}</button>}
+            {submitLabel && <button type="submit" className="property-search-bar-submit">{submitLabel}</button>}
         </div>
     )
 }

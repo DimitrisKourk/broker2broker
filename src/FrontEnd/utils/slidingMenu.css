@@ -1,0 +1,23 @@
+/* a react-select menu from useSlidingMenu (usually portalled to <body>): unrolls downwards on open; the hook keeps
+   it mounted as .closing for the length of the roll-up */
+.sliding-menu {
+    animation: sliding-menu-open .16s ease-out;
+}
+.sliding-menu.closing {
+    pointer-events: none;
+    animation: sliding-menu-close .16s ease-in forwards;
+}
+@keyframes sliding-menu-open {
+    from { clip-path: inset(0 -2rem 100% -2rem); transform: translateY(calc(-1 * var(--space-1))); }
+    to { clip-path: inset(0 -2rem -2rem -2rem); transform: none; }
+}
+@keyframes sliding-menu-close {
+    from { clip-path: inset(0 -2rem -2rem -2rem); transform: none; }
+    to { clip-path: inset(0 -2rem 100% -2rem); transform: translateY(calc(-1 * var(--space-1))); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sliding-menu,
+    .sliding-menu.closing {
+        animation: none;
+    }
+}

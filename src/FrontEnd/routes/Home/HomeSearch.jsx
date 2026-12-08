@@ -3,14 +3,34 @@ import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import Select from "react-select";
 import PropertySearchBar from "../../components/PropertySearchBar/PropertySearchBar";
+import RangePill from "./RangePill";
 import { valueOptions } from "../../utils/valueLabels";
+import { useSlidingMenu } from "../../utils/useSlidingMenu";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
 import { placeParam, parseWhole, selectStyles } from "../Search/filterParams";
 
+const steps=(from,to,step)=>Array.from({length:Math.floor((to-from)/step)+1},(_,index)=>from+index*step);
+
+//suggested values for the Min/Max inputs; sale prices go by 1.000 up to 100.000, then by 50.000 up to 1.000.000
+const PRESETS={
+    sale:[...steps(1000,100000,1000),...steps(150000,1000000,50000)],
+    rent:steps(100,1000,100),
+    sqm:[5,...steps(10,100,10),...steps(150,500,50)]
+};
+
 const RANGES=[
-    {name:"price",keys:["priceMin","priceMax"],labelKey:"search.filters.price"},
-    {name:"sqm",keys:["sqmMin","sqmMax"],labelKey:"search.filters.sqm"}
+    {name:"price",keys:["priceMin","priceMax"],labelKey:"search.filters.price",shortKey:"search.filters.priceShort"},
+    {name:"sqm",keys:["sqmMin","sqmMax"],labelKey:"search.filters.sqm",shortKey:"search.filters.sqmShort",openEnded:true}
 ];
+
+//the closed pill's text once a range is set, e.g. "€100.000 – €300.000"; null while empty or not a valid number
+const rangeSummary=(name,typed,t)=>{
+    const [min,max]=typed.map(parseWhole);
+    if(min===null || max===null || (min==="" && max==="")) return null;
+    const key=min!=="" && max!=="" ? "Range" : (min!=="" ? "Min" : "Max");
+    const format=(value)=>value==="" ? undefined : value.toLocaleString('el-GR');
+    return t(`search.chips.${name}${key}`,{min:format(min),max:format(max)});
+}
 
 //a min/max range as typed: {params} for the URL, or {error} (an i18n key) when it can't be sent
 const readRange=(keys,typed)=>{
@@ -33,6 +53,7 @@ function HomeSearch() {
     const [ranges,setRanges]=useState({price:["",""],sqm:["",""]});
     const [errors,setErrors]=useState({});
     const typeOptions=valueOptions('propertyType',PROPERTY_TYPES);
+    const typeMenu=useSlidingMenu();
 
     const submit=(text=typedText.current)=>{
         const query=new URLSearchParams();
@@ -54,8 +75,7 @@ function HomeSearch() {
         navigate(search ? "/search?"+search : "/search");
     }
 
-    const setRange=(name,index)=>(event)=>{
-        const value=event.target.value;
+    const setRange=(name)=>(index,value)=>{
         setRanges(current=>({...current,[name]:current[name].map((old,i)=>i===index ? value : old)}));
         setErrors(current=>({...current,[name]:undefined}));
     }
@@ -69,37 +89,24 @@ function HomeSearch() {
                 submitLabel={t('home.search.submit')}/>
 
             <div className="home-search-filters">
-                <div className="home-search-filter">
-                    <label htmlFor="home-search-type">{t('search.filters.type')}</label>
+                <div className="home-search-type">
+                    <label htmlFor="home-search-type" className="visually-hidden">{t('search.filters.type')}</label>
                     <Select inputId="home-search-type" isMulti styles={selectStyles} menuPortalTarget={document.body}
-                        options={typeOptions} placeholder={t('search.filters.anyType')}
+                        options={typeOptions} placeholder={t('search.filters.type')}
+                        {...typeMenu}
                         value={typeOptions.filter(option=>types.includes(option.value))}
                         onChange={(picked)=>setTypes(picked.map(option=>option.value))}
                         noOptionsMessage={()=>t('search.filters.noMoreTypes')}/>
                 </div>
 
-                {RANGES.map(range=>{
-                    const label=t(range.labelKey);
-                    const errorId=`home-search-${range.name}-error`;
-                    const placeholders=[t('search.filters.min'),t('search.filters.max')];
-                    return (
-                        <fieldset className="home-search-filter" key={range.name}>
-                            <legend>{label}</legend>
-                            <div className="home-search-range">
-                                {placeholders.map((placeholder,index)=><span key={placeholder} className="home-search-range-item">
-                                    {index>0 && <span aria-hidden="true">–</span>}
-                                    <input type="text" inputMode="numeric" autoComplete="off"
-                                        value={ranges[range.name][index]} placeholder={placeholder}
-                                        aria-label={`${label}: ${placeholder}`}
-                                        aria-invalid={errors[range.name] ? true : undefined}
-                                        aria-describedby={errors[range.name] ? errorId : undefined}
-                                        onChange={setRange(range.name,index)}/>
-                                </span>)}
-                            </div>
-                            {errors[range.name] && <p id={errorId} className="home-search-error">{t(errors[range.name])}</p>}
-                        </fieldset>
-                    )
-                })}
+                {RANGES.map(range=>
+                    <RangePill key={range.name} label={t(range.labelKey)} shortLabel={t(range.shortKey)}
+                        values={ranges[range.name]} onChange={setRange(range.name)}
+                        presets={range.name==="price" ? PRESETS[listing] : PRESETS[range.name]}
+                        openEnded={range.openEnded}
+                        summary={rangeSummary(range.name,ranges[range.name],t)}
+                        error={errors[range.name] && t(errors[range.name])}/>
+                )}
             </div>
         </form>
     )

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Select from "react-select";
 import { valueOptions } from "../../utils/valueLabels";
+import { useSlidingMenu } from "../../utils/useSlidingMenu";
 import { floorOptions } from "../../utils/floors";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
 import { PROPERTY_STATES, ENERGY_CLASSES, BEDS, AMENITIES, TYPING_DELAY_MS, YEAR_MIN, YEAR_MAX, parseWhole, selectStyles } from "./filterParams";
@@ -83,6 +84,7 @@ function SearchFilters({params,update,onClear,hasFilters}) {
     const { t } = useTranslation();
     const typeOptions=valueOptions('propertyType',PROPERTY_TYPES);
     const pickedTypes=params.getAll("type");
+    const typeMenu=useSlidingMenu();
 
     return (
         <div className="search-filters-body">
@@ -97,7 +99,7 @@ function SearchFilters({params,update,onClear,hasFilters}) {
                     options={typeOptions} placeholder={t('search.filters.anyType')}
                     value={typeOptions.filter(option=>pickedTypes.includes(option.value))}
                     onChange={(picked)=>update({type:picked.map(option=>option.value)})}
-                    noOptionsMessage={()=>t('search.filters.noMoreTypes')}/>
+                    noOptionsMessage={()=>t('search.filters.noMoreTypes')} {...typeMenu}/>
             </div>
 
             <NumberFilter id="filter-price" label={t('search.filters.price')} keys={["priceMin","priceMax"]}

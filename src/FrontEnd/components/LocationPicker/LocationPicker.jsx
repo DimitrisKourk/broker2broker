@@ -31,6 +31,8 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
     //the picked label is shown in the input; don't search for it again
     const selectedLabel=useRef(value || null);
     const listRef=useRef(null);
+    //what the list showed when it was last open, kept on screen while it slides shut (a pick clears the options)
+    const lastShown=useRef({options:[],status:null});
 
     //follow the parent's label when it changes outside a pick here (e.g. its neighbourhood dropdown);
     //after a pick it replaces the search label with the parent's rebuilt one, as on returning to the step
@@ -147,6 +149,11 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
     else if(error) status=t('propertyForm.searchFailed');
     else if(!options.length) status=t('propertyForm.noMatches');
 
+    //the list stays in the DOM and slides open/shut (LocationPicker.css); while shut it shows its last contents
+    if(showList) lastShown.current={options,status};
+    const listOptions=showList ? options : lastShown.current.options;
+    const listStatus=showList ? status : lastShown.current.status;
+
     const classNames=['location-picker'];
     if(plain || multiple) classNames.push('location-picker-plain');
     if(multiple) classNames.push('location-picker-multiple');
@@ -174,23 +181,21 @@ function LocationPicker({label,inputId,value,onSelect,plain=false,placeholder,in
                 <div className="border-bottom"></div>
             </>}
         </div>
-        {showList &&
-            <ul id={listId} ref={listRef} className="location-picker-list" role="listbox">
-                {!full && options.map((location,index)=>
-                    <li key={placeId(location)} id={`${listId}-${index}`} role="option"
-                        aria-selected={index===activeIndex}
-                        className={index===activeIndex ? "active" : ""}
-                        //mousedown fires before the input's blur closes the list
-                        onMouseDown={(event)=>{event.preventDefault(); selectLocation(location);}}
-                        onMouseEnter={()=>setActiveIndex(index)}>
-                        {location.label}
-                        {multiple && location.level &&
-                            <span className="location-picker-level">{t(`search.levels.${location.level}`)}</span>}
-                    </li>
-                )}
-                {status && <li className="location-picker-status" aria-live="polite">{status}</li>}
-            </ul>
-        }
+        <ul id={listId} ref={listRef} className={`location-picker-list${showList ? " open" : ""}`} role="listbox">
+            {!full && listOptions.map((location,index)=>
+                <li key={placeId(location)} id={`${listId}-${index}`} role="option"
+                    aria-selected={showList && index===activeIndex}
+                    className={showList && index===activeIndex ? "active" : ""}
+                    //mousedown fires before the input's blur closes the list
+                    onMouseDown={(event)=>{event.preventDefault(); selectLocation(location);}}
+                    onMouseEnter={()=>setActiveIndex(index)}>
+                    {location.label}
+                    {multiple && location.level &&
+                        <span className="location-picker-level">{t(`search.levels.${location.level}`)}</span>}
+                </li>
+            )}
+            {listStatus && <li className="location-picker-status" aria-live="polite">{listStatus}</li>}
+        </ul>
     </div>
     )
 }

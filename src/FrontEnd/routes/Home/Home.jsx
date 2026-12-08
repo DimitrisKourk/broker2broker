@@ -64,13 +64,17 @@ const Home = () => {
         <>
             <NavBarHome/>
             <main className="main home-dashboard">
-                <AccountStatusBanner role={auth.user?.role}/>
-                <div className="home-welcome">
-                    <h1>{t('home.welcome', {name: auth.user?.name})}</h1>
-                    <p className="home-welcome-subtitle">{t('home.subtitle')}</p>
-                </div>
-
-                <HomeSearch/>
+                {/* the welcome and the search share one solid card on the sparse dither field */}
+                <section className="home-hero dither-band">
+                    <AccountStatusBanner role={auth.user?.role}/>
+                    <div className="home-hero-card">
+                        <div className="home-welcome">
+                            <h1>{t('home.welcome', {name: auth.user?.name})}</h1>
+                            <p className="home-welcome-subtitle">{t('home.subtitle')}</p>
+                        </div>
+                        <HomeSearch/>
+                    </div>
+                </section>
 
                 <div className="home-quick-actions">
                     {quickActions.map(action => (
