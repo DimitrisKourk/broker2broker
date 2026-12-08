@@ -8,6 +8,8 @@ import SearchFilters from "./SearchFilters";
 import SearchZoneNote from "./SearchZoneNote";
 import { FILTER_PARAMS, filterChips, parsePlace, placeParam } from "./filterParams";
 import { apiFetch } from "../../utils/apiClient";
+import { useAuth } from "../../components/AuthContext/AuthContext";
+import { isAdmin, ROLES } from "../../utils/roles";
 import "../../components/PropertyCardGrid/PropertyCardGrid.css";
 import "./Search.css";
 
@@ -22,6 +24,11 @@ function Search() {
     const sort=SORTS.includes(params.get("sort")) ? params.get("sort") : "newest";
     const text=params.get("q") ?? "";
     const places=params.getAll("loc").map(parsePlace);
+    //admin mode (admin=1, admins only): the server drops the visibility rules, Private aside for role 10.
+    //Off, an admin searches like any broker. A non-admin with admin=1 in the URL just doesn't send it
+    const auth=useAuth();
+    const canUseAdminMode=isAdmin(auth.user);
+    const adminMode=canUseAdminMode && params.get("admin")==="1";
 
     const [properties,setProperties]=useState([]);
     const [total,setTotal]=useState(0);
@@ -47,6 +54,7 @@ function Search() {
     const apiQuery=(offset)=>{
         const query=new URLSearchParams(params);
         query.set("listing",listing);
+        if(!adminMode) query.delete("admin");
         if(offset) query.set("offset",offset);
         return "/api/property/search?"+query.toString();
     }
@@ -170,14 +178,24 @@ function Search() {
                     <h2 aria-live="polite">
                         {status==="ready" ? t(headingKey,{count:total}) : ""}
                     </h2>
-                    <label className="search-sort">
-                        {t('search.sort.label')}
-                        <select value={sort} onChange={(event)=>update({sort:event.target.value==="newest" ? null : event.target.value})}>
-                            {SORTS.map(value=><option key={value} value={value}>{t(`search.sort.${value}`)}</option>)}
-                        </select>
-                    </label>
+                    <div className="search-results-tools">
+                        {canUseAdminMode &&
+                            <label className="search-admin-toggle">
+                                <input type="checkbox" role="switch" checked={adminMode}
+                                    onChange={(event)=>update({admin:event.target.checked ? "1" : null})}/>
+                                {t('search.admin.toggle')}
+                            </label>}
+                        <label className="search-sort">
+                            {t('search.sort.label')}
+                            <select value={sort} onChange={(event)=>update({sort:event.target.value==="newest" ? null : event.target.value})}>
+                                {SORTS.map(value=><option key={value} value={value}>{t(`search.sort.${value}`)}</option>)}
+                            </select>
+                        </label>
+                    </div>
                 </div>
-                <SearchZoneNote zone={zone}/>
+                {adminMode
+                    ? <p className="search-zone-note">{t(auth.user.role===ROLES.SUPER_ADMIN ? 'search.admin.noteSuper' : 'search.admin.note')}</p>
+                    : <SearchZoneNote zone={zone}/>}
 
                 {status==="loading" &&
                     <p className="property-grid-status" role="status">{t('common.loading')}</p>}

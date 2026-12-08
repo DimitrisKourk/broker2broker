@@ -21,7 +21,14 @@ function PropertyCard({property}) {
         : [property.city,property.municipality]).filter(Boolean).join(', ');
   return (
     <div className="property-card"> 
-        <img className='property-card-img' src={heroImageRef} alt={t('property.imageAlt')} />
+        <div className='property-card-media'>
+            <img className='property-card-img' src={heroImageRef} alt={t('property.imageAlt')} />
+            {/* only admin-mode search results carry visibility */}
+            {property.visibility &&
+                <span className={property.visibility==='Private' ? 'property-card-visibility private' : 'property-card-visibility'}>
+                    {t('search.admin.visibility',{value:valueLabel('visibility',property.visibility)})}
+                </span>}
+        </div>
         <div className="property-details">
             {/* parking and storage have no rooms (utils/propertyTypes.js) */}
             {hasRooms(property.property_type) && <>

@@ -1,6 +1,7 @@
 import * as propertyService from './property.service.js';
 import { trimImagePaths } from '../../utils/trimImagePaths.js';
 import { ValidationError } from '../../utils/validationError.js';
+import { ForbiddenError } from '../../utils/forbiddenError.js';
 
 const uploadPropertyData=async (req,res)=>{
     try{
@@ -275,6 +276,9 @@ const searchProperties=async (req,res)=>{
     catch (e) {
         if (e instanceof ValidationError) {
             return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        if (e instanceof ForbiddenError) {
+            return res.status(403).json({success:false,message:e.message});
         }
         res.status(500).json({success:false,message:"Error searching properties"});
         console.log(e)

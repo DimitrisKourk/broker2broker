@@ -1,5 +1,6 @@
 import * as propertyRepository from './property.repository.js';
 import { ValidationError } from '../../utils/validationError.js';
+import { ForbiddenError } from '../../utils/forbiddenError.js';
 import { deletePropertyImageFiles } from '../../utils/deletePropertyImageFiles.js';
 import * as userService from '../user/user.service.js';
 import { ADMIN_ROLES, ROLES } from '../../utils/roles.js';
@@ -388,7 +389,7 @@ const SEARCH_MAX_TEXT=100;
 const INT_MAX=2147483647;   //the integer columns' ceiling
 const SEARCH_SORTS=["newest","price_asc","price_desc","ppm"];
 const SEARCH_PARAMS=["listing","loc","q","type","priceMin","priceMax","sqmMin","sqmMax","bedsMin","floorMin",
-    "builtAfter","elevator","parking","balcony","state","energyMin","by","sort","offset"];
+    "builtAfter","elevator","parking","balcony","state","energyMin","by","sort","offset","admin"];
 //a picked place, by level: a property matches on its settlement, its neighbourhood, or the municipality or
 //regional unit its settlement sits in
 const SEARCH_LOCATION_LEVELS=[
@@ -492,7 +493,8 @@ const validateSearchQuery= (query)=>{
         associatesOnly:searchChoice(query,"by",["any","associates"])==="associates",
         sort:searchChoice(query,"sort",SEARCH_SORTS) ?? "newest",
         offset:searchInteger(query,"offset",0,SEARCH_MAX_OFFSET) ?? 0,
-        limit:SEARCH_PAGE_SIZE
+        limit:SEARCH_PAGE_SIZE,
+        adminMode:searchChoice(query,"admin",["1"])!==null
     };
 }
 
@@ -502,6 +504,11 @@ const searchProperties=async(payload)=>{
         throw new ValidationError("Invalid offset", {offset:`A multiple of ${SEARCH_PAGE_SIZE}`});
     }
     const viewer=await buildViewer(payload.database,payload.requestor);
+    if(filters.adminMode && !viewer.isAdmin){
+        throw new ForbiddenError("Admin mode is for admins only");
+    }
+    //outside admin mode an admin searches like any broker with their zone; in it, by their admin level
+    if(!filters.adminMode) viewer.adminLevel=0;
     return await propertyRepository.searchProperties(payload.database,filters,viewer);
 }
 

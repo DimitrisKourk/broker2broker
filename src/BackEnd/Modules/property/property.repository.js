@@ -304,12 +304,13 @@ const SEARCH_ORDER={
 
 //filters come validated from the property service (validateSearchQuery). Each one adds a fixed condition with
 //its own placeholder, numbered after the viewer's $1..$5. The viewer's own listings are left out (My Properties
-//has them), and so are Private ones, even for admins, as in the associates feed. A price or area range leaves
-//out listings without one (stored as 0)
+//has them); Private ones only come through VISIBLE_TO_VIEWER's admin level, which the service zeroes outside
+//admin mode. Admin mode also returns each listing's visibility. A price or area range leaves out listings
+//without one (stored as 0)
 const searchProperties= async (database,filters,viewer)=>{
     const values=viewerParams(viewer);
     const param=(value)=>{ values.push(value); return `$${values.length}`; };
-    const conditions=["p.user_id <> $1","p.visibility <> 'Private'",VISIBLE_TO_VIEWER];
+    const conditions=["p.user_id <> $1",VISIBLE_TO_VIEWER];
 
     if(filters.listing!==null) conditions.push(`coalesce(p.rental,0) = ${param(filters.listing==="rent" ? 1 : 0)}`);
 
@@ -342,7 +343,7 @@ const searchProperties= async (database,filters,viewer)=>{
 
     const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,
                         p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id,
-                        count(*) OVER ()::int AS total
+                        ${filters.adminMode ? "p.visibility," : ""}count(*) OVER ()::int AS total
                  FROM properties p
                  JOIN users u ON u.user_id = p.user_id
                  JOIN locations l ON l.location_id = p.location_id

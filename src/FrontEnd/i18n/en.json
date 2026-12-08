@@ -587,6 +587,12 @@
             "seePlans": "See plans",
             "emptyHint": "Only properties inside your plan's area are searched."
         },
+        "admin": {
+            "toggle": "Admin mode",
+            "note": "Admin mode: every listing in the country except Private ones.",
+            "noteSuper": "Admin mode: every listing in the country, Private included.",
+            "visibility": "Visibility: {{value}}"
+        },
         "filters": {
             "title": "Filters",
             "showCount": "Filters ({{count}})",
