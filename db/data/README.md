@@ -18,6 +18,7 @@ sharing a name (e.g. 91 × "Άγιος Γεώργιος") can be told apart.
 | `population_2021` | 2021 census population, useful for ranking suggestions                |
 | `parent_id`       | id of the closest ancestor in this file (a settlement's municipality, a municipality's regional unit, …) |
 | `municipality_id`, `regional_unit_id`, `region_id` | ancestor ids, same emptiness as the parent names |
+| `seat_id`         | municipalities only: the settlement that is its seat (ELSTAT names it; of two same-name settlements, the larger). Used to build the neighbourhoods file, not loaded into the table |
 
 Load it into the `locations` table (see `db/schema.sql`) with `npm run db:locations`, which upserts
 by id, so it's safe to re-run. Regenerate with `node scripts/build-locations.js` (it downloads the pinned
@@ -87,10 +88,14 @@ The committed file was built from the extract of 2026-11-14. How the script buil
 - the settlement is the one whose OSM point is nearest relative to its size (distance / √population),
   within 10 km, so a city's outer quarters go to the city rather than to a village on its edge. Places
   that can't be placed are printed; fix them with `SETTLEMENT_OVERRIDES` in the script, or edit the CSV
-- every settlement that ends up with neighbourhoods also gets a generated "Κέντρο" (city centre), which OSM
-  rarely maps but listings use all the time. Its id is `CTR-<location_id>` rather than an OSM id, so it stays
-  put however OSM redraws things; its `place` is `quarter`. An OSM "Κέντρο" in that settlement is replaced by
-  it and lends it its point; otherwise it takes the settlement's OSM point
+- every settlement of at least 5,000 people, and every municipality seat of at least 1,000, gets a generated
+  "Κέντρο" (city centre), which OSM rarely maps but listings use all the time, whether or not OSM maps any
+  neighbourhoods there. Its id is `CTR-<location_id>` rather than an OSM id, so it stays put however OSM
+  redraws things; its `place` is `quarter`. An OSM "Κέντρο" in that settlement is replaced by it and lends
+  it its point; otherwise it takes the settlement's OSM point, or the middle of its neighbourhoods. A
+  settlement whose OSM point goes by another name (Θήρα → Φηρά, Λευκάς → Λευκάδα) is mapped in
+  `OSM_SETTLEMENT_NAMES`; one with no point at all gets no centre and is printed (Αντίπαρος, for now). An
+  OSM "Κέντρο" in a settlement below those sizes is dropped
 
 ## Attribution (required wherever the data is shown to users)
 

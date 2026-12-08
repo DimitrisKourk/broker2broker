@@ -129,6 +129,16 @@ function communityName(row) {
     return community.name.replace(/^Δημοτική Κοινότητα /, '');
 }
 
+// a municipality's seat (ELSTAT names it, e.g. "Κομοτηνή") → its settlement id. When the municipality has
+// two settlements of that name (Άγιος Νικόλαος, Lasithi), the larger one is the seat
+const seatIds = new Map();
+for (const m of municipalities) {
+    const named = settlements.filter(s => ancestor(s, 'OTA-MUN-').id === m.id
+        && [s.name, shortName('settlement', s.name)].includes(m.seat));
+    if (!named.length) throw new Error(`${m.name}: no settlement named after its seat "${m.seat}"`);
+    seatIds.set(m.id, named.reduce((a, b) => Number(b.population2021) > Number(a.population2021) ? b : a).id);
+}
+
 const rows = [];
 const add = (level, row) => {
     const chain = {
@@ -144,6 +154,7 @@ const add = (level, row) => {
         level === 'settlement' ? row.qualifier : '', level === 'settlement' ? communityName(row) : '',
         chain.municipality?.name, chain.regional_unit?.name, chain.region?.name, row.population2021,
         parent?.id, chain.municipality?.id, chain.regional_unit?.id, chain.region?.id,
+        level === 'municipality' ? seatIds.get(row.id) : '',
     ]);
 };
 
@@ -153,7 +164,7 @@ municipalities.forEach(r => add('municipality', r));
 settlements.forEach(r => add('settlement', r));
 
 const header = ['id', 'level', 'name', 'short_name', 'name_latin', 'qualifier', 'community', 'municipality', 'regional_unit',
-    'region', 'population_2021', 'parent_id', 'municipality_id', 'regional_unit_id', 'region_id'];
+    'region', 'population_2021', 'parent_id', 'municipality_id', 'regional_unit_id', 'region_id', 'seat_id'];
 const csv = [header, ...rows].map(r => r.map(v => quote(v ?? '')).join(',')).join('\n') + '\n';
 
 await mkdir(new URL('.', OUT), {recursive: true});

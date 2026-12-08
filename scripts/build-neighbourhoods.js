@@ -38,6 +38,8 @@ const MUNICIPALITY_IDS = {'Δήμος Ηρακλείου Αττικής': 'OTA-M
 // neighbourhood id → settlement location_id, for the ones the nearest-settlement match can't place
 // (from a review of the generated file); the row's municipality follows the settlement
 const SETTLEMENT_OVERRIDES = {
+    'OSM-N-11417835498': 'OTA-SET-11183', // Μετόχι → Βαθύς (Κάλυμνος), not the island town
+    'OSM-N-11413627854': 'OTA-SET-11183', // Ρίνα → Βαθύς (Κάλυμνος), its harbour
     'OSM-N-7834863257': 'OTA-SET-00508', // Παχύς → Σκάλα Ραχωνίου
     'OSM-N-6042921735': 'OTA-SET-00936', // Ανθόκηποι → Πολίχνη
     'OSM-N-3918331394': 'OTA-SET-00936', // Κάτω Ανθόκηποι → Πολίχνη
@@ -178,6 +180,19 @@ for (const r of locations.filter(r => r.level === 'settlement')) {
     for (const n of [r.name, r.short_name]) if (!names.has(normalize(n))) names.set(normalize(n), r);
 }
 
+// settlements whose OSM point goes by another name (the island town, the modern or the official form), so
+// neighbourhoods and the generated "Κέντρο" can be placed by them
+const OSM_SETTLEMENT_NAMES = {
+    'OTA-SET-00876': 'Τρίλοφος', 'OTA-SET-03404': 'Φιλιππιάδα', 'OTA-SET-04710': 'Σπερχειάδα',
+    'OTA-SET-06137': 'Βαθύ', 'OTA-SET-06320': 'Λευκάδα', 'OTA-SET-08497': 'Λυγουριό',
+    'OTA-SET-09998': 'Λιμένας Μαρκόπουλου', 'OTA-SET-10031': 'Αρτέμιδα', 'OTA-SET-10741': 'Νέο Καρλόβασι',
+    'OTA-SET-11104': 'Φηρά', 'OTA-SET-11157': 'Χώρα', 'OTA-SET-11180': 'Πόθια', 'OTA-SET-11653': 'Παροικιά',
+};
+for (const [id, osmName] of Object.entries(OSM_SETTLEMENT_NAMES)) {
+    const r = byId.get(id);
+    settlementsByMunicipality.get(r.municipality_id).set(normalize(osmName), r);
+}
+
 const municipalities = [];
 const unmatchedMunicipalities = [];
 for (const f of polygons.filter(f => f.properties.admin_level === '7')) {
@@ -291,26 +306,39 @@ for (const [key, row] of kept) {
     if (match) { kept.delete(key); merged.push(`${row[1]} → ${match[1]} · ${match[4]}`); }
 }
 
-// OSM rarely maps a city centre as a place, but brokers list by it, so every settlement with neighbourhoods
-// gets a "Κέντρο" under our own id (CTR-<location_id>), stable however OSM redraws it. An OSM "Κέντρο" in
-// the settlement lends its point; otherwise it sits at the settlement's OSM point, or the middle of its
-// neighbourhoods when the settlement has none
+// OSM rarely maps a city centre as a place, but brokers list by it, so every settlement of at least 5,000 people,
+// and every municipality seat of at least 1,000, gets a "Κέντρο" under our own id (CTR-<location_id>), stable
+// however OSM redraws it. An OSM "Κέντρο" in the settlement lends its point; otherwise it sits at the settlement's
+// OSM point, or the middle of its neighbourhoods. A settlement with none of those gets no centre and is printed.
+// An OSM "Κέντρο" in a settlement that doesn't qualify is dropped
 const CENTRE = 'Κέντρο';
+const CENTRE_MIN_POPULATION = 5000;
+const SEAT_MIN_POPULATION = 1000;
+const seats = new Set(locations.filter(r => r.level === 'municipality').map(r => r.seat_id));
+const population = r => Number(r.population_2021) || 0;
+const centreSettlements = locations.filter(r => r.level === 'settlement'
+    && (population(r) >= CENTRE_MIN_POPULATION || (seats.has(r.id) && population(r) >= SEAT_MIN_POPULATION)));
 const settlementPoint = new Map([...anchors.values()].flat().map(a => [a.settlement.id, a.point]));
-const centres = {fromOsm: [], fallback: []};
-for (const locationId of new Set([...kept.values()].map(r => r[6]))) {
+const centres = {fromOsm: [], fallback: [], unplaced: [], droppedOsm: []};
+const qualifies = new Set(centreSettlements.map(r => r.id));
+for (const [key, row] of kept) {
+    if (key.endsWith(` ${normalize(CENTRE)}`) && !qualifies.has(row[6])) { kept.delete(key); centres.droppedOsm.push(`${row[0]} · ${row[4]}`); }
+}
+for (const settlement of centreSettlements) {
+    const locationId = settlement.id;
     const key = `${locationId} ${normalize(CENTRE)}`;
     const osm = kept.get(key);
-    const siblings = [...kept.values()].filter(r => r[6] === locationId);
+    const siblings = [...kept.values()].filter(r => r[6] === locationId && r !== osm);
     let point = osm ? [Number(osm[9]), Number(osm[8])] : settlementPoint.get(locationId);
-    if (!point) {
+    if (!point && siblings.length) {
         point = [0, 1].map(i => siblings.reduce((sum, r) => sum + Number(r[9 - i]), 0) / siblings.length);
-        centres.fallback.push(siblings[0][4]);
+        centres.fallback.push(settlement.short_name);
     }
+    if (!point) { centres.unplaced.push(`${locationId} · ${settlement.short_name} · ${settlement.municipality}`); continue; }
     if (osm) centres.fromOsm.push(`${osm[0]} · ${osm[4]}`);
-    const [, , , , settlement, municipality, , municipalityId] = siblings[0];
     kept.set(key, [`CTR-${locationId}`, CENTRE, transliterate(CENTRE), 'quarter',
-        settlement, municipality, locationId, municipalityId, point[1].toFixed(6), point[0].toFixed(6)]);
+        settlement.short_name, byId.get(settlement.municipality_id).short_name, locationId, settlement.municipality_id,
+        point[1].toFixed(6), point[0].toFixed(6)]);
 }
 
 const rows = [...kept.values()].sort((a, b) => a[6].localeCompare(b[6]) || a[1].localeCompare(b[1], 'el'));
@@ -320,11 +348,13 @@ await writeFile(OUT, [header, ...rows].map(r => r.map(v => quote(v ?? '')).join(
 console.log(`wrote ${rows.length} neighbourhoods in ${new Set(rows.map(r => r[6])).size} settlements to ${OUT.pathname}`);
 console.log(`skipped: ${skipped.listed.length} in SKIP, ${skipped.unnamed.length} unnamed, ${skipped.admin.length} admin areas, ${skipped.isSettlement.length} already settlements, ` +
     `${skipped.duplicate.length} duplicates, ${merged.length} merged into a plain name, ${skipped.outside.length} outside every municipality, ${skipped.unresolved.length} unresolved`);
-console.log(`centres: ${centres.fromOsm.length} placed at an OSM "Κέντρο", ${centres.fallback.length} at the middle of their neighbourhoods`);
+console.log(`centres: ${centreSettlements.length - centres.unplaced.length} of ${centreSettlements.length} qualifying settlements, ` +
+    `${centres.fromOsm.length} placed at an OSM "Κέντρο", ${centres.fallback.length} at the middle of their neighbourhoods, ${centres.unplaced.length} with no point`);
 // a name with no Greek letters is either a translation or a Latin spelling that may duplicate a Greek one
 // (Monastiràki); give it a Greek name, confirm it, or skip it
 const review = {outside: skipped.outside, duplicate: skipped.duplicate, merged, unresolved: skipped.unresolved, 'kept, no Greek name': latinNames,
-    'centre took the OSM "Κέντρο"': centres.fromOsm, 'centre at the middle of its neighbourhoods': centres.fallback};
+    'centre took the OSM "Κέντρο"': centres.fromOsm, 'centre at the middle of its neighbourhoods': centres.fallback,
+    'no centre, no point to place it at': centres.unplaced, 'OSM "Κέντρο" dropped, settlement too small': centres.droppedOsm};
 for (const [reason, list] of Object.entries(review)) {
     if (list.length) console.log(`\n${reason}:\n  ${list.join('\n  ')}`);
 }
