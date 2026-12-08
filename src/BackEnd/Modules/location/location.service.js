@@ -24,14 +24,20 @@ const searchLocations= async (payload)=>{
         throw new ValidationError("Invalid scope", {scope:"Leave it out, or search"});
     }
 
-    const rows= await locationRepository.searchPlaces(payload.database,query,words,RESULT_LIMIT,payload.scope==="search");
-    const locations= rows.map(settlement=>({
+    const forSearch= payload.scope==="search";
+    const rows= await locationRepository.searchPlaces(payload.database,query,words,RESULT_LIMIT,forSearch);
+    //the search bar names only a place's immediate parent; a neighbourhood whose short label another one in the
+    //list shares (a generated "Κέντρο" of two same-named settlements) keeps its municipality to tell them apart
+    const shortLabels= forSearch ? rows.map(settlement=>buildLabel(settlement,true)) : [];
+    const locations= rows.map((settlement,index)=>({
         level: settlement.neighbourhood_id ? "neighbourhood" : "settlement",
         location_id: settlement.location_id,
         //both null for a settlement
         neighbourhood_id: settlement.neighbourhood_id,
         neighbourhood_name: settlement.neighbourhood_name,
-        label: buildLabel(settlement),
+        label: forSearch && shortLabels.indexOf(shortLabels[index])===shortLabels.lastIndexOf(shortLabels[index])
+            ? shortLabels[index]
+            : buildLabel(settlement),
         //short names, ready for the free-text properties columns until they get a locations FK
         settlement_name: settlement.short_name,
         municipality_id: settlement.municipality_id,
@@ -47,7 +53,7 @@ const searchLocations= async (payload)=>{
     //property search can also pick a whole municipality or regional unit. Up to AREA_SLOTS of the RESULT_LIMIT go
     //to them, as a short query ("Λαμ") scores every small village above "Δ. Λαμιέων"; the rest stay places,
     //and the two then merge by score (then population)
-    if(payload.scope==="search"){
+    if(forSearch){
         const areas= await locationRepository.searchAreas(payload.database,query,words,AREA_SLOTS);
         locations.length=Math.min(locations.length,RESULT_LIMIT-areas.length);
         locations.push(...areas.map(area=>({

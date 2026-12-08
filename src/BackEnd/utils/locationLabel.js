@@ -3,7 +3,8 @@
 //and, for a neighbourhood, neighbourhood_name
 //[neighbourhood ·] short name · community (only when a sibling shares the name) · (qualifier) · Δ. municipality
 //municipality names are genitive ("Κοζάνης"), so they read as "Δ. Κοζάνης"
-const buildLabel=(settlement)=>{
+//parentOnly (the property search bar) stops a neighbourhood at its settlement, the place it sits in
+const buildLabel=(settlement,parentOnly=false)=>{
     let parts=settlement.neighbourhood_name ? [settlement.neighbourhood_name] : [];
     parts.push(settlement.short_name);
     if(settlement.ambiguous && settlement.community){
@@ -12,7 +13,9 @@ const buildLabel=(settlement)=>{
     if(settlement.qualifier){
         parts.push(`(${settlement.qualifier})`);
     }
-    parts.push(`Δ. ${settlement.municipality_name}`);
+    if(!(parentOnly && settlement.neighbourhood_name)){
+        parts.push(`Δ. ${settlement.municipality_name}`);
+    }
     return parts.join(" · ");
 }
 
