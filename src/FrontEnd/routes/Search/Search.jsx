@@ -139,9 +139,11 @@ function Search() {
             });
     }
 
-    //every change starts a new search from the first page, so the URL never carries an offset
+    //every change starts a new search from the first page, so the URL never carries an offset.
+    //It builds on the address bar rather than params: the router renders a URL change in a transition, so params
+    //can still be the old URL when a second change comes in quickly, and building on it would drop the first one
     const update=(changes)=>{
-        const next=new URLSearchParams(params);
+        const next=new URLSearchParams(window.location.search);
         for(const [key,value] of Object.entries(changes)){
             next.delete(key);
             for(const item of [].concat(value ?? [])){
