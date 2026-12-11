@@ -32,7 +32,7 @@
     background-color: var(--color-accent);
 }
 .login-button-wrapper:hover{
-    border-color: white;
+    border-color: var(--color-text);
 }
 
 .register-button-wrapper{
@@ -47,7 +47,10 @@
 .register-button{
     text-align: center;
     width: 100%;
-    color: white;
+    color: var(--color-text);
     font-size: var(--font-size-xl);
     font-weight: 600;
+}
+.login-button{
+    color: var(--color-accent-contrast);
 }

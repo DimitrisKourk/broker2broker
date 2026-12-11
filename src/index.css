@@ -2,7 +2,8 @@
   /* palette - formalizes the orange/navy accent already used across the app */
   --color-accent: #f67d00;
   --color-accent-hover: #ff9a33;
-  --color-accent-contrast: #ffffff;
+  /* navy, not white: white on the orange is only 2.67:1 (fails WCAG AA); navy is 6.88:1 */
+  --color-accent-contrast: var(--color-bg);
 
   --color-bg: #00152a;
   --color-bg-elevated: #0a2744;
