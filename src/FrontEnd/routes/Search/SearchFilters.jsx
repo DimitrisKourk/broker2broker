@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import Select from "react-select";
 import { valueOptions } from "../../utils/valueLabels";
 import { useSlidingMenu } from "../../utils/useSlidingMenu";
+import { usePendingValue } from "../../utils/usePendingValue";
 import { floorOptions } from "../../utils/floors";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
 import RangePill from "../../components/RangePill/RangePill";
@@ -102,21 +103,37 @@ function RangeFilter({range,params,update,presets}) {
 function SelectFilter({id,label,param,params,update,anyLabel,options}) {
     const menu=useSlidingMenu();
     const all=[{value:"",label:anyLabel},...options];
-    const current=params.get(param) ?? "";
+    const [current,setCurrent]=usePendingValue(params.get(param) ?? "");
     return (
         <div className="search-filter">
             <label htmlFor={id}>{label}</label>
             <Select inputId={id} styles={selectStyles} menuPortalTarget={document.body} isSearchable={false}
                 options={all} value={all.find(option=>option.value===current) ?? all[0]}
-                onChange={(picked)=>update({[param]:picked.value || null})} {...menu}/>
+                onChange={(picked)=>{ setCurrent(picked.value); update({[param]:picked.value || null}); }} {...menu}/>
         </div>
+    )
+}
+
+//a "must have" checkbox over one URL parameter, "1" when ticked
+function AmenityFilter({param,params,update}) {
+    const { t } = useTranslation();
+    const [checked,setChecked]=usePendingValue(params.get(param)==="1");
+    return (
+        <label className="search-filter-check">
+            <input type="checkbox" checked={checked}
+                onChange={(event)=>{
+                    setChecked(event.target.checked);
+                    update({[param]:event.target.checked ? "1" : null});
+                }}/>
+            {t(`search.filters.${param}`)}
+        </label>
     )
 }
 
 function SearchFilters({params,update,onClear,hasFilters}) {
     const { t } = useTranslation();
     const typeOptions=valueOptions('propertyType',PROPERTY_TYPES);
-    const pickedTypes=params.getAll("type");
+    const [pickedTypes,setPickedTypes]=usePendingValue(params.getAll("type"));
     const typeMenu=useSlidingMenu();
     const listing=params.get("listing")==="rent" ? "rent" : "sale";
 
@@ -132,7 +149,11 @@ function SearchFilters({params,update,onClear,hasFilters}) {
                 <Select inputId="filter-type" isMulti styles={selectStyles} menuPortalTarget={document.body}
                     options={typeOptions} placeholder={t('search.filters.anyType')}
                     value={typeOptions.filter(option=>pickedTypes.includes(option.value))}
-                    onChange={(picked)=>update({type:picked.map(option=>option.value)})}
+                    onChange={(picked)=>{
+                        const types=picked.map(option=>option.value);
+                        setPickedTypes(types);
+                        update({type:types});
+                    }}
                     noOptionsMessage={()=>t('search.filters.noMoreTypes')} {...typeMenu}/>
             </div>
 
@@ -154,13 +175,7 @@ function SearchFilters({params,update,onClear,hasFilters}) {
             <fieldset className="search-filter">
                 <legend>{t('search.filters.mustHave')}</legend>
                 <div className="search-filter-checks">
-                    {AMENITIES.map(key=>
-                        <label key={key} className="search-filter-check">
-                            <input type="checkbox" checked={params.get(key)==="1"}
-                                onChange={(event)=>update({[key]:event.target.checked ? "1" : null})}/>
-                            {t(`search.filters.${key}`)}
-                        </label>
-                    )}
+                    {AMENITIES.map(key=><AmenityFilter key={key} param={key} params={params} update={update}/>)}
                 </div>
             </fieldset>
 

@@ -10,6 +10,7 @@ import OsmCredit from "../../components/OsmCredit/OsmCredit";
 import SearchZoneNote from "./SearchZoneNote";
 import { FILTER_PARAMS, filterChips, parsePlace, placeParam } from "./filterParams";
 import { apiFetch } from "../../utils/apiClient";
+import { usePendingValue } from "../../utils/usePendingValue";
 import { useAuth } from "../../components/AuthContext/AuthContext";
 import { isAdmin, ROLES } from "../../utils/roles";
 import "../../components/PropertyCardGrid/PropertyCardGrid.css";
@@ -35,6 +36,11 @@ function Search() {
     //shared with the other property lists, so the choice carries between them
     const [layout,setLayout]=usePropertyLayout();
     const adminMode=canUseAdminMode && params.get("admin")==="1";
+    //what the controls show: a change right away, before the URL catches up (see usePendingValue)
+    const [shownListing,setShownListing]=usePendingValue(listing);
+    const [shownPlaces,setShownPlaces]=usePendingValue(places);
+    const [shownSort,setShownSort]=usePendingValue(sort);
+    const [shownAdminMode,setShownAdminMode]=usePendingValue(adminMode);
 
     const [properties,setProperties]=useState([]);
     const [total,setTotal]=useState(0);
@@ -146,7 +152,10 @@ function Search() {
     }
 
     //picking a place replaces any typed text, which was only standing in for a place
-    const handlePlacesChange=(list)=>update({loc:list.map(placeParam),q:null});
+    const handlePlacesChange=(list)=>{
+        setShownPlaces(list);
+        update({loc:list.map(placeParam),q:null});
+    }
     const handleTextSubmit=(value)=>update({q:value});
 
     const headingKey=listing==="rent" ? "search.resultsForRent" : "search.resultsForSale";
@@ -189,21 +198,28 @@ function Search() {
                         {status==="ready" ? t(headingKey,{count:total}) : ""}
                     </h2>
                     <section className="search-results-bar" aria-label={t('search.title')}>
-                        <PropertySearchBar listing={listing} onListingChange={(value)=>update({listing:value==="sale" ? null : value})}
-                            places={places} onPlacesChange={handlePlacesChange}
+                        <PropertySearchBar listing={shownListing}
+                            onListingChange={(value)=>{ setShownListing(value); update({listing:value==="sale" ? null : value}); }}
+                            places={shownPlaces} onPlacesChange={handlePlacesChange}
                             text={text} onTextSubmit={handleTextSubmit}/>
                     </section>
                     <div className="search-results-tools">
                         {canUseAdminMode &&
                             <label className="search-admin-toggle">
-                                <input type="checkbox" role="switch" checked={adminMode}
-                                    onChange={(event)=>update({admin:event.target.checked ? "1" : null})}/>
+                                <input type="checkbox" role="switch" checked={shownAdminMode}
+                                    onChange={(event)=>{
+                                        setShownAdminMode(event.target.checked);
+                                        update({admin:event.target.checked ? "1" : null});
+                                    }}/>
                                 {t('search.admin.toggle')}
                             </label>}
                         <PropertyLayoutToggle layout={layout} onChange={setLayout}/>
                         <label className="search-sort">
                             {t('search.sort.label')}
-                            <select value={sort} onChange={(event)=>update({sort:event.target.value==="newest" ? null : event.target.value})}>
+                            <select value={shownSort} onChange={(event)=>{
+                                setShownSort(event.target.value);
+                                update({sort:event.target.value==="newest" ? null : event.target.value});
+                            }}>
                                 {SORTS.map(value=><option key={value} value={value}>{t(`search.sort.${value}`)}</option>)}
                             </select>
                         </label>
