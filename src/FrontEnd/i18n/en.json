@@ -559,6 +559,11 @@
         "changeUnit": "Your primary regional unit is verified by our team. To change it, contact us at",
         "primaryUnitLabel": "Primary regional unit: {{unit}}"
     },
+    "notFoundPage": {
+        "title": "Page not found",
+        "text": "The page you're looking for doesn't exist or has moved.",
+        "home": "Back to the home page"
+    },
     "search": {
         "title": "Search properties",
         "listingType": "Listing type",

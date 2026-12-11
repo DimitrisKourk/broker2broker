@@ -32,6 +32,7 @@ import AuthPortal from '../AuthPortal/AuthPortal.jsx';
 import ApprovalPendingPage from '../ApprovalPending/ApprovalPending.jsx';
 import RegistrationDeclinedPage from '../RegistrationDeclined/RegistrationDeclined.jsx';
 import NoActivePlanPage from '../NoActivePlan/NoActivePlan.jsx';
+import NotFound from '../NotFound/NotFound.jsx';
 
 // App Component
 function App() {
@@ -109,6 +110,7 @@ function CustomRouter() {
                         <Route path="users" element={<AdminUsers />} />
                     </Route>
                 </Route>
+                <Route path="*" element={<NotFound />} />
             </Routes>
             <SiteFooter/>
         </div>
