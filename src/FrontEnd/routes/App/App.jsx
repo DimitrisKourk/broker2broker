@@ -1,4 +1,5 @@
 import {BrowserRouter, Route, Routes, useLocation} from 'react-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import B2BMain from "../B2BMain/B2BMain.jsx";
 import About from "../About/About.jsx";
@@ -46,6 +47,11 @@ export default App
 function CustomRouter() {
     let location=useLocation();
     const { t } = useTranslation();
+
+    //the document is the scroller, so it keeps its position across routes: start each new page at the top
+    useEffect(()=>{
+        window.scrollTo(0,0);
+    },[location.pathname]);
 
     return(
         <div className='grid'>
