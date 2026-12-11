@@ -1,16 +1,16 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 //a text input with a list of suggested values under it (ARIA combobox): typing filters the list by the typed digits,
-//arrows move through it, Enter/click picks. Each option is {value,label} and picking one hands its value to
-//onChange. Enter with nothing highlighted is left alone, so it still submits the form
-function SuggestInput({value,onChange,options,...inputProps}) {
+//arrows move through it, Enter/click picks. Each option is {value,label}, plus match when the label isn't what
+//typing should match ("1990 onwards" matches as "1990"), and picking one hands its value to onChange. Enter with nothing highlighted is left alone, so it still submits the form
+function SuggestInput({value,onChange,options,onBlur,...inputProps}) {
     const listId=useId();
     const [open,setOpen]=useState(false);
     const [active,setActive]=useState(-1);
     const listRef=useRef(null);
 
     const typed=value.replace(/[.\s]/g,"");
-    const shown=typed==="" ? options : options.filter(option=>option.label.replace(/[.\s]/g,"").startsWith(typed));
+    const shown=typed==="" ? options : options.filter(option=>(option.match ?? option.label).replace(/[.\s]/g,"").startsWith(typed));
     const expanded=open && shown.length>0;
 
     useEffect(()=>{
@@ -51,7 +51,7 @@ function SuggestInput({value,onChange,options,...inputProps}) {
                 value={value}
                 onChange={(event)=>{onChange(event.target.value); setOpen(true); setActive(-1);}}
                 onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)}
-                onBlur={()=>{setOpen(false); setActive(-1);}}
+                onBlur={(event)=>{setOpen(false); setActive(-1); onBlur?.(event);}}
                 onKeyDown={onKeyDown}/>
             <ul id={listId} role="listbox" ref={listRef} className={`suggest-input-list${expanded ? " open" : ""}`}>
                 {shown.map((option,index)=>

@@ -10,6 +10,8 @@ export const TYPING_DELAY_MS=600;
 export const INT_MAX=2147483647;
 export const YEAR_MIN=1800;
 export const YEAR_MAX=new Date().getFullYear()+5;
+//the built-in-or-after suggestions: every decade from 1900 up to this year, newest first
+export const YEAR_PRESETS=Array.from({length:Math.floor((new Date().getFullYear()-1900)/10)+1},(_,index)=>1900+index*10).reverse();
 
 //each picked place is a loc=<id>~<label> URL entry; the server only reads the id, the label brings the chip back
 //after a reload
@@ -35,6 +37,7 @@ export const selectStyles={
         "&:hover":{borderColor:"var(--color-accent)"}}),
     placeholder:base=>({...base,color:"var(--color-text-muted)"}),
     input:base=>({...base,color:"var(--color-text)"}),
+    singleValue:base=>({...base,color:"var(--color-text)"}),
     menu:base=>({...base,backgroundColor:"var(--color-bg-elevated)",border:"1px solid var(--color-border-strong)"}),
     option:(base,state)=>({...base,color:"var(--color-text)",
         backgroundColor:state.isFocused ? "var(--color-bg-elevated-2)" : "transparent"}),

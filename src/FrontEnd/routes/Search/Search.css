@@ -2,26 +2,40 @@
     align-items: stretch;
     gap: var(--space-4);
     width: 100%;
-    max-width: 1440px;
-    margin: 0 auto;
     padding: var(--space-4) var(--space-4) var(--space-5);
     box-sizing: border-box;
 }
 
 /* ---- results ---- */
 .search-results {
+    container: search-results / inline-size;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
 }
 
+/* count | search bar | tools on one line, the bar in the middle growing up to 640px */
 .search-results-header {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 640px) auto;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-3);
     min-height: 44px;
+}
+.search-results-bar {
+    min-width: 0;
+}
+/* too narrow for all three: the bar takes the first row on its own, the count and tools wrap below it */
+@container search-results (max-width: 1099px) {
+    .search-results-header {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .search-results-bar {
+        order: -1;
+        flex: 1 1 100%;
+    }
 }
 .search-results-header h2 {
     margin: 0;
@@ -118,15 +132,6 @@
     outline-offset: 1px;
 }
 
-.search-results-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
-    gap: var(--space-3);
-}
-/* the card sizes itself at 20% for the flex grids elsewhere; here the grid track sets its width */
-.search-results-grid .property-card {
-    width: auto;
-}
 
 .search-load-more,
 .search-error {
@@ -165,21 +170,24 @@
     cursor: default;
 }
 
-/* ---- filters sidebar + results ---- */
+/* ---- filters sidebar + results ----
+   laid out like the properties pages: a fixed filters column on the left, the results take the rest of the width */
+/* .main's align-items: center (App.css loads after this file) wins over .search-page's stretch, which would size
+   this row to its content; the list/wide grids don't count toward that width, so it has to fill the page itself */
 .search-body {
+    align-self: stretch;
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--space-4);
 }
+/* min-width: 0 stops the cards from widening the row */
 .search-body .search-results {
-    flex: 999 1 560px;
+    flex: 1;
     min-width: 0;
 }
 
 .search-filters {
-    flex: 1 1 260px;
-    max-width: 300px;
+    flex: 0 0 280px;
     padding: var(--space-4);
     background-color: var(--color-bg-elevated);
     border: 1px solid var(--color-border);
@@ -217,41 +225,23 @@
     padding: 0;
     margin-bottom: var(--space-2);
 }
-.search-filter-input {
-    width: 100%;
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    background-color: var(--color-bg);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
-    font: inherit;
-    font-size: var(--font-size-base);
-    box-sizing: border-box;
-}
-.search-filter-input:focus-visible {
-    outline: none;
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 1px var(--color-accent);
-}
-.search-filter-input[aria-invalid="true"] {
-    border-color: var(--color-danger);
-}
-.search-filter-range {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-}
-.search-filter-range-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex: 1 1 0;
-    min-width: 0;
-}
 .search-filter-error {
     margin: 0;
     color: var(--color-danger);
+}
+/* the year field with its suggestions fills the column */
+.search-filter-year .suggest-input input {
+    width: 100%;
+    min-height: 44px;
+    font-size: var(--font-size-base);
+}
+.search-filter-year .suggest-input-list {
+    right: 0;
+}
+/* the price/m² pills fill the column; open, they float out over the results */
+.search-filters .range-pill-toggle {
+    width: 100%;
+    max-width: none;
 }
 .search-filter-checks {
     display: grid;
@@ -300,6 +290,50 @@
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+/* the listings (or the loading/error/empty state) under the header */
+.search-results-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+/* ---- wide screens: the page fits the window and only the listings scroll ----
+   the page fills the space under the nav (its grid row is 10vh, App.css), the filters column scrolls on its own when
+   it's taller than that, and the header, chips and zone note stay put above the listings' scroll box.
+   overscroll-behavior keeps a scroll that reaches the end of either box from scrolling the page behind it.
+   The Price/m² pills in the scrolling column position their panels against the window (floatOut in RangePill.jsx),
+   so the column's overflow doesn't cut them off */
+@media (min-width: 900px) {
+    .search-page {
+        height: 90vh;
+        min-height: 0;
+        padding-bottom: var(--space-4);
+    }
+    .search-body {
+        flex: 1;
+        min-height: 0;
+    }
+    .search-filters {
+        max-height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+    .search-body .search-results {
+        align-self: stretch;
+        min-height: 0;
+    }
+    .search-results-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        /* room for the cards' focus rings and shadows, which the scroll box would otherwise clip */
+        margin: 0 calc(-1 * var(--space-2));
+        padding: var(--space-1) var(--space-2) var(--space-2);
+    }
 }
 
 /* the panel's own buttons only show when it is a panel */

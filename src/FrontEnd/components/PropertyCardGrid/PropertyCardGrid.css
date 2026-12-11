@@ -2,9 +2,24 @@
     padding: var(--space-3);
     width:100%;
 }
+.property-grid-header{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-3);
+}
+.property-grid-header h3{
+    margin: 0;
+}
+
 .property-card-grid{
+    --card-min: 200px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* columns come from the grid's own width, not the viewport (the side menu and the search filters take some of it):
+       at most four, one fewer whenever a card would drop under --card-min, and one column once even that doesn't fit */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--card-min), calc((100% - 3 * var(--space-4)) / 4))), 1fr));
     gap: var(--space-4);
     align-items: start;
 }
@@ -12,15 +27,190 @@
 .property-card-grid .property-card{
     width: auto;
 }
-/* fewer columns once four would make the cards too narrow */
-@media (max-width: 1199px){
-    .property-card-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---- list layout: photo on the left, details stacked on the right ----
+   the card markup is shared with the grid layout; only its arrangement changes here */
+/* list and wide size themselves by the space they get (the search filters and the side menu take some), not the viewport */
+.property-card-grid--list,
+.property-card-grid--wide{
+    container-type: inline-size;
 }
-@media (max-width: 899px){
-    .property-card-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* two cards a row once each can be 440px wide */
+.property-card-grid--list{
+    grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr));
+    gap: var(--space-3);
 }
-@media (max-width: 559px){
-    .property-card-grid{ grid-template-columns: minmax(0, 1fr); }
+.property-card-grid--list .property-card{
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas:
+        "media price"
+        "media location"
+        "media details"
+        "media actions";
+    align-content: center;
+    align-items: center;
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
+}
+/* the photo fills the left column at whatever height the details need, never shorter than 4:3 */
+.property-card-grid--list .property-card-media{
+    grid-area: media;
+    align-self: stretch;
+    aspect-ratio: 4 / 3;
+}
+.property-card-grid--list .property-card-img{
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+}
+.property-card-grid--list .property-card-price{
+    grid-area: price;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+.property-card-grid--list .property-card-listing-type{
+    flex-basis: 100%;
+    margin-right: 0;
+}
+.property-card-grid--list .property-card-location{
+    grid-area: location;
+    justify-content: flex-start;
+}
+.property-card-grid--list .property-details{
+    grid-area: details;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-2) var(--space-3);
+}
+.property-card-grid--list .property-card-beds,
+.property-card-grid--list .property-card-baths,
+.property-card-grid--list .property-card-sqm,
+.property-card-grid--list .property-card-floor{
+    font-size: var(--font-size-base);
+}
+.property-card-grid--list .property-actions{
+    grid-area: actions;
+    width: 100%;
+    padding: 0;
+}
+/* a single narrow card: the right column can't fit the buttons, so they take a full-width row under the photo */
+@container (max-width: 439px){
+    .property-card-grid--list .property-card{
+        grid-template-areas:
+            "media price"
+            "media location"
+            "media details"
+            "actions actions";
+    }
+}
+
+/* ---- wide layout: one card per row, a large photo on the left and the full summary on the right ---- */
+.property-card-grid--wide{
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+}
+.property-card-grid--wide .property-card{
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas:
+        "media price"
+        "media location"
+        "media details"
+        "media extras"
+        "media actions";
+    align-items: start;
+    column-gap: var(--space-4);
+    row-gap: var(--space-3);
+    padding: var(--space-3);
+}
+/* same fill as the list layout: the photo is at least 16:10 and grows with the details column */
+.property-card-grid--wide .property-card-media{
+    grid-area: media;
+    align-self: stretch;
+    aspect-ratio: 16 / 10;
+}
+.property-card-grid--wide .property-card-img{
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+}
+.property-card-grid--wide .property-card-price{
+    grid-area: price;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    font-size: var(--font-size-xl);
+}
+.property-card-grid--wide .property-card-listing-type{
+    flex-basis: 100%;
+    margin: 0 0 var(--space-1);
+}
+.property-card-grid--wide .property-card-location{
+    grid-area: location;
+    justify-content: flex-start;
+    font-size: var(--font-size-base);
+}
+.property-card-grid--wide .property-details{
+    grid-area: details;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-2) var(--space-4);
+}
+.property-card-grid--wide .property-actions{
+    grid-area: actions;
+    align-self: end;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 0;
+}
+
+.property-card-extras{
+    grid-area: extras;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+.property-card-extras p{
+    margin: 0;
+}
+.property-card-built{
+    color: var(--color-text);
+}
+.property-card-features{
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.property-card-features li{
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+}
+
+/* too narrow for two columns: the photo goes on top, everything else stacks under it */
+@container (max-width: 639px){
+    .property-card-grid--wide .property-card{
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        grid-template-areas:
+            "media"
+            "price"
+            "location"
+            "details"
+            "extras"
+            "actions";
+    }
 }
 
 .property-grid-status {

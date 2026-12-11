@@ -1,10 +1,12 @@
 import PropertyCard from "../PropertyCard/PropertyCard";
 import { useTranslation } from "react-i18next"
+import PropertyLayoutToggle, { usePropertyLayout } from "../PropertyLayoutToggle/PropertyLayoutToggle";
 import "./PropertyCardGrid.css"
 
 //loading: true until the page's fetch has settled, so the empty state never flashes before the data arrives
 function PropertyCardGrid({properties, loading=false}) {
   const { t } = useTranslation();
+  const [layout, setLayout] = usePropertyLayout();
 
   if(loading){
     return (
@@ -16,11 +18,17 @@ function PropertyCardGrid({properties, loading=false}) {
 
   return (
     <div className="properties-grid-wrapper">
-      <h3>{t('property.found', {count: properties.length})}</h3>
+      <div className="property-grid-header">
+        <h3>{t('property.found', {count: properties.length})}</h3>
+
+        {properties.length>0 &&
+          <PropertyLayoutToggle layout={layout} onChange={setLayout}/>
+        }
+      </div>
 
       {properties.length>0 ?
-        <div className="property-card-grid">
-          {properties.map((propertyData)=>(<PropertyCard key={propertyData.property_id} property={propertyData}/>))}
+        <div className={`property-card-grid property-card-grid--${layout}`}>
+          {properties.map((propertyData)=>(<PropertyCard key={propertyData.property_id} property={propertyData} layout={layout}/>))}
         </div>
       :
         <div className="property-grid-empty">

@@ -423,7 +423,22 @@
         "found_other": "Βρέθηκαν {{count}} ακίνητα",
         "noneFound": "Δεν βρέθηκαν ακίνητα",
         "noDescription": "Δεν έχει οριστεί περιγραφή για αυτό το ακίνητο.",
-        "detailsCaption": "Στοιχεία ακινήτου"
+        "detailsCaption": "Στοιχεία ακινήτου",
+        "card": {
+            "features": "Χαρακτηριστικά",
+            "parking_one": "{{count}} θέση στάθμευσης",
+            "parking_other": "{{count}} θέσεις στάθμευσης",
+            "balcony": "Μπαλκόνι {{sqm}} m²",
+            "energyClass": "Ενεργειακή κλάση {{value}}",
+            "built": "Κατασκευή {{year}}",
+            "updated": "Ενημερώθηκε {{date}}"
+        },
+        "layout": {
+            "label": "Διάταξη",
+            "grid": "Πλέγμα",
+            "list": "Λίστα",
+            "wide": "Φαρδιές γραμμές"
+        }
     },
     "roles": {
         "-3": "Απορρίφθηκε",
@@ -614,6 +629,7 @@
             "floorOption": "{{floor}} και πάνω",
             "builtAfter": "Έτος κατασκευής από",
             "year": "Έτος",
+            "yearOption": "Από {{year}} και μετά",
             "mustHave": "Να διαθέτει",
             "elevator": "Ανελκυστήρα",
             "parking": "Θέση στάθμευσης",

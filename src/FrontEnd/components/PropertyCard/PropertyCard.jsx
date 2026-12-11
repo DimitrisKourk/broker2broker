@@ -10,7 +10,10 @@ import PropertyCardUploaderIcon from '../PropertyCardUploaderIcon/PropertyCardUp
 import FavouritePropertyButton from '../FavouritePropertyButton/FavouritePropertyButton';
 import { floorLabel } from '../../utils/floors';
 import { hasRooms } from '../../utils/propertyTypes';
-function PropertyCard({property}) {
+import { formatDate } from '../../utils/formatDate';
+
+//layout: the grid's tile layout; "wide" cards have room for the extra details the others leave out
+function PropertyCard({property, layout='grid'}) {
     const auth=useAuth();
     const { t } = useTranslation();
     
@@ -19,6 +22,21 @@ function PropertyCard({property}) {
     const location=(property.neighborhood
         ? [property.neighborhood,property.city]
         : [property.city,property.municipality]).filter(Boolean).join(', ');
+    const wide=layout==='wide';
+    const pricePerSqm=property.price && property.square_meters>0 ? Math.round(property.price/property.square_meters) : null;
+    //only the features the listing actually has; parking has no elevator (Step 4 hides it)
+    const features=wide ? [
+        property.elevator && property.property_type!=='Parking' && t('property.fields.elevator'),
+        property.parking_space>0 && t('property.card.parking', {count: property.parking_space}),
+        property.balcony && (property.balcony_square_meters>0
+            ? t('property.card.balcony', {sqm: property.balcony_square_meters})
+            : t('property.fields.balcony')),
+        property.energy_class && t('property.card.energyClass', {value: property.energy_class}),
+    ].filter(Boolean) : [];
+    const builtAndState=wide ? [
+        property.construction_date && t('property.card.built', {year: property.construction_date}),
+        valueLabel('propertyState',property.property_state),
+    ].filter(Boolean).join(' · ') : '';
   return (
     <div className="property-card"> 
         <div className='property-card-media'>
@@ -61,6 +79,15 @@ function PropertyCard({property}) {
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4 9.42h1.063C5.4 12.323 7.317 14 10.34 14c.622 0 1.167-.068 1.659-.185v-1.3c-.484.119-1.045.17-1.659.17-2.1 0-3.455-1.198-3.775-3.264h4.017v-.928H6.497v-.936q-.002-.165.008-.329h4.078v-.927H6.618c.388-1.898 1.719-2.985 3.723-2.985.614 0 1.175.05 1.659.177V2.194A6.6 6.6 0 0 0 10.341 2c-2.928 0-4.82 1.569-5.244 4.3H4v.928h1.01v1.265H4v.928z"/></svg>
             {property.rental===1 && <span className='property-card-price-period'>{t('property.perMonth')}</span>}
         </div>
+        {wide && <div className='property-card-extras'>
+            {pricePerSqm!==null && <p className='property-card-price-sqm'>{pricePerSqm.toLocaleString('el-GR')} €/m²</p>}
+            {builtAndState && <p className='property-card-built'>{builtAndState}</p>}
+            {features.length>0 &&
+                <ul className='property-card-features' aria-label={t('property.card.features')}>
+                    {features.map(feature=><li key={feature}>{feature}</li>)}
+                </ul>}
+            {property.last_update && <p className='property-card-updated'>{t('property.card.updated', {date: formatDate(property.last_update)})}</p>}
+        </div>}
         <div className='property-actions'>
             <PropertyDetailsProvider>
                 <PropertyDetailsButtonModal propertyId={property.property_id}/>

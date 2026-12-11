@@ -423,7 +423,22 @@
         "found_other": "Found {{count}} Properties",
         "noneFound": "No Properties Found",
         "noDescription": "There is no description set for this property.",
-        "detailsCaption": "Property Details"
+        "detailsCaption": "Property Details",
+        "card": {
+            "features": "Features",
+            "parking_one": "{{count}} parking space",
+            "parking_other": "{{count}} parking spaces",
+            "balcony": "Balcony {{sqm}} m²",
+            "energyClass": "Energy class {{value}}",
+            "built": "Built {{year}}",
+            "updated": "Updated {{date}}"
+        },
+        "layout": {
+            "label": "Layout",
+            "grid": "Grid",
+            "list": "List",
+            "wide": "Wide rows"
+        }
     },
     "roles": {
         "-3": "Declined",
@@ -614,6 +629,7 @@
             "floorOption": "{{floor}} and up",
             "builtAfter": "Built in or after",
             "year": "Year",
+            "yearOption": "{{year}} onwards",
             "mustHave": "Must have",
             "elevator": "Elevator",
             "parking": "Parking",

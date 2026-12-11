@@ -5,77 +5,110 @@ import { valueOptions } from "../../utils/valueLabels";
 import { useSlidingMenu } from "../../utils/useSlidingMenu";
 import { floorOptions } from "../../utils/floors";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
-import { PROPERTY_STATES, ENERGY_CLASSES, BEDS, AMENITIES, TYPING_DELAY_MS, YEAR_MIN, YEAR_MAX, parseWhole, selectStyles } from "./filterParams";
+import RangePill from "../../components/RangePill/RangePill";
+import SuggestInput from "../../components/RangePill/SuggestInput";
+import { PRESETS, RANGES, rangeSummary, readRange } from "../../components/RangePill/ranges";
+import { PROPERTY_STATES, ENERGY_CLASSES, BEDS, AMENITIES, TYPING_DELAY_MS, YEAR_MIN, YEAR_MAX, YEAR_PRESETS, parseWhole, selectStyles } from "./filterParams";
 
-//min/max number fields (or one field, with a single key). Typing updates the URL once it pauses or the field is
-//left; a value the server would refuse, or a min above the max, shows an error here and isn't sent
-function NumberFilter({id,label,keys,params,update,placeholders,limits}) {
+//the year a property was built in or after: a typed year, or one of the suggested decades. The URL follows the
+//typing once it pauses (a picked suggestion included); a year the server would refuse shows an error and isn't sent
+function YearFilter({id,label,param,params,update}) {
     const { t } = useTranslation();
-    const fromParams=keys.map(key=>params.get(key) ?? "");
-    const [values,setValues]=useState(fromParams);
+    const fromParams=params.get(param) ?? "";
+    const [value,setValue]=useState(fromParams);
     const [error,setError]=useState(null);
     const timer=useRef(null);
-    const paramsKey=fromParams.join("|");
 
     //follow the URL when it changes elsewhere (a removed chip, Clear all, back/forward)
     useEffect(()=>{
-        setValues(paramsKey.split("|"));
+        setValue(fromParams);
+        setError(null);
+    },[fromParams]);
+    useEffect(()=>()=>clearTimeout(timer.current),[]);
+
+    const commit=(next)=>{
+        clearTimeout(timer.current);
+        const year=parseWhole(next);
+        if(year===null) return setError(t('search.filters.errors.number'));
+        if(year!=="" && (year<YEAR_MIN || year>YEAR_MAX)){
+            return setError(t('search.filters.errors.range',{min:YEAR_MIN,max:YEAR_MAX}));
+        }
+        setError(null);
+        if(String(year)!==fromParams) update({[param]:year==="" ? null : String(year)});
+    }
+
+    const handleChange=(next)=>{
+        setValue(next);
+        clearTimeout(timer.current);
+        timer.current=setTimeout(()=>commit(next),TYPING_DELAY_MS);
+    }
+
+    const options=YEAR_PRESETS.map(year=>({value:String(year),match:String(year),label:t('search.filters.yearOption',{year})}));
+    const errorId=`${id}-error`;
+    return (
+        <div className="search-filter search-filter-year">
+            <label htmlFor={id}>{label}</label>
+            <SuggestInput id={id} value={value} onChange={handleChange} options={options}
+                placeholder={t('search.filters.year')}
+                aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
+                onBlur={()=>commit(value)}/>
+            {error && <p id={errorId} className="search-filter-error">{error}</p>}
+        </div>
+    )
+}
+
+//URL numbers as the pill shows them, with Greek thousands dots
+const shown=(list)=>list.map(value=>value==="" ? "" : Number(value).toLocaleString('el-GR'));
+
+//a price or m² range as the /home pill. The URL follows the typing once it pauses (a picked suggestion included);
+//a value the server would refuse, or a min above the max, shows on the pill and isn't sent
+function RangeFilter({range,params,update,presets}) {
+    const { t } = useTranslation();
+    const fromParams=range.keys.map(key=>params.get(key) ?? "");
+    const paramsKey=fromParams.join("|");
+    const [values,setValues]=useState(()=>shown(fromParams));
+    const [error,setError]=useState(null);
+    const timer=useRef(null);
+
+    //follow the URL when it changes elsewhere (a removed chip, Clear all, back/forward)
+    useEffect(()=>{
+        setValues(shown(paramsKey.split("|")));
         setError(null);
     },[paramsKey]);
     useEffect(()=>()=>clearTimeout(timer.current),[]);
 
     const commit=(next)=>{
-        clearTimeout(timer.current);
-        const parsed=next.map(parseWhole);
-        if(parsed.some(value=>value===null)) return setError(t('search.filters.errors.number'));
-        if(limits && parsed.some(value=>value!=="" && (value<limits.min || value>limits.max))){
-            return setError(t('search.filters.errors.range',limits));
-        }
-        if(parsed.length===2 && parsed[0]!=="" && parsed[1]!=="" && parsed[0]>parsed[1]){
-            return setError(t('search.filters.errors.minOverMax'));
-        }
+        const {params:picked,error:errorKey}=readRange(range.keys,next);
+        if(errorKey) return setError(errorKey);
         setError(null);
-        const changes=Object.fromEntries(keys.map((key,index)=>[key,parsed[index]==="" ? null : String(parsed[index])]));
-        if(keys.some((key,index)=>(changes[key] ?? "")!==fromParams[index])) update(changes);
+        const changes=Object.fromEntries(range.keys.map(key=>[key,null]));
+        picked.forEach(([key,value])=>{ changes[key]=String(value); });
+        if(range.keys.some((key,index)=>(changes[key] ?? "")!==fromParams[index])) update(changes);
     }
 
-    const handleChange=(index)=>(event)=>{
-        const next=values.map((value,i)=>i===index ? event.target.value : value);
+    const handleChange=(index,value)=>{
+        const next=values.map((old,i)=>i===index ? value : old);
         setValues(next);
         clearTimeout(timer.current);
         timer.current=setTimeout(()=>commit(next),TYPING_DELAY_MS);
     }
 
-    const errorId=`${id}-error`;
-    return (
-        <fieldset className="search-filter">
-            <legend>{label}</legend>
-            <div className="search-filter-range">
-                {keys.map((key,index)=><span key={key} className="search-filter-range-item">
-                    {index>0 && <span aria-hidden="true">–</span>}
-                    <input id={index===0 ? id : `${id}-${index}`} type="text" inputMode="numeric" autoComplete="off"
-                        className="search-filter-input" value={values[index]} placeholder={placeholders[index]}
-                        aria-label={`${label}: ${placeholders[index]}`}
-                        aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
-                        onChange={handleChange(index)} onBlur={()=>commit(values)}
-                        onKeyDown={(event)=>{ if(event.key==="Enter") commit(values); }}/>
-                </span>)}
-            </div>
-            {error && <p id={errorId} className="search-filter-error">{error}</p>}
-        </fieldset>
-    )
+    return <RangePill label={t(range.labelKey)} shortLabel={t(range.shortKey)} values={values} onChange={handleChange}
+        presets={presets} openEnded={range.openEnded} summary={rangeSummary(range.name,values,t)}
+        error={error && t(error)} floatOut/>
 }
 
-//a native dropdown over one URL parameter; "" is "any"
+//a single-choice dropdown over one URL parameter, styled and sliding like the type filter; "" is "any"
 function SelectFilter({id,label,param,params,update,anyLabel,options}) {
+    const menu=useSlidingMenu();
+    const all=[{value:"",label:anyLabel},...options];
+    const current=params.get(param) ?? "";
     return (
         <div className="search-filter">
             <label htmlFor={id}>{label}</label>
-            <select id={id} className="search-filter-input" value={params.get(param) ?? ""}
-                onChange={(event)=>update({[param]:event.target.value || null})}>
-                <option value="">{anyLabel}</option>
-                {options.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
+            <Select inputId={id} styles={selectStyles} menuPortalTarget={document.body} isSearchable={false}
+                options={all} value={all.find(option=>option.value===current) ?? all[0]}
+                onChange={(picked)=>update({[param]:picked.value || null})} {...menu}/>
         </div>
     )
 }
@@ -85,6 +118,7 @@ function SearchFilters({params,update,onClear,hasFilters}) {
     const typeOptions=valueOptions('propertyType',PROPERTY_TYPES);
     const pickedTypes=params.getAll("type");
     const typeMenu=useSlidingMenu();
+    const listing=params.get("listing")==="rent" ? "rent" : "sale";
 
     return (
         <div className="search-filters-body">
@@ -102,10 +136,10 @@ function SearchFilters({params,update,onClear,hasFilters}) {
                     noOptionsMessage={()=>t('search.filters.noMoreTypes')} {...typeMenu}/>
             </div>
 
-            <NumberFilter id="filter-price" label={t('search.filters.price')} keys={["priceMin","priceMax"]}
-                params={params} update={update} placeholders={[t('search.filters.min'),t('search.filters.max')]}/>
-            <NumberFilter id="filter-sqm" label={t('search.filters.sqm')} keys={["sqmMin","sqmMax"]}
-                params={params} update={update} placeholders={[t('search.filters.min'),t('search.filters.max')]}/>
+            {RANGES.map(range=>
+                <RangeFilter key={range.name} range={range} params={params} update={update}
+                    presets={range.name==="price" ? PRESETS[listing] : PRESETS[range.name]}/>
+            )}
 
             <SelectFilter id="filter-beds" label={t('search.filters.beds')} param="bedsMin" params={params} update={update}
                 anyLabel={t('search.filters.any')}
@@ -114,9 +148,8 @@ function SearchFilters({params,update,onClear,hasFilters}) {
                 anyLabel={t('search.filters.any')}
                 options={floorOptions().map(option=>({value:String(option.value),label:t('search.filters.floorOption',{floor:option.label})}))}/>
 
-            <NumberFilter id="filter-built" label={t('search.filters.builtAfter')} keys={["builtAfter"]}
-                params={params} update={update} placeholders={[t('search.filters.year')]}
-                limits={{min:YEAR_MIN,max:YEAR_MAX}}/>
+            <YearFilter id="filter-built" label={t('search.filters.builtAfter')} param="builtAfter"
+                params={params} update={update}/>
 
             <fieldset className="search-filter">
                 <legend>{t('search.filters.mustHave')}</legend>

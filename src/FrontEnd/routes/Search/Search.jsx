@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import NavBarHome from "../../components/NavBarHome/NavBarHome";
 import PropertySearchBar from "../../components/PropertySearchBar/PropertySearchBar";
 import PropertyCard from "../../components/PropertyCard/PropertyCard";
+import PropertyLayoutToggle, { usePropertyLayout } from "../../components/PropertyLayoutToggle/PropertyLayoutToggle";
 import SearchFilters from "./SearchFilters";
 import SearchZoneNote from "./SearchZoneNote";
 import { FILTER_PARAMS, filterChips, parsePlace, placeParam } from "./filterParams";
@@ -28,6 +29,8 @@ function Search() {
     //Off, an admin searches like any broker. A non-admin with admin=1 in the URL just doesn't send it
     const auth=useAuth();
     const canUseAdminMode=isAdmin(auth.user);
+    //shared with the other property lists, so the choice carries between them
+    const [layout,setLayout]=usePropertyLayout();
     const adminMode=canUseAdminMode && params.get("admin")==="1";
 
     const [properties,setProperties]=useState([]);
@@ -82,6 +85,12 @@ function Search() {
     //runSearch reads params, which queryKey stands for
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(runSearch,[queryKey]);
+
+    //the results scroll in their own box (see Search.css); a new search starts back at the top of it
+    const resultsList=useRef(null);
+    useEffect(()=>{
+        resultsList.current?.scrollTo({top:0});
+    },[queryKey]);
 
     const loadMore=()=>{
         const requestId=latestRequest.current;
@@ -139,12 +148,6 @@ function Search() {
         <main className="main search-page">
             <h1 className="visually-hidden">{t('search.title')}</h1>
 
-            <section aria-label={t('search.title')}>
-                <PropertySearchBar listing={listing} onListingChange={(value)=>update({listing:value==="sale" ? null : value})}
-                    places={places} onPlacesChange={handlePlacesChange}
-                    text={text} onTextSubmit={handleTextSubmit}/>
-            </section>
-
             <div className="search-body">
             <aside id="search-filters" aria-label={t('search.filters.title')}
                 className={filtersOpen ? "search-filters open" : "search-filters"}
@@ -161,6 +164,32 @@ function Search() {
                     {chips.length ? t('search.filters.showCount',{count:chips.length}) : t('search.filters.title')}
                 </button>
 
+                <div className="search-results-header">
+                    <h2 aria-live="polite">
+                        {status==="ready" ? t(headingKey,{count:total}) : ""}
+                    </h2>
+                    <section className="search-results-bar" aria-label={t('search.title')}>
+                        <PropertySearchBar listing={listing} onListingChange={(value)=>update({listing:value==="sale" ? null : value})}
+                            places={places} onPlacesChange={handlePlacesChange}
+                            text={text} onTextSubmit={handleTextSubmit}/>
+                    </section>
+                    <div className="search-results-tools">
+                        {canUseAdminMode &&
+                            <label className="search-admin-toggle">
+                                <input type="checkbox" role="switch" checked={adminMode}
+                                    onChange={(event)=>update({admin:event.target.checked ? "1" : null})}/>
+                                {t('search.admin.toggle')}
+                            </label>}
+                        <PropertyLayoutToggle layout={layout} onChange={setLayout}/>
+                        <label className="search-sort">
+                            {t('search.sort.label')}
+                            <select value={sort} onChange={(event)=>update({sort:event.target.value==="newest" ? null : event.target.value})}>
+                                {SORTS.map(value=><option key={value} value={value}>{t(`search.sort.${value}`)}</option>)}
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
                 {chips.length>0 &&
                     <ul className="search-chips" aria-label={t('search.chips.label')}>
                         {chips.map(chip=>
@@ -174,29 +203,11 @@ function Search() {
                         )}
                     </ul>}
 
-                <div className="search-results-header">
-                    <h2 aria-live="polite">
-                        {status==="ready" ? t(headingKey,{count:total}) : ""}
-                    </h2>
-                    <div className="search-results-tools">
-                        {canUseAdminMode &&
-                            <label className="search-admin-toggle">
-                                <input type="checkbox" role="switch" checked={adminMode}
-                                    onChange={(event)=>update({admin:event.target.checked ? "1" : null})}/>
-                                {t('search.admin.toggle')}
-                            </label>}
-                        <label className="search-sort">
-                            {t('search.sort.label')}
-                            <select value={sort} onChange={(event)=>update({sort:event.target.value==="newest" ? null : event.target.value})}>
-                                {SORTS.map(value=><option key={value} value={value}>{t(`search.sort.${value}`)}</option>)}
-                            </select>
-                        </label>
-                    </div>
-                </div>
                 {adminMode
                     ? <p className="search-zone-note">{t(auth.user.role===ROLES.SUPER_ADMIN ? 'search.admin.noteSuper' : 'search.admin.note')}</p>
                     : <SearchZoneNote zone={zone}/>}
 
+                <div ref={resultsList} className="search-results-list">
                 {status==="loading" &&
                     <p className="property-grid-status" role="status">{t('common.loading')}</p>}
 
@@ -216,8 +227,8 @@ function Search() {
                     </div>}
 
                 {status==="ready" && properties.length>0 && <>
-                    <div className="search-results-grid">
-                        {properties.map(property=><PropertyCard key={property.property_id} property={property}/>)}
+                    <div className={`property-card-grid property-card-grid--${layout}`}>
+                        {properties.map(property=><PropertyCard key={property.property_id} property={property} layout={layout}/>)}
                     </div>
                     {properties.length<total &&
                         <div className="search-load-more">
@@ -227,6 +238,7 @@ function Search() {
                             </button>
                         </div>}
                 </>}
+                </div>
             </section>
             </div>
         </main>
