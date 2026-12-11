@@ -1,4 +1,15 @@
-
-
-
-
+.about-page {
+    padding: var(--space-4) var(--space-3);
+}
+.about-sources {
+    max-width: 65ch;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+.about-sources a {
+    color: inherit;
+    text-decoration: underline;
+}
+.about-sources a:hover {
+    color: var(--color-accent-hover);
+}

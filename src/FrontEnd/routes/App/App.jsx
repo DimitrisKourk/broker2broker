@@ -112,7 +112,9 @@ function CustomRouter() {
                 </Route>
                 <Route path="*" element={<NotFound />} />
             </Routes>
-            <SiteFooter/>
+            {/* landing page and home only: the data-source credits are on /about and next to the data;
+                the home hero's place picker suggests OpenStreetMap neighbourhoods, so its footer carries that credit */}
+            {(location.pathname === "/" || location.pathname === "/home") && <SiteFooter osmCredit={location.pathname === "/home"}/>}
         </div>
     )
 }

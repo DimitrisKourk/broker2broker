@@ -393,3 +393,8 @@
         outline-offset: 2px;
     }
 }
+
+.search-osm-credit {
+    padding-bottom: var(--space-2);
+    text-align: center;
+}

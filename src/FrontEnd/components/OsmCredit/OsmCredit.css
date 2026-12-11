@@ -1,0 +1,13 @@
+.osm-credit {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+.osm-credit a {
+    color: inherit;
+    text-decoration: underline;
+}
+.osm-credit a:hover {
+    color: var(--color-accent-hover);
+}

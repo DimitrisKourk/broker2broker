@@ -1,21 +1,14 @@
+import OsmCredit from '../OsmCredit/OsmCredit'
 import './SiteFooter.css'
 
-//data-source credits the ELSTAT and OpenStreetMap licences require wherever location data is shown (see db/data/README.md)
-export default function SiteFooter() {
+//footer of the landing page and the members' home; the full data-source credits live on the About page
+//osmCredit: the page shows OpenStreetMap neighbourhood names (the home hero's place picker)
+export default function SiteFooter({osmCredit=false}) {
     return (
         <footer className="site-footer">
             <p>
-                Πηγή: Ελληνική Στατιστική Αρχή (ΕΛΣΤΑΤ), «Μητρώο Δήμων, Κοινοτήτων &amp; Οικισμών» (SKA01),
-                «Διοικητικές Μεταβολές» (SMD02) και Απογραφή Πληθυσμού-Κατοικιών 2021.{' '}
-                <a href="https://www.statistics.gr" target="_blank" rel="noopener noreferrer">https://www.statistics.gr</a>
-            </p>
-            <p>
-                Τα δεδομένα έχουν τροποποιηθεί σε σχέση με την αρχική δημοσιευμένη μορφή τους.
-                Η ΕΛΣΤΑΤ δεν φέρει ευθύνη για το αποτέλεσμα της τροποποίησης.
-            </p>
-            <p>
-                Δεδομένα γειτονιών ©{' '}
-                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">Συντελεστές του OpenStreetMap</a>
+                © {new Date().getFullYear()} Broker2Broker
+                {osmCredit && <> · <OsmCredit inline/></>}
             </p>
         </footer>
     )

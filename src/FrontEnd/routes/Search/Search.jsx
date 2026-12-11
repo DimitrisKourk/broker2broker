@@ -6,6 +6,7 @@ import PropertySearchBar from "../../components/PropertySearchBar/PropertySearch
 import PropertyCard from "../../components/PropertyCard/PropertyCard";
 import PropertyLayoutToggle, { usePropertyLayout } from "../../components/PropertyLayoutToggle/PropertyLayoutToggle";
 import SearchFilters from "./SearchFilters";
+import OsmCredit from "../../components/OsmCredit/OsmCredit";
 import SearchZoneNote from "./SearchZoneNote";
 import { FILTER_PARAMS, filterChips, parsePlace, placeParam } from "./filterParams";
 import { apiFetch } from "../../utils/apiClient";
@@ -257,6 +258,8 @@ function Search() {
                                 {loadingMore ? t('common.loading') : t('search.loadMore')}
                             </button>
                         </div>}
+                    {/* the cards show OpenStreetMap neighbourhood names */}
+                    <OsmCredit className="search-osm-credit"/>
                 </>}
                 </div>
             </section>

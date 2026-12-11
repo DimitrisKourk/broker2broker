@@ -68,7 +68,14 @@
         }
     },
     "about": {
-        "title": "About"
+        "title": "About",
+        "sources": {
+            "title": "Data sources",
+            "elstat": "Source: Hellenic Statistical Authority (ELSTAT), \"Register of Municipalities, Communities and Settlements\" (SKA01), \"Administrative Changes\" (SMD02), and the 2021 Population-Housing Census.",
+            "elstatModified": "This data has been modified from its original published form. ELSTAT bears no responsibility for the result of the modification.",
+            "osm": "Neighbourhood data ©",
+            "osmLink": "OpenStreetMap contributors"
+        }
     },
     "plans": {
         "pageTitle": "Plans and pricing",
@@ -699,5 +706,9 @@
             "builtAfter": "Built {{year}} or later",
             "energy": "Energy {{energyClass}} or better"
         }
+    },
+    "attribution": {
+        "osmPrefix": "Neighbourhood data ©",
+        "osmLink": "OpenStreetMap contributors"
     }
 }

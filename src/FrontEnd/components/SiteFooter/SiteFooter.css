@@ -17,3 +17,6 @@
 .site-footer a:hover {
     color: var(--color-accent-hover);
 }
+.site-footer .osm-credit {
+    font-size: inherit;
+}

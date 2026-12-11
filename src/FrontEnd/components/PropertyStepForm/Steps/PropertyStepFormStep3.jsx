@@ -1,3 +1,4 @@
+import OsmCredit from "../../OsmCredit/OsmCredit";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next"
 import Select from 'react-select';
@@ -157,6 +158,7 @@ const PropertyStepFormStep3 = () => {
                         menuPortalTarget={document.body}
                 />
             </div>
+            <OsmCredit className="PropertyStepFormStep3-osm-credit"/>
             {/* maxLength matches the column widths the service checks; the owner fields aren't the broker's own,
                 so the browser shouldn't autofill them. The phone allows room for spacing and a +30 prefix,
                 which the service strips before checking for 10 digits */}

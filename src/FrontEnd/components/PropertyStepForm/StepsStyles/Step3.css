@@ -25,3 +25,8 @@
     padding-right: .5em;
     white-space: nowrap;
 }
+.PropertyStepFormStep3-osm-credit{
+    width: 50%;
+    margin-top: 0.25rem;
+    text-align: right;
+}
