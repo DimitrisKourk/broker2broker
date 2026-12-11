@@ -5,3 +5,9 @@
     height:100%;
     align-items: flex-start;
 }
+
+/* takes the space the side menu leaves; min-width: 0 stops the cards from widening the row */
+.properties-content{
+    flex: 1;
+    min-width: 0;
+}

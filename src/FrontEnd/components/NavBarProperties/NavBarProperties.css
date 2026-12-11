@@ -1,6 +1,7 @@
 
 .properties-nav-container{
     width: 15%;
+    flex-shrink: 0;
     background-color: var(--color-bg-elevated);
     height: 100%;
 }

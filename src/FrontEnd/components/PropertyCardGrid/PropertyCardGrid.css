@@ -3,11 +3,24 @@
     width:100%;
 }
 .property-card-grid{
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-evenly;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    align-items: start;
+}
+/* the card sizes itself at 20% for flex layouts; here the grid track sets its width */
+.property-card-grid .property-card{
+    width: auto;
+}
+/* fewer columns once four would make the cards too narrow */
+@media (max-width: 1199px){
+    .property-card-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 899px){
+    .property-card-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 559px){
+    .property-card-grid{ grid-template-columns: minmax(0, 1fr); }
 }
 
 .property-grid-status {

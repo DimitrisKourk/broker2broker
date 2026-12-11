@@ -9,7 +9,9 @@ function Properties() {
       <main className="main">
           <div className="properties-container">
               <NavBarProperties/>    
-              <Outlet/>
+              <div className="properties-content">
+                <Outlet/>
+              </div>
         </div>
       </main>
     </>
