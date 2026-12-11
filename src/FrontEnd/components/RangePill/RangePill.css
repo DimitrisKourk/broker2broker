@@ -85,6 +85,14 @@
 .range-pill.float-out .range-pill-panel {
     position: fixed;
 }
+/* ...and in the top layer as a popover (RangePill.jsx): undo the UA popover box (centred, inset 0, scrolling) */
+.range-pill-panel[popover] {
+    right: auto;
+    bottom: auto;
+    margin: 0;
+    overflow: visible;
+    color: inherit;
+}
 /* the toggle sits under the panel, so its keyboard focus ring goes on the panel */
 .range-pill:has(.range-pill-toggle:focus-visible) .range-pill-panel {
     outline: 2px solid var(--color-accent);

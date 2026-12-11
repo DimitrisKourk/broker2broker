@@ -25,6 +25,25 @@ function RangePill({label,shortLabel,values,onChange,presets,openEnded,summary,e
     const [alignEnd,setAlignEnd]=useState(false);
     const open=hovered || focused || pinned || Boolean(error);
 
+    //floatOut, wider than the phone layout (where the panel is static, RangePill.css): the panel goes in the top layer
+    //as a manual popover, so it paints above the scrolling box's own scrollbar (and everything else) yet stays in the
+    //DOM here, so the hover/focus/click-outside checks below still see it as part of the pill. It's always "shown";
+    //the open/closed look is the same visibility/clip-path as ever
+    const [wide,setWide]=useState(()=>window.matchMedia("(min-width: 769px)").matches);
+    useEffect(()=>{
+        const query=window.matchMedia("(min-width: 769px)");
+        const onChange=()=>setWide(query.matches);
+        query.addEventListener("change",onChange);
+        return ()=>query.removeEventListener("change",onChange);
+    },[]);
+    const topLayer=Boolean(floatOut) && wide;
+    useLayoutEffect(()=>{
+        const panel=panelRef.current;
+        if(!topLayer || !panel) return;
+        panel.showPopover();
+        return ()=>{ if(panel.matches(":popover-open")) panel.hidePopover(); }
+    },[topLayer]);
+
     //leaving waits a moment before closing, so a cursor just passing over (or slipping off the edge) doesn't collapse it
     const leaveTimer=useRef(null);
     const onMouseEnter=()=>{
@@ -112,7 +131,7 @@ function RangePill({label,shortLabel,values,onChange,presets,openEnded,summary,e
                 }}>
                 <span className="range-pill-text">{summary || shortLabel}</span>
             </button>
-            <div ref={panelRef} id={panelId} className="range-pill-panel">
+            <div ref={panelRef} id={panelId} className="range-pill-panel" popover={topLayer ? "manual" : undefined}>
                 <div className="range-pill-row">
                     <span className="range-pill-label" aria-hidden="true">{shortLabel}</span>
                     {placeholders.map((placeholder,index)=><span key={placeholder} className="range-pill-item">
