@@ -471,7 +471,11 @@
             "balcony": "Balcony {{sqm}} m²",
             "energyClass": "Energy class {{value}}",
             "built": "Built {{year}}",
-            "updated": "Updated {{date}}"
+            "updated": "Updated {{date}}",
+            "prevPhoto": "Previous photo",
+            "nextPhoto": "Next photo",
+            "photoPosition": "Photo {{n}} of {{total}}",
+            "photosError": "Couldn't load the photos"
         },
         "layout": {
             "label": "Layout",

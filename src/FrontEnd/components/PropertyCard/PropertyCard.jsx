@@ -8,6 +8,7 @@ import './PropertyCard.css';
 import { useAuth } from '../AuthContext/AuthContext';
 import PropertyCardUploaderIcon from '../PropertyCardUploaderIcon/PropertyCardUploaderIcon';
 import FavouritePropertyButton from '../FavouritePropertyButton/FavouritePropertyButton';
+import PropertyCardPhotos from '../PropertyCardPhotos/PropertyCardPhotos';
 import { floorLabel } from '../../utils/floors';
 import { hasRooms } from '../../utils/propertyTypes';
 import { formatDate } from '../../utils/formatDate';
@@ -40,14 +41,18 @@ function PropertyCard({property, layout='grid'}) {
     //wide cards label each stat under its value; the smaller tiles rely on the icon and the hover title
     const statLabel=(text)=>wide && <span className='property-card-stat-label'>{text}</span>;
 
-    const media=(
+    //only admin-mode search results carry visibility
+    const visibilityBadge=property.visibility &&
+        <span className={property.visibility==='Private' ? 'property-card-visibility private' : 'property-card-visibility'}>
+            {t('search.admin.visibility',{value:valueLabel('visibility',property.visibility)})}
+        </span>;
+    //wide cards step through the property's photos; the smaller tiles keep the cover only
+    const media=wide
+        ? <PropertyCardPhotos property={property}>{visibilityBadge}</PropertyCardPhotos>
+        : (
         <div className='property-card-media'>
             <img className='property-card-img' src={heroImageRef} alt={t('property.imageAlt')} />
-            {/* only admin-mode search results carry visibility */}
-            {property.visibility &&
-                <span className={property.visibility==='Private' ? 'property-card-visibility private' : 'property-card-visibility'}>
-                    {t('search.admin.visibility',{value:valueLabel('visibility',property.visibility)})}
-                </span>}
+            {visibilityBadge}
         </div>
     );
     const details=(

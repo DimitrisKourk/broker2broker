@@ -471,7 +471,11 @@
             "balcony": "Μπαλκόνι {{sqm}} m²",
             "energyClass": "Ενεργειακή κλάση {{value}}",
             "built": "Κατασκευή {{year}}",
-            "updated": "Ενημερώθηκε {{date}}"
+            "updated": "Ενημερώθηκε {{date}}",
+            "prevPhoto": "Προηγούμενη φωτογραφία",
+            "nextPhoto": "Επόμενη φωτογραφία",
+            "photoPosition": "Φωτογραφία {{n}} από {{total}}",
+            "photosError": "Δεν φορτώθηκαν οι φωτογραφίες"
         },
         "layout": {
             "label": "Διάταξη",
