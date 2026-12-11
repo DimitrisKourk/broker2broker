@@ -106,83 +106,161 @@
     }
 }
 
-/* ---- wide layout: one card per row, a large photo on the left and the full summary on the right ---- */
+/* ---- wide layout: one card per row, a large photo on the left and a body column laid out for reading ----
+   PropertyCard renders its own markup for this layout (.property-card--wide), so these rules don't touch the smaller tiles */
 .property-card-grid--wide{
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+    gap: var(--space-4);
 }
 .property-card-grid--wide .property-card{
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto auto auto auto 1fr;
-    grid-template-areas:
-        "media price"
-        "media location"
-        "media details"
-        "media extras"
-        "media actions";
-    align-items: start;
-    column-gap: var(--space-4);
-    row-gap: var(--space-3);
+    align-items: stretch;
+    gap: var(--space-4);
     padding: var(--space-3);
 }
-/* same fill as the list layout: the photo is at least 16:10 and grows with the details column */
-.property-card-grid--wide .property-card-media{
-    grid-area: media;
-    align-self: stretch;
+/* the photo is at least 16:10 and grows with the body column */
+.property-card--wide .property-card-media{
     aspect-ratio: 16 / 10;
 }
-.property-card-grid--wide .property-card-img{
+.property-card--wide .property-card-img{
     position: absolute;
     inset: 0;
     height: 100%;
     aspect-ratio: auto;
+    border-radius: var(--radius-md);
 }
-.property-card-grid--wide .property-card-price{
-    grid-area: price;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    font-size: var(--font-size-xl);
-}
-.property-card-grid--wide .property-card-listing-type{
-    flex-basis: 100%;
-    margin: 0 0 var(--space-1);
-}
-.property-card-grid--wide .property-card-location{
-    grid-area: location;
-    justify-content: flex-start;
-    font-size: var(--font-size-base);
-}
-.property-card-grid--wide .property-details{
-    grid-area: details;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: var(--space-2) var(--space-4);
-}
-.property-card-grid--wide .property-actions{
-    grid-area: actions;
-    align-self: end;
-    justify-content: flex-start;
+.property-card-body{
+    display: flex;
+    flex-direction: column;
     gap: var(--space-3);
-    width: 100%;
-    padding: 0;
+    min-width: 0;
 }
 
-.property-card-extras{
-    grid-area: extras;
+/* header: type and listing type on the left and the price on the right of one line (wrapping under each other when
+   there's no room), then where it is */
+.property-card-header{
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    min-width: 0;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
 }
-.property-card-extras p{
+.property-card-headline{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+}
+.property-card-eyebrow{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
     margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
-.property-card-built{
+.property-card-eyebrow .property-card-type{
     color: var(--color-text);
 }
+.property-card-eyebrow .property-card-listing-type{
+    margin: 0;
+    color: var(--color-accent);
+}
+.property-card-eyebrow .property-card-type + .property-card-listing-type::before{
+    content: "·";
+    margin-right: var(--space-2);
+    color: var(--color-text-muted);
+}
+.property-card--wide .property-card-price{
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: baseline;
+    width: auto;
+    column-gap: var(--space-1);
+    row-gap: var(--space-1);
+    font-size: var(--font-size-2xl);
+}
+.property-card--wide .property-card-price svg{
+    align-self: center;
+}
+.property-card-price-sqm{
+    margin-left: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+}
+.property-card--wide .property-card-location{
+    justify-content: flex-start;
+    color: var(--color-text);
+    font-size: var(--font-size-base);
+}
+.property-card--wide .property-card-location svg{
+    color: var(--color-text-muted);
+}
+
+/* stats: a strip of equal cells, value on top and its label under it, split by hairlines */
+.property-card--wide .property-details{
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding-block: var(--space-3);
+    border-block: 1px solid var(--color-border);
+}
+.property-card--wide .property-card-beds,
+.property-card--wide .property-card-baths,
+.property-card--wide .property-card-sqm,
+.property-card--wide .property-card-floor{
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-content: flex-start;
+    row-gap: var(--space-1);
+    min-width: 0;
+    padding-inline: var(--space-3);
+    color: var(--color-text);
+    font-weight: 600;
+}
+.property-card--wide .property-details > :first-child{
+    padding-left: 0;
+}
+.property-card--wide .property-details > * + *{
+    border-left: 1px solid var(--color-border);
+}
+.property-card--wide .property-details svg{
+    fill: var(--color-text-muted);
+}
+.property-card-stat-unit{
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+}
+/* Greek labels run long: let them wrap inside their cell rather than widen it */
+.property-card-stat-label{
+    flex-basis: 100%;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+/* the broker's own words: three lines at most, the details modal has the rest */
+.property-card-description{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
 .property-card-features{
     display: flex;
     flex-wrap: wrap;
@@ -193,23 +271,52 @@
 }
 .property-card-features li{
     padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-bg-elevated-2);
     border-radius: var(--radius-sm);
     color: var(--color-text);
+    font-size: var(--font-size-sm);
 }
 
-/* too narrow for two columns: the photo goes on top, everything else stacks under it */
+/* footer sits at the bottom of the body column however tall the photo makes the card */
+.property-card-footer{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    margin-top: auto;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+.property-card-updated{
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+.property-card--wide .property-actions{
+    justify-content: flex-end;
+    gap: var(--space-3);
+    width: auto;
+    margin-left: auto;
+    padding: 0;
+}
+
+/* too narrow for two columns: the photo goes on top, the body under it */
 @container (max-width: 639px){
     .property-card-grid--wide .property-card{
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: none;
-        grid-template-areas:
-            "media"
-            "price"
-            "location"
-            "details"
-            "extras"
-            "actions";
+    }
+}
+/* four stat cells stop fitting in a row: two by two */
+@container (max-width: 459px){
+    .property-card--wide .property-details{
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: var(--space-3);
+    }
+    .property-card--wide .property-details > :nth-child(odd){
+        padding-left: 0;
+        border-left: 0;
     }
 }
 

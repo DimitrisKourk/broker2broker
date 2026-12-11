@@ -458,6 +458,7 @@
         "detailsCaption": "Property Details",
         "card": {
             "features": "Features",
+            "area": "Area",
             "parking_one": "{{count}} parking space",
             "parking_other": "{{count}} parking spaces",
             "balcony": "Balcony {{sqm}} m²",

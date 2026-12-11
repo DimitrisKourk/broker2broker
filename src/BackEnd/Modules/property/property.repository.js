@@ -71,7 +71,7 @@ const getPropertyImages= async (database,propertyId,viewer)=>{
 }
 const getUserProperties= async (database,requestorId)=>{
     const values=[requestorId];
-    const sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image,floor,price,rental,property_type,neighborhood,city,municipality,elevator,parking_space,balcony,balcony_square_meters,energy_class,construction_date,property_state,last_update FROM properties WHERE user_id=$1 LIMIT 20';
+    const sql = 'SELECT user_id,property_id,beds,baths,square_meters,hero_image,floor,price,rental,property_type,neighborhood,city,municipality,elevator,parking_space,balcony,balcony_square_meters,energy_class,construction_date,property_state,last_update,description FROM properties WHERE user_id=$1 LIMIT 20';
     const {rows} = await database.query(sql,values);
     console.log(rows);
     if(rows.length===0){
@@ -88,7 +88,7 @@ const getUserProperties= async (database,requestorId)=>{
 //the user's listings that the viewer can see (all of them when viewing your own profile)
 const getUserProfileProperties= async (database,userId,viewer)=>{
     const sql = `SELECT p.user_id,p.property_id,p.beds,p.baths,p.square_meters,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,
-                        p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update
+                        p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,p.description
                  FROM properties p JOIN locations l ON l.location_id = p.location_id
                  WHERE p.user_id=$6 AND ${VISIBLE_TO_VIEWER} LIMIT 20`;
     const {rows} = await database.query(sql,[...viewerParams(viewer),parseInt(userId)]);
@@ -103,7 +103,7 @@ const getUserProfileProperties= async (database,userId,viewer)=>{
 //the viewer's associates' shared listings. Private stays out even for admins: this is the "shared with you" feed
 const getAssociatesProperties= async (database,viewer)=>{
     const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id,
-                        p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update
+                        p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,p.description
                  FROM associates a
                  JOIN properties p ON p.user_id = a.friend_id
                  JOIN users u ON u.user_id = p.user_id
@@ -269,7 +269,7 @@ const removeFavourite= async (database,propertyId,userId)=>{
 //favourites the viewer can still see: one that has since left their zone or visibility stays saved but hidden
 const getFavouriteProperties= async (database,viewer)=>{
     const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id,
-                        p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update
+                        p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,p.description
                  FROM favourites f
                  JOIN properties p ON p.property_id = f.property_id
                  JOIN users u ON u.user_id = p.user_id
@@ -346,7 +346,7 @@ const searchProperties= async (database,filters,viewer)=>{
 
     const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,
                         p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id,
-                        p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,
+                        p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,p.description,
                         ${filters.adminMode ? "p.visibility," : ""}count(*) OVER ()::int AS total
                  FROM properties p
                  JOIN users u ON u.user_id = p.user_id
