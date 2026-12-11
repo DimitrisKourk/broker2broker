@@ -297,6 +297,17 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+    transition: opacity 150ms ease;
+}
+/* a new search is on its way: the old results stay put, faded, and can't be clicked */
+.search-results-list.is-refreshing {
+    opacity: 0.5;
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .search-results-list {
+        transition: none;
+    }
 }
 
 /* ---- wide screens: the page fits the window and only the listings scroll ----

@@ -15,6 +15,8 @@ import "../../components/PropertyCardGrid/PropertyCardGrid.css";
 import "./Search.css";
 
 const SORTS=["newest","price_asc","price_desc","ppm"];
+//a search that answers faster than this swaps the results in without dimming them first
+const REFRESH_DIM_DELAY_MS=200;
 
 //the URL is the search: refresh, back/forward and shared links all give the same results
 
@@ -36,6 +38,9 @@ function Search() {
     const [properties,setProperties]=useState([]);
     const [total,setTotal]=useState(0);
     const [status,setStatus]=useState("loading");      //loading | ready | error
+    //a new search keeps the current results on screen, dimmed only if it takes longer than REFRESH_DIM_DELAY_MS
+    const [refreshing,setRefreshing]=useState(false);
+    const refreshTimer=useRef(null);
     const [loadingMore,setLoadingMore]=useState(false);
     const [loadMoreFailed,setLoadMoreFailed]=useState(false);
     //responses older than the latest search are dropped (apiFetch can't abort)
@@ -63,21 +68,40 @@ function Search() {
     }
     const queryKey=params.toString();
 
+    //the results scroll in their own box (see Search.css); a new search starts back at the top of it
+    const resultsList=useRef(null);
+
     const runSearch=()=>{
         const requestId=++latestRequest.current;
-        setStatus("loading");
+        //a "load more" still on its way belongs to the old search and will be dropped
+        setLoadingMore(false);
         setLoadMoreFailed(false);
+        clearTimeout(refreshTimer.current);
+        //with results (or "no results") already showing, they stay until the new ones replace them;
+        //only a first load or a retry after an error shows the loading line
+        if(status==="ready"){
+            refreshTimer.current=setTimeout(()=>setRefreshing(true),REFRESH_DIM_DELAY_MS);
+        } else {
+            setStatus("loading");
+        }
+        const settle=()=>{
+            clearTimeout(refreshTimer.current);
+            setRefreshing(false);
+        }
         apiFetch(apiQuery(0))
             .then(res=>{
                 if(requestId!==latestRequest.current) return;
                 if(res.success!==true) throw new Error(res.message);
+                settle();
                 setProperties(res.properties);
                 setTotal(res.total);
                 setStatus("ready");
+                resultsList.current?.scrollTo({top:0});
             })
             .catch(e=>{
                 if(requestId!==latestRequest.current) return;
                 console.log(e);
+                settle();
                 setStatus("error");
             });
     }
@@ -85,12 +109,7 @@ function Search() {
     //runSearch reads params, which queryKey stands for
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(runSearch,[queryKey]);
-
-    //the results scroll in their own box (see Search.css); a new search starts back at the top of it
-    const resultsList=useRef(null);
-    useEffect(()=>{
-        resultsList.current?.scrollTo({top:0});
-    },[queryKey]);
+    useEffect(()=>()=>clearTimeout(refreshTimer.current),[]);
 
     const loadMore=()=>{
         const requestId=latestRequest.current;
@@ -207,7 +226,8 @@ function Search() {
                     ? <p className="search-zone-note">{t(auth.user.role===ROLES.SUPER_ADMIN ? 'search.admin.noteSuper' : 'search.admin.note')}</p>
                     : <SearchZoneNote zone={zone}/>}
 
-                <div ref={resultsList} className="search-results-list">
+                <div ref={resultsList} aria-busy={status==="loading" || refreshing}
+                    className={refreshing ? "search-results-list is-refreshing" : "search-results-list"}>
                 {status==="loading" &&
                     <p className="property-grid-status" role="status">{t('common.loading')}</p>}
 
