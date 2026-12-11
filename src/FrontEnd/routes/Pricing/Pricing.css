@@ -1,0 +1,52 @@
+/* the document scrolls, so the "compare plans" jump is smoothed on html, only while this page is shown */
+html:has(.pricing-page) {
+    scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+    html:has(.pricing-page) {
+        scroll-behavior: auto;
+    }
+}
+
+/* the whole page sits on the sparse dither field (.dither-band on <main>); no orange strip,
+   because the plan cards already carry the accent */
+
+/* half-transparent backing: the dots show through faintly while the text stays fully opaque */
+.pricing-header {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 720px;
+    padding: var(--space-4) var(--space-5);
+    background-color: color-mix(in srgb, var(--color-bg) 50%, transparent);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    text-align: center;
+}
+.pricing-header h1,
+.pricing-header p {
+    margin: 0;
+}
+.pricing-eyebrow {
+    color: var(--color-accent);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.pricing-subtitle {
+    max-width: 720px;
+    margin: 0;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-lg);
+}
+
+/* solid backing so the comparison table and its notes never sit on the dither
+   (scoped to this page: NoActivePlan renders the same component without a dither field) */
+.pricing-page .plan-details {
+    background-color: var(--color-bg);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+}

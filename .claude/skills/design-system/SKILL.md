@@ -30,7 +30,7 @@ Dithering is an accent, not a surface treatment. It gives the app character in
 places where nobody is reading or comparing data.
 
 ### Where
-- **Use:** landing/About hero backgrounds; status pages (approval pending, no
+- **Use:** landing/About/pricing hero backgrounds; status pages (approval pending, no
   active plan, restricted, declined); empty states (no properties, no
   associates, no results); property image placeholders (loading or no photos).
 - **Use with care:** subscription plan card bands (density rises with tier),
@@ -54,9 +54,17 @@ palette.
   `bayer-25.svg`, `bayer-50.svg`, `bayer-75.svg` (% of pixels on), for bands,
   placeholders and skeletons.
 - **Large background fields (heroes): `sparse-16.svg`**, one dot per 16×16 tile
-  (`mask-size: var(--dither-cell-16)`). The landing hero uses it for both the navy
-  field and the one-tile-tall orange strip. Large fields stay this quiet: no
+  (`mask-size: var(--dither-cell-16)`). Large fields stay this quiet: no
   denser edges or vignettes on top.
+- **Dithered hero bands: use the shared classes in `src/index.css`**, never copy the
+  CSS. Add `dither-band` to a full-width wrapper for the sparse navy field (fade-in
+  and reduced-motion included), and optionally a `<div className="dither-strip"
+  aria-hidden="true"/>` inside it for the one-row orange strip. The content inside
+  needs a backing. Both the landing and pricing pages put `dither-band` on the whole
+  `<main>`: the hero/header card gets a 50% `--color-bg` backing (dots show through
+  faintly, text stays opaque), and cards, tables and other body text get a solid one.
+  The landing page adds the orange strip under its hero (inside a `position: relative`
+  wrapper); pricing has none, because the plan cards already carry the orange.
 - Add a density only when an existing one can't do the job.
 - Layer it on a pseudo-element so the dither never touches the content box:
 

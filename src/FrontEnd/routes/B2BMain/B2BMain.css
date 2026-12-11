@@ -7,59 +7,17 @@
     gap: var(--space-5);
 }
 
-/* full-width band behind the hero: a sparse dither (one dot per 16x16 tile) everywhere,
-   and a sparse orange strip along the bottom (the screen's one accented dither). */
+/* the whole page sits on the sparse dither field (.dither-band on <main>, src/index.css);
+   this band only positions the hero and the orange .dither-strip along its bottom */
 .landing-hero-band {
-    position: relative;
-    isolation: isolate; /* keeps the z-index:-1 layers above the page but behind the hero */
+    position: relative; /* anchors the .dither-strip */
     width: 100%;
-    flex-shrink: 0; /* .main is a fixed-height scroll column; without this, overflow:hidden lets the band collapse */
+    flex-shrink: 0; /* never let the flex column squeeze the band (overflow:hidden would let it collapse) */
     display: flex;
     justify-content: center;
     padding: var(--space-5) var(--space-4) calc(var(--space-5) + var(--space-4));
-    overflow: hidden;
-}
-.landing-hero-band::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-color: var(--color-bg-elevated-2);
-    mask-image: url(../../assets/dither/sparse-16.svg);
-    mask-size: var(--dither-cell-16);
-    mask-repeat: repeat;
-    image-rendering: pixelated;
-    pointer-events: none;
-    animation: landing-dither-fade-in 1.2s ease-out both;
 }
 
-/* one tile tall, so the strip is a single row of orange dots */
-.landing-hero-accent {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: var(--dither-cell-16);
-    background-color: var(--color-accent);
-    mask-image: url(../../assets/dither/sparse-16.svg);
-    mask-size: var(--dither-cell-16);
-    mask-repeat: repeat;
-    image-rendering: pixelated;
-    pointer-events: none;
-    animation: landing-dither-fade-in 1.2s ease-out both;
-}
-
-@keyframes landing-dither-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .landing-hero-band::before,
-    .landing-hero-accent {
-        animation: none;
-    }
-}
-
-/* solid backing so the text never sits on the dither */
 .landing-hero {
     max-width: 720px;
     text-align: center;
@@ -67,7 +25,8 @@
     flex-direction: column;
     align-items: center;
     gap: var(--space-3);
-    background-color: var(--color-bg);
+    /* half-transparent backing: the dots show through faintly while the text stays fully opaque */
+    background-color: color-mix(in srgb, var(--color-bg) 50%, transparent);
     border-radius: var(--radius-lg);
     padding: var(--space-4) var(--space-5);
 }

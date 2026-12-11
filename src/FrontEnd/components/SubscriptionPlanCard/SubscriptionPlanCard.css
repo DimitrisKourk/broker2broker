@@ -1,101 +1,194 @@
-.plan-card-wrapper{
-    border: 2px solid white;
-    border-radius: 1rem;
-    padding: 1.5rem;
-    height: 60%;
-    width: 20%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-.plan-card{
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-}
-
-.Basic{
-    border-color: white;
-}
-
-.Standard{
-    height: 70%;
-    border: 4px solid #f67d00;
+/* each card spans four rows of the plans grid and shares them through subgrid, so titles, prices,
+   buttons and benefit lists line up across cards whatever their text length */
+.plan-card {
     position: relative;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-4);
+    min-width: 0;
+    background-color: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5) var(--space-4);
+}
+.plan-card p,
+.plan-card h2 {
+    margin: 0;
 }
 
-.Standard::before{
-    display: block;
-    text-align: center;
-    content: "Best Value";
+.plan-card-featured {
+    border: 2px solid var(--color-accent);
+    box-shadow: var(--shadow-raised);
+}
+/* raised above its neighbours: the negative margin and the extra padding cancel out, so the
+   subgrid rows (and the content lined up across cards) don't move, only the card's edges do */
+@media (min-width: 560px) {
+    .plan-card-featured {
+        margin-block: calc(-1 * var(--space-3));
+        padding-block: calc(var(--space-5) + var(--space-3));
+    }
+}
+
+/* sits on the top border, outside the content, so it never covers the title */
+.plan-ribbon {
     position: absolute;
-    top: -3rem;
-    font-size: xx-large;
-    background-color: #f67d00;
-    width: 100%;
-    border: 4px solid #f67d00;
-    border-top-left-radius: 1rem;
-    border-top-right-radius: 1rem;
-}
-
-.plan-title{
-    display: block;
-    text-align: center;
-    width: 100%;
-    font-size: xx-large;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-size: var(--font-size-sm);
     font-weight: 600;
-    margin-bottom: 2rem;
-    border-bottom: 2px solid white ;
-
-}
-.plan-price{
-    font-size: 5rem;
-}
-.plan-price::after{
-    font-size: medium;
-    content: '€ /μήνα';
-}
-.Enterprise .plan-price::after{
-    content: '';
-}
-.Enterprise .plan-price{
-    font-size: 3rem;
-    margin-top: 3rem;
-    margin-bottom: 3rem;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    white-space: nowrap;
 }
 
-.plan-benefits{
-    width: 100%;
-
+.plan-current-badge {
+    align-self: flex-start;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
+    border-radius: 999px;
+    padding: 0 var(--space-2);
 }
-.benefit{
+
+.plan-heading {
     display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-    width: 100%;
-    margin: .3rem;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+.plan-title {
+    font-size: var(--font-size-xl);
+}
+.plan-target-group {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
 }
 
-.buy-button{
+.plan-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+}
+.plan-price-amount {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.1em;
+    font-size: var(--font-size-3xl);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+/* superscript-style currency: small and top-aligned next to the number */
+.plan-price-currency {
+    font-size: var(--font-size-lg);
+    line-height: 1.4;
+}
+.plan-price-period {
+    color: var(--color-text-muted);
+}
+.plan-price-custom {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+}
+
+.plan-card .plan-includes {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-2);
+}
+.plan-benefits {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+/* a hairline between benefits keeps long (Greek) lines readable as separate items */
+.benefit {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+}
+.benefit + .benefit {
+    border-top: 1px solid var(--color-border);
+}
+.benefit svg {
+    flex-shrink: 0;
+    margin-top: 0.15em;
+    color: var(--color-success);
+}
+
+.plan-action {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* the same CTA pattern as the landing page: colour + lift on hover, never a size change */
+.plan-button {
     display: block;
-    width: 40%;
+    width: 100%;
     text-align: center;
-    border: 2px solid transparent;
-    border-radius: 2rem;
-    background-color: #f67d00;
-    color: white;
-    transition: 0.15s;
-    padding: 1rem;
+    padding: 0.75em 1em;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s, transform .2s;
+}
+.plan-button:hover {
+    background-color: var(--color-accent-hover);
+    border-color: transparent;
+    color: var(--color-accent-contrast);
+    transform: translateY(-2px);
+}
+.plan-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
 }
 
-.buy-button:hover{
-    border: 2px solid #ffffff;
-    font-size: large;
+.plan-button-secondary {
+    background-color: transparent;
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+}
+.plan-button-secondary:hover {
+    background-color: transparent;
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+/* purchase isn't live: looks inactive and doesn't react, but stays focusable */
+.plan-button[aria-disabled="true"],
+.plan-button[aria-disabled="true"]:hover {
+    background-color: var(--color-bg-elevated-2);
+    border-color: var(--color-border);
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    transform: none;
+}
+
+.plan-note {
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plan-button,
+    .plan-button:hover {
+        transition: none;
+        transform: none;
+    }
 }

@@ -71,10 +71,20 @@
         "title": "About"
     },
     "plans": {
-        "contactUs": "Contact Us",
-        "learnMore": "Learn More",
+        "pageTitle": "Plans and pricing",
+        "headline": "See more of the market",
+        "pageSubtitle": "Every plan starts from your home regional unit, chosen when you register. Higher plans widen the area whose properties you can see.",
+        "bestValue": "Best value",
+        "price": "<cur>€</cur>{{amount}}",
+        "perMonth": "per month",
+        "customPricing": "Custom pricing",
+        "contactSales": "Contact sales",
         "iWantIt": "I Want It",
-        "details": "{{plan}} plan details",
+        "comingSoon": "Online purchase coming soon",
+        "currentPlan": "Your current plan",
+        "managePlan": "Manage plan",
+        "includesPrevious": "Everything in {{plan}}, plus:",
+        "compare": "Compare plans in detail",
         "targetGroups": {
             "basic": "New Brokers, Small Businesses",
             "standard": "Established Brokers, Local Real Estate Businesses",
@@ -82,16 +92,38 @@
             "enterprise": "Large Real Estate Companies"
         },
         "benefits": {
-            "oneRegionalUnit": "Access properties in 1 REGIONAL UNIT",
-            "oneRegion": "Access properties in 1 REGION",
-            "multipleRegions": "Unlock extra regions (their Public listings)",
-            "allProperties": "Access properties across all of Greece",
-            "favourites": "Save Favourite Properties",
-            "unlimitedAssociates": "Unlimited Associates",
-            "everythingStandard": "Everything from Standard",
-            "everythingUnlimited": "Everything from Unlimited",
-            "adminAccount": "1 Administrator account",
-            "employeeAccounts": "Limited Access accounts for employees"
+            "oneRegionalUnit": "Properties in your home regional unit",
+            "oneRegion": "Properties in your whole home region",
+            "multipleRegions": "Unlock more regions (their Public listings)",
+            "allProperties": "Properties across all of Greece",
+            "favourites": "Save favourite properties",
+            "unlimitedAssociates": "Unlimited associates",
+            "adminAccount": "1 administrator account",
+            "employeeAccounts": "Limited-access accounts for employees"
+        },
+        "details": {
+            "title": "Compare plans",
+            "intro": "Greece is divided into 13 regions, each made up of regional units. For example, Central Athens is one regional unit of the Attica region.",
+            "feature": "Feature",
+            "included": "Included",
+            "notIncluded": "Not included",
+            "addOn": "Add-on",
+            "rows": {
+                "homeUnit": "Properties in your home regional unit",
+                "homeRegion": "Properties in your whole home region",
+                "extraRegions": "Public listings in more regions",
+                "allGreece": "Properties across all of Greece",
+                "favourites": "Save favourite properties",
+                "associates": "Unlimited associates",
+                "teamAccounts": "Administrator and employee accounts"
+            },
+            "notesTitle": "How access works",
+            "notes": {
+                "homeSet": "Your home regional unit is chosen when you register and confirmed by our team when your account is approved. To change it later, contact us.",
+                "associates": "Your associates' listings appear only when the property is inside the area your plan covers.",
+                "extraRegions": "Each region you add on Standard shows that region's Public listings. Listings set to Region stay visible only to local brokers and associates.",
+                "ownListings": "Whatever your plan, you decide who sees each of your own listings: Private, Associates, Region or Public."
+            }
         }
     },
     "login": {

@@ -4,12 +4,6 @@
     padding-top: var(--space-4);
 }
 
-/* let the whole page scroll instead of the plans grid scrolling under a fixed heading */
-.no-active-plan-page .subscriptions-pricing {
-    flex-shrink: 0;
-    overflow-y: visible;
-}
-
 .no-active-plan-header {
     width: 100%;
     max-width: 640px;
@@ -19,7 +13,9 @@
     text-align: center;
 }
 
-.no-active-plan-header h2 {
+/* the page's title (h1 for structure), kept at the size it had as an h2 */
+.no-active-plan-header h1 {
+    font-size: var(--font-size-xl);
     margin: 0 0 var(--space-1);
 }
 

@@ -34,7 +34,7 @@ const features = [
 function B2BMain() {
   const { t } = useTranslation()
   return (
-    <main className="main landing">
+    <main className="main landing dither-band">
       <div className="landing-hero-band">
         <section className="landing-hero">
           <h1>{t('landing.heroTitle')}</h1>
@@ -46,7 +46,7 @@ function B2BMain() {
             <Link to="/auth/login" className="landing-cta landing-cta-secondary">{t('common.logIn')}</Link>
           </div>
         </section>
-        <div className="landing-hero-accent" aria-hidden="true"/>
+        <div className="dither-strip" aria-hidden="true"/>
       </div>
 
       <section className="landing-features">

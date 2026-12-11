@@ -26,7 +26,7 @@ function NoActivePlanPage() {
             <div className="no-active-plan-header">
                 {lapsed ?
                     <>
-                        <h2>{t('noPlan.lapsedTitle')}</h2>
+                        <h1>{t('noPlan.lapsedTitle')}</h1>
                         <p className="no-active-plan-subtitle">
                             {t('noPlan.lapsedSubtitle', {
                                 name: auth.user?.name,
@@ -40,7 +40,7 @@ function NoActivePlanPage() {
                     </>
                     :
                     <>
-                        <h2>{t('noPlan.chooseTitle')}</h2>
+                        <h1>{t('noPlan.chooseTitle')}</h1>
                         <p className="no-active-plan-subtitle">
                             {t('noPlan.welcome', {name: auth.user?.name, context: auth.user?.name ? 'name' : undefined})}
                         </p>
