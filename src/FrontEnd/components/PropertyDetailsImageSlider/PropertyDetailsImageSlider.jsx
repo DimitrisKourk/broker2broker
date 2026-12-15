@@ -28,7 +28,7 @@ function PropertyDetailsImageSlider() {
     if(!context.property.property_id) return <div className="slider-container"/>;
     if(!hasPhotos(context.property)){
         return (
-            <div className="slider-container">
+            <div className="slider-container slider-container-no-photo">
                 <PropertyNoPhoto type={context.property.property_type} className='slider-no-photo'/>
             </div>
         );

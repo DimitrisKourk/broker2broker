@@ -1,7 +1,10 @@
 .table-wrapper{
     background-color: var(--color-bg-elevated);
-    width: 80%;
-    margin: 0 auto; /* Center the table if it's narrower than the container */
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
+    /* a size container, so the table switches to two columns when it has the room (below) */
+    container-type: inline-size;
     padding: var(--space-4);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -58,4 +61,41 @@
 .spec-table .spec-category td {
     padding: var(--space-2) var(--space-3);
     border-bottom: 2px solid var(--color-border-strong);
+}
+
+/* two columns, in the form's overview and the details modal alike: the rows two to a line, read left to right.
+   Rows are striped a line at a time instead of every other row */
+@container (min-width: 36rem){
+    .spec-table,
+    .spec-table caption{
+        display: block;
+        max-width: none;
+    }
+    .spec-table tbody{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: var(--space-4);
+    }
+    .spec-table tbody tr{
+        display: grid;
+        grid-template-columns: 40% 1fr;
+    }
+    .spec-table tbody tr.spec-category{
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr;
+    }
+    /* the last line's left cell, when a right cell shares that line, loses its bottom border like the last row does */
+    .spec-table tbody tr:nth-last-child(2):nth-child(even) td{
+        border-bottom: none;
+    }
+    .spec-table .spec-feature{
+        width: auto;
+    }
+    .spec-table tbody tr:nth-of-type(even){
+        background-color: transparent;
+    }
+    .spec-table tbody tr:nth-of-type(4n),
+    .spec-table tbody tr:nth-of-type(4n+1){
+        background-color: var(--color-bg-elevated-2);
+    }
 }

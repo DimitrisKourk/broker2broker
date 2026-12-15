@@ -92,46 +92,10 @@
     max-width: none;
     container-type: inline-size;
 }
-/* two columns: the summary's pairs side by side, and the specs
-   table's rows two to a line, read left to right. Rows are striped a line at a time instead of every other row */
+/* two columns: the summary's pairs side by side (the specs table switches to two columns on its own,
+   in PropertyDetailsTable.css) */
 @container (min-width: 40rem){
     .PropertyStepFormStep9 .listing-summary{
         grid-template-columns: max-content 1fr max-content 1fr;
-    }
-    .PropertyStepFormStep9 .table-wrapper{
-        width: 100%;
-        box-sizing: border-box;
-    }
-    .PropertyStepFormStep9 .spec-table,
-    .PropertyStepFormStep9 .spec-table caption{
-        display: block;
-        max-width: none;
-    }
-    .PropertyStepFormStep9 .spec-table tbody{
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        column-gap: var(--space-4);
-    }
-    .PropertyStepFormStep9 .spec-table tbody tr{
-        display: grid;
-        grid-template-columns: 40% 1fr;
-    }
-    .PropertyStepFormStep9 .spec-table tbody tr.spec-category{
-        grid-column: 1 / -1;
-        grid-template-columns: 1fr;
-    }
-    /* the last line's left cell, when a right cell shares that line, loses its bottom border like the last row does */
-    .PropertyStepFormStep9 .spec-table tbody tr:nth-last-child(2):nth-child(even) td{
-        border-bottom: none;
-    }
-    .PropertyStepFormStep9 .spec-table .spec-feature{
-        width: auto;
-    }
-    .PropertyStepFormStep9 .spec-table tbody tr:nth-of-type(even){
-        background-color: transparent;
-    }
-    .PropertyStepFormStep9 .spec-table tbody tr:nth-of-type(4n),
-    .PropertyStepFormStep9 .spec-table tbody tr:nth-of-type(4n+1){
-        background-color: var(--color-bg-elevated-2);
     }
 }

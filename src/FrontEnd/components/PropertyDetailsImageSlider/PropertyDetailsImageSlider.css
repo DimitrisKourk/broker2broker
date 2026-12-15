@@ -19,7 +19,12 @@
     object-fit: cover;
     border-radius: var(--radius-md);
 }
-/* a property without photos: one panel where the main photo would be */
+/* a property without photos: one panel where the main photo would be, narrower than the photos
+   and set off from the details at its right */
+.slider-container.slider-container-no-photo{
+    width: 40%;
+    margin-right: var(--space-5);
+}
 .slider-no-photo{
     width: 100%;
     aspect-ratio: 4 / 3;
