@@ -4,6 +4,7 @@ import { valueLabel } from "../../../utils/valueLabels";
 import PropertyDetailsTable from "../../PropertyDetailsTable/PropertyDetailsTable";
 import { parsePrice } from "../../../utils/price";
 import LostImagesNotice from "../../LostImagesNotice/LostImagesNotice";
+import GoToStepButton from "../../GoToStepButton/GoToStepButton";
 import '../StepsStyles/Step9.css';
 
 //where each field the server checks (property.service.js) is entered, so a 400's field errors can link to it
@@ -44,7 +45,34 @@ const PropertyStepFormStep9 = ({type}) => {
 
   return (
     <div className="PropertyStepFormStep9">
-        <h2>{t('propertyForm.reviewTitle')}</h2>
+        {/* the title shares its line with the submit button, at the far right */}
+        <div className="PropertyStepFormStep9-header">
+            <h2>{t('propertyForm.reviewTitle')}</h2>
+            {/* a new property already saved by a failed attempt is updated on retry, not created again */}
+            {type==='upload'?<button disabled={missing.length>0 || context.submitting} onClick={()=>{context.uploadProperty()}}>
+                    {context.submitting ? t('propertyForm.uploading') : context.createdPropertyId!==null ? t('propertyForm.retryUpload') : t('propertyForm.uploadProperty')}</button>
+                 : <button disabled={missing.length>0 || context.submitting} onClick={()=>{context.updateProperty()}}>
+                    {context.submitting ? t('propertyForm.updating') : t('propertyForm.updateProperty')}</button>}
+        </div>
+        {/* what still blocks the submit comes first, right under the title and button.
+            The slider can jump here past the required steps, and the server turns an incomplete property away */}
+        {missing.length>0 &&
+            <div className="PropertyStepFormStep9-missing">
+                <span>{t('propertyForm.missingLabel')}</span>
+                <ul>
+                    {missing.map(({step,text})=>
+                        <li key={step}>{text}<GoToStepButton step={step}/></li>)}
+                </ul>
+            </div>}
+        {context.submitError &&
+            <div className="PropertyStepFormStep9-error" role="alert">
+                <p className="PropertyStepFormStep9-error-message">{context.submitError.message}</p>
+                {Object.entries(context.submitError.errors).map(([field,message])=>
+                    <p key={field}>
+                        {FIELD_STEPS[field] ? t(`property.fields.${field}`) : field}: {message}
+                        {FIELD_STEPS[field] && <GoToStepButton step={FIELD_STEPS[field]}/>}
+                    </p>)}
+            </div>}
         {property.rental===1 && <h3>{t('propertyForm.forRent')}</h3>}
         {property.rental===0 && <h3>{t('propertyForm.forSale')}</h3>}
         <dl className="listing-summary">
@@ -54,27 +82,10 @@ const PropertyStepFormStep9 = ({type}) => {
             <dt>{t('property.fields.visibility')}</dt>
             <dd>{valueLabel("visibility",visibility)}</dd>
             <dt>{t('property.fields.files')}</dt><dd>{images}</dd>
-            <dt>{t('property.fields.description')}</dt><dd className="listing-summary-description">{property.description?.trim() || t('common.none')}</dd>
+            <dt className="listing-summary-description-term">{t('property.fields.description')}</dt><dd className="listing-summary-description">{property.description?.trim() || t('common.none')}</dd>
         </dl>
         <PropertyDetailsTable parent="stepForm"/>
         <LostImagesNotice/>
-        {context.submitError &&
-            <div className="PropertyStepFormStep9-error" role="alert">
-                <p>{context.submitError.message}</p>
-                {Object.entries(context.submitError.errors).map(([field,message])=>
-                    <p key={field}>
-                        {FIELD_STEPS[field] ? t(`property.fields.${field}`) : field}: {message}
-                        {FIELD_STEPS[field] && <button type="button" onClick={()=>context.goToStep(FIELD_STEPS[field])}>{t('common.goToStep', {step: FIELD_STEPS[field]})}</button>}
-                    </p>)}
-            </div>}
-        {/* the slider can jump here past the required steps, and the server turns an incomplete property away */}
-        {missing.map(({step,text})=>
-            <p key={step} className="PropertyStepFormStep9-missing">{text} <button type="button" onClick={()=>context.goToStep(step)}>{t('common.goToStep', {step})}</button></p>)}
-        {/* a new property already saved by a failed attempt is updated on retry, not created again */}
-        {type==='upload'?<button disabled={missing.length>0 || context.submitting} onClick={()=>{context.uploadProperty()}}>
-                {context.submitting ? t('propertyForm.uploading') : context.createdPropertyId!==null ? t('propertyForm.retryUpload') : t('propertyForm.uploadProperty')}</button>
-             : <button disabled={missing.length>0 || context.submitting} onClick={()=>{context.updateProperty()}}>
-                {context.submitting ? t('propertyForm.updating') : t('propertyForm.updateProperty')}</button>}
     </div>
   )
 }

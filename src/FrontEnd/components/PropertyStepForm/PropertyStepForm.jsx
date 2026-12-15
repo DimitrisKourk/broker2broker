@@ -51,7 +51,7 @@ const  PropertyStepForm=({type,propertyId})=> {
       {/* the arrows hold the far left and right; the step's panel takes the height left under the slider */}
       <div className='property-form-body'>
       <div className='upload-property-form-button prev'>
-          {(context?.step!==1 && context?.step!==10) ? <div onClick={()=>context.prevStep()}><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16"><path fillRule="evenodd" d="M9.224 1.553a.5.5 0 0 1 .223.67L6.56 8l2.888 5.776a.5.5 0 1 1-.894.448l-3-6a.5.5 0 0 1 0-.448l3-6a.5.5 0 0 1 .67-.223"/></svg></div>: null}
+          {(context?.step!==1 && context?.step!==10) ? <button type="button" className='step-arrow' onClick={()=>context.prevStep()} aria-label={t('propertyForm.prevStep')}><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fillRule="evenodd" d="M9.224 1.553a.5.5 0 0 1 .223.67L6.56 8l2.888 5.776a.5.5 0 1 1-.894.448l-3-6a.5.5 0 0 1 0-.448l3-6a.5.5 0 0 1 .67-.223"/></svg></button>: null}
         </div>
         {context?.step===1 && <PropertyStepFormStep1/>}
         {context?.step===2 && <PropertyStepFormStep2/>}
@@ -64,7 +64,7 @@ const  PropertyStepForm=({type,propertyId})=> {
         {context?.step===9 && <PropertyStepFormStep9 type={type}/>}
         {context?.step===10 && <div className='property-form-submitted'><h2>{t('propertyForm.submitted')}</h2></div>}
         <div className='upload-property-form-button next'>
-          {(context?.step!==9 && context?.step!==10) ? <div onClick={()=>context.nextStep()}><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16"><path fillRule="evenodd" d="M6.776 1.553a.5.5 0 0 1 .671.223l3 6a.5.5 0 0 1 0 .448l-3 6a.5.5 0 1 1-.894-.448L9.44 8 6.553 2.224a.5.5 0 0 1 .223-.671"/></svg></div>: null}
+          {(context?.step!==9 && context?.step!==10) ? <button type="button" className='step-arrow' onClick={()=>context.nextStep()} aria-label={t('propertyForm.nextStep')}><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fillRule="evenodd" d="M6.776 1.553a.5.5 0 0 1 .671.223l3 6a.5.5 0 0 1 0 .448l-3 6a.5.5 0 1 1-.894-.448L9.44 8 6.553 2.224a.5.5 0 0 1 .223-.671"/></svg></button>: null}
         </div>
       </div>
     </div>

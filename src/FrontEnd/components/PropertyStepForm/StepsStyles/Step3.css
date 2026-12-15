@@ -7,7 +7,5 @@
 .PropertyStepFormStep3-osm-credit{
     text-align: right;
 }
-/* the place list floats out below the picker; a scrolling panel would clip it into its own scroll box */
-.PropertyStepForm .PropertyStepFormStep3{
-    overflow: visible;
-}
+/* step 3 scrolls like the other steps (PropertyStepForm.css); the place list floats out below the picker
+   inside that scroll box, so on a short modal the panel scrolls to show the rest of it */

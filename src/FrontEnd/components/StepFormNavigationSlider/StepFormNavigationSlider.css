@@ -1,7 +1,10 @@
 
+/* a fixed strip just tall enough for the dots (25px, scaled up 1.3x when active),
+   with the same gap above it (under the title) and below it (over the step's panel) */
  .step-slider-container {
 	 width: 100%;
-     height: 15%;
+	 height: 2.25rem;
+	 margin: var(--space-3) 0;
 }
 
  .step-slider-container .step-slider {
@@ -50,8 +53,12 @@
 }
  .step-slider-container .step-slider label::after {
 	 content: attr(form-step);
-     text-align: center;
-     font-size: small;
+	 /* the step number centred both ways in its circle */
+	 display: flex;
+	 align-items: center;
+	 justify-content: center;
+	 font-size: small;
+	 line-height: 1;
 	 position: absolute;
 	 left: 50%;
 	 top: 50%;
@@ -85,32 +92,33 @@
  .step-slider-container .step-slider input:checked ~ .step-pos {
 	 opacity: 1;
 }
+/* the ball sits on the checked step's dot: 9 equal columns, so step n's centre is (2n - 1) / 18 of the width */
  .step-slider-container .step-slider input:checked:nth-child(1) ~ .step-pos {
-	 left: 5.25%;
+	 left: calc(100% * 1 / 18);
 }
  .step-slider-container .step-slider input:checked:nth-child(3) ~ .step-pos {
-	 left: 16.5%;
+	 left: calc(100% * 3 / 18);
 }
  .step-slider-container .step-slider input:checked:nth-child(5) ~ .step-pos {
-	 left: 28%;
+	 left: calc(100% * 5 / 18);
 }
  .step-slider-container .step-slider input:checked:nth-child(7) ~ .step-pos {
-	 left: 39.0%;
+	 left: calc(100% * 7 / 18);
 }
  .step-slider-container .step-slider input:checked:nth-child(9) ~ .step-pos {
-	 left: 50%;
+	 left: calc(100% * 9 / 18);
 }
-.step-slider-container .step-slider input:checked:nth-child(11) ~ .step-pos {
-	 left: 61%;
+ .step-slider-container .step-slider input:checked:nth-child(11) ~ .step-pos {
+	 left: calc(100% * 11 / 18);
 }
-.step-slider-container .step-slider input:checked:nth-child(13) ~ .step-pos {
-	 left: 72%;
+ .step-slider-container .step-slider input:checked:nth-child(13) ~ .step-pos {
+	 left: calc(100% * 13 / 18);
 }
-.step-slider-container .step-slider input:checked:nth-child(15) ~ .step-pos {
-	 left: 83%;
+ .step-slider-container .step-slider input:checked:nth-child(15) ~ .step-pos {
+	 left: calc(100% * 15 / 18);
 }
-.step-slider-container .step-slider input:checked:nth-child(17) ~ .step-pos {
-	 left: 94%;
+ .step-slider-container .step-slider input:checked:nth-child(17) ~ .step-pos {
+	 left: calc(100% * 17 / 18);
 }
  .step-slider-container .step-slider .step-pos {
 	 display: block;

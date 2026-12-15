@@ -2,6 +2,5 @@
     color: #ff9020;
 }
 .lost-images-notice button{
-    margin-left: .5rem;
-    cursor: pointer;
+    margin-left: var(--space-2);
 }

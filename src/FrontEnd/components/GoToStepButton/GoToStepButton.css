@@ -1,0 +1,8 @@
+.go-to-step-button{
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-2);
+    vertical-align: middle;
+    color: inherit;
+    line-height: 1;
+}
