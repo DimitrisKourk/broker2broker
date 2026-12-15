@@ -5,6 +5,7 @@ import { valueOptions } from "../../../utils/valueLabels";
 import Select from 'react-select';
 import { selectStyles } from "../../../utils/selectStyles";
 import { useSlidingMenu } from "../../../utils/useSlidingMenu";
+import { isLand } from "../../../utils/propertyTypes";
 import ToggleSwitch from '../../ToggleSwitch/ToggleSwitch';
 import TextInputComponent from '../../TextInputComponent/TextInputComponent';
 import '../StepsStyles/Step6.css';
@@ -42,6 +43,11 @@ const PropertyStepFormStep6 = () => {
     const handleBalconySqmChange=(event)=>{
         context.setProperty({...context.property,balcony_square_meters:event.target.value});
     }
+
+  //land has no building, so none of this step applies; the server stores it blank (LAND_BLANKS in property.service.js)
+  if(isLand(context.property?.property_type)){
+    return <div className='PropertyStepFormStep6 form-fields'><p>{t('propertyForm.notForLand')}</p></div>;
+  }
 
   return (
     <div className='PropertyStepFormStep6 form-fields'>

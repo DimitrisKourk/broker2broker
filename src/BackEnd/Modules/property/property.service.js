@@ -64,10 +64,13 @@ const validateListingType= (propertyData)=>{
     }
 }
 
-//the stored values, mirrored by PROPERTY_TYPES in PropertyStepFormStep2.jsx
-const PROPERTY_TYPES=["Appartment","Monokatoikia","Parking","Storage Unit"];
-//mirrored by src/FrontEnd/utils/propertyTypes.js
-const TYPES_WITHOUT_ROOMS=["Parking","Storage Unit"];
+//the stored values and which fields each type has, mirrored by src/FrontEnd/utils/propertyTypes.js
+const PROPERTY_TYPES=["Appartment","Monokatoikia","Commercial Space","Parking","Storage Unit","Plot","Agricultural Land"];
+//land has no building: no rooms, floor or elevator, and none of Steps 5 and 6 (LAND_BLANKS)
+const LAND_TYPES=["Plot","Agricultural Land"];
+const TYPES_WITHOUT_BEDROOMS=["Commercial Space","Parking","Storage Unit",...LAND_TYPES];
+const TYPES_WITHOUT_BATHROOMS=["Parking","Storage Unit",...LAND_TYPES];
+const TYPES_WITHOUT_ELEVATOR=["Parking",...LAND_TYPES];
 
 const validatePropertyType= (propertyData)=>{
     if(!PROPERTY_TYPES.includes(propertyData.property_type)){
@@ -115,7 +118,7 @@ const FLOOR_MAX=10;         //10 stands for "10 and up"
 
 //square meters are required, in whole meters (sent as a number or as the digits typed);
 //beds, baths, floor and elevator are optional and stored as 0 when left out.
-//Types without rooms get 0 beds and baths whatever was sent, and a parking space 0 elevator too
+//Types without bedrooms, bathrooms or an elevator get 0 for them whatever was sent
 const validateSizeAndRooms= (propertyData)=>{
     const sqmValue=propertyData.square_meters;
     const sqm=typeof sqmValue==="string" && /^\s*\d+\s*$/.test(sqmValue) ? Number(sqmValue) : sqmValue;
@@ -146,13 +149,9 @@ const validateSizeAndRooms= (propertyData)=>{
     }
     fields.elevator=elevator===true || elevator===1 ? 1 : 0;
 
-    if(TYPES_WITHOUT_ROOMS.includes(propertyData.property_type)){
-        fields.beds=0;
-        fields.baths=0;
-    }
-    if(propertyData.property_type==="Parking"){
-        fields.elevator=0;
-    }
+    if(TYPES_WITHOUT_BEDROOMS.includes(propertyData.property_type)) fields.beds=0;
+    if(TYPES_WITHOUT_BATHROOMS.includes(propertyData.property_type)) fields.baths=0;
+    if(TYPES_WITHOUT_ELEVATOR.includes(propertyData.property_type)) fields.elevator=0;
     return {...propertyData,...fields};
 }
 
@@ -271,11 +270,17 @@ const validatePriceAndListing= (propertyData)=>{
     return {...propertyData,price,visibility,description};
 }
 
+//what land stores for the building fields the form hides from it (Step 4's floor, all of Steps 5 and 6).
+//Set before the checks, so a value left over from a type picked earlier can't fail a field the broker can't see
+const LAND_BLANKS={floor:0,heating_type:"",heating_means:"",energy_class:"",construction_date:0,property_state:"",
+    property_orientation:"",parking_space:0,balcony:0,balcony_square_meters:0};
+
 //the checks that don't need the database; resolveLocation then checks the place ids against it
 const validatePropertyData= (propertyData)=>{
     validateListingType(propertyData);
     validatePropertyType(propertyData);
-    return validatePriceAndListing(validateCondition(validateHeatingAndEnergy(validateSizeAndRooms(validateAddressAndOwner(propertyData)))));
+    const data=LAND_TYPES.includes(propertyData.property_type) ? {...propertyData,...LAND_BLANKS} : propertyData;
+    return validatePriceAndListing(validateCondition(validateHeatingAndEnergy(validateSizeAndRooms(validateAddressAndOwner(data)))));
 }
 
 const createProperty= async (payload)=>{

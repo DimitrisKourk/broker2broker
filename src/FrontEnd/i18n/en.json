@@ -339,7 +339,8 @@
         "imagesFailed": "The images couldn't be uploaded.",
         "imageChangesFailed": "The image changes couldn't be saved.",
         "saveFailed": "The property couldn't be saved.",
-        "updateFailed": "The property couldn't be updated."
+        "updateFailed": "The property couldn't be updated.",
+        "notForLand": "These don't apply to plots and agricultural land."
     },
     "counters": {
         "total": "Total Properties: {{count}}",
@@ -373,8 +374,11 @@
         "propertyType": {
             "Appartment": "Apartment",
             "Monokatoikia": "Detached House",
+            "Commercial Space": "Commercial Space",
             "Parking": "Parking",
-            "Storage Unit": "Storage Unit"
+            "Storage Unit": "Storage Unit",
+            "Plot": "Plot",
+            "Agricultural Land": "Agricultural Land"
         },
         "listingType": {
             "rent": "Rent",

@@ -5,7 +5,7 @@ import { UsePropertyStepForm } from "../PropertyStepFormContext/PropertyStepForm
 import "./PropertyDetailsTable.css"
 import { floorLabel } from "../../utils/floors";
 import { parsePrice } from "../../utils/price";
-import { hasRooms } from "../../utils/propertyTypes";
+import { hasBedrooms, hasBathrooms, hasElevator, isLand } from "../../utils/propertyTypes";
 
 const formatEuros=(amount)=>`${amount.toLocaleString('el-GR')} €`;
 
@@ -24,6 +24,9 @@ function PropertyDetailsTable({parent}) {
     const price=parsePrice(context.property?.price);
     const squareMeters=Number(context.property?.square_meters);
     const pricePerSqm=price!==null && squareMeters>0 ? formatEuros(Math.round(price/squareMeters)) : '—';
+    //only the rows the type has (utils/propertyTypes.js); land has none of the building ones
+    const type=context.property.property_type;
+    const building=!isLand(type);
   return (
         <div className="table-wrapper">
             <table className="spec-table">
@@ -40,6 +43,7 @@ function PropertyDetailsTable({parent}) {
                         <td className="spec-feature">{t('property.fields.pricePerSqm')}</td>
                         <td className="spec-value">{pricePerSqm}</td>
                     </tr>
+                    {building && <>
                     <tr>
                         <td className="spec-feature">{t('property.fields.property_state')}</td>
                         <td className="spec-value">{valueLabel('propertyState',context.property.property_state)||t('common.notDefined')}</td>
@@ -48,30 +52,32 @@ function PropertyDetailsTable({parent}) {
                         <td className="spec-feature">{t('property.fields.construction_date')}</td>
                         <td className="spec-value">{context.property.construction_date||t('common.notDefined')}</td>
                     </tr>
+                    </>}
                     <tr>
                         <td className="spec-feature">{t('property.fields.square_meters')}</td>
                         <td className="spec-value">{context.property.square_meters||0} m&#178;</td>
                     </tr>
+                    {building &&
                     <tr>
                         <td className="spec-feature">{t('property.fields.floor')}</td>
                         <td className="spec-value">{floorLabel(context.property.floor)}</td>
-                    </tr>
-                    {/* parking has no elevator, and parking and storage no rooms (Step 4 hides them, the server stores 0) */}
-                    {context.property.property_type!=="Parking" &&
+                    </tr>}
+                    {hasElevator(type) &&
                     <tr>
                         <td className="spec-feature">{t('property.fields.elevator')}</td>
                         <td className="spec-value">{context.property.elevator?t('common.yes'):t('common.no')}</td>
                     </tr>}
-                    {hasRooms(context.property.property_type) && <>
+                    {hasBedrooms(type) &&
                     <tr>
                         <td className="spec-feature">{t('property.fields.beds')}</td>
                         <td className="spec-value">{context.property.beds||0}</td>
-                    </tr>
+                    </tr>}
+                    {hasBathrooms(type) &&
                     <tr>
                         <td className="spec-feature">{t('property.fields.baths')}</td>
                         <td className="spec-value">{context.property.baths||0}</td>
-                    </tr>
-                    </>}
+                    </tr>}
+                    {building && <>
                     <tr>
                         <td className="spec-feature">{t('property.fields.balcony')}</td>
                         <td className="spec-value">{context.property.balcony?t('common.yes'):t('common.no')}</td>
@@ -114,6 +120,7 @@ function PropertyDetailsTable({parent}) {
                         <td className="spec-feature">{t('property.fields.energy_class')}</td>
                         <td className="spec-value">{context.property.energy_class||t('common.notDefined')}</td>
                     </tr>
+                    </>}
                     {("property_owner_name" in context.property )&& context.property.property_owner_name!==""?
                         <tr>
                             <td className="spec-feature">{t('property.fields.property_owner_name')}</td>

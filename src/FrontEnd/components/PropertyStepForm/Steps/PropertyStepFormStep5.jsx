@@ -4,6 +4,7 @@ import { valueOptions } from "../../../utils/valueLabels";
 import Select from 'react-select';
 import { selectStyles } from "../../../utils/selectStyles";
 import { useSlidingMenu } from "../../../utils/useSlidingMenu";
+import { isLand } from "../../../utils/propertyTypes";
 import '../StepsStyles/Step5.css';
 
 //the stored values; the server only accepts these (HEATING_TYPES, HEATING_MEANS, ENERGY_CLASSES in property.service.js)
@@ -28,6 +29,11 @@ const PropertyStepFormStep5 = () => {
     const handleChange=(key)=>(option)=>{
         context.setProperty({...context.property,[key]:option ? option.value : ""});
     }
+
+  //land has no building, so none of this step applies; the server stores it blank (LAND_BLANKS in property.service.js)
+  if(isLand(context.property?.property_type)){
+    return <div className='PropertyStepFormStep5 form-fields'><p>{t('propertyForm.notForLand')}</p></div>;
+  }
 
   return (
     <div className='PropertyStepFormStep5 form-fields'>

@@ -7,7 +7,7 @@ import { useSlidingMenu } from "../../../utils/useSlidingMenu";
 import '../StepsStyles/Step4.css';
 import TextInputComponent from '../../TextInputComponent/TextInputComponent';
 import { floorOptions } from '../../../utils/floors';
-import { hasRooms } from '../../../utils/propertyTypes';
+import { hasBedrooms, hasBathrooms, hasElevator, isLand } from '../../../utils/propertyTypes';
 
 //0-10, where 10 stands for "10 and up"; the range is mirrored by ROOMS_MAX in property.service.js
 const ROOM_OPTIONS=[0,1,2,3,4,5,6,7,8,9,10].map(value=>({value,label:value===10?"10+":String(value)}));
@@ -23,9 +23,10 @@ const PropertyStepFormStep4 = () => {
     const floorMenu=useSlidingMenu();
     const { t } = useTranslation();
     const FLOOR_OPTIONS=floorOptions();
-    //parking and storage have no rooms, and parking no elevator; the server stores 0 for them (utils/propertyTypes.js)
-    const showRooms=hasRooms(context.property?.property_type);
-    const isParking=context.property?.property_type==="Parking";
+    //only the fields the type has; the server stores 0 for the rest (utils/propertyTypes.js)
+    const type=context.property?.property_type;
+    const showBeds=hasBedrooms(type);
+    const showBaths=hasBathrooms(type);
 
     const handleSelectChange=(key)=>(option)=>{
         context.setProperty({...context.property,[key]:option.value});
@@ -41,8 +42,9 @@ const PropertyStepFormStep4 = () => {
     return (
         <div className='PropertyStepFormStep4 form-fields'>
                 <TextInputComponent mode="numeric" label={t('property.fields.square_meters')} inputId="sqm" maxLength={6} value={context.property?.square_meters ?? ""} onChange={handleSqmChange}/>
-                {showRooms &&
+                {(showBeds || showBaths) &&
                 <div className='form-field-pair'>
+                {showBeds &&
                 <div className='form-field'>
                     <label htmlFor="beds">{t('property.fields.beds')}</label>
                     <Select inputId="beds" {...bedsMenu}
@@ -53,8 +55,9 @@ const PropertyStepFormStep4 = () => {
                             styles={selectStyles}
                             menuPortalTarget={document.body}
                     />
-                </div>
+                </div>}
 
+                {showBaths &&
                 <div className='form-field'>
                     <label htmlFor="baths">{t('property.fields.baths')}</label>
                     <Select inputId="baths" {...bathsMenu}
@@ -65,9 +68,10 @@ const PropertyStepFormStep4 = () => {
                             styles={selectStyles}
                             menuPortalTarget={document.body}
                     />
-                </div>
+                </div>}
                 </div>}
 
+                {!isLand(type) &&
                 <div className='form-field'>
                     <label htmlFor="floor">{t('property.fields.floor')}</label>
                     <Select inputId="floor" {...floorMenu}
@@ -78,9 +82,9 @@ const PropertyStepFormStep4 = () => {
                             styles={selectStyles}
                             menuPortalTarget={document.body}
                     />
-                </div>
+                </div>}
 
-                {!isParking &&
+                {hasElevator(type) &&
                 <div>
                     <ToggleSwitch label={t('property.fields.elevator')} isChecked={!!context.property?.elevator} onToggle={handleElevatorChange}/>
                 </div>}

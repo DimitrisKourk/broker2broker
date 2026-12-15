@@ -1,10 +1,8 @@
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
 import { useTranslation } from "react-i18next"
 import { valueLabel } from "../../../utils/valueLabels";
+import { PROPERTY_TYPES } from "../../../utils/propertyTypes";
 import '../StepsStyles/Step2.css'
-
-//the stored values; the server only accepts these (PROPERTY_TYPES in property.service.js)
-const PROPERTY_TYPES=["Appartment","Monokatoikia","Parking","Storage Unit"];
 
 const PropertyStepFormStep2 = () => {
   const context=UsePropertyStepForm();
