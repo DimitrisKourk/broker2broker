@@ -1,0 +1,42 @@
+/* sized to its word, which never breaks; orange when on */
+.toggle-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: max-content;
+    min-height: 44px;
+    padding: var(--space-1) var(--space-3);
+    background-color: var(--color-bg-elevated-2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.toggle-chip:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+}
+.toggle-chip:has(input:checked) {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-contrast);
+}
+.toggle-chip:has(input:checked):hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+}
+.toggle-chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .toggle-chip {
+        transition: none;
+    }
+}

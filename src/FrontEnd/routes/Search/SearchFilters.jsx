@@ -8,6 +8,7 @@ import { floorOptions } from "../../utils/floors";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
 import RangePill from "../../components/RangePill/RangePill";
 import SuggestInput from "../../components/RangePill/SuggestInput";
+import ToggleChip from "../../components/ToggleChip/ToggleChip";
 import { PRESETS, RANGES, rangeSummary, readRange } from "../../components/RangePill/ranges";
 import { PROPERTY_STATES, ENERGY_CLASSES, BEDS, AMENITIES, TYPING_DELAY_MS, YEAR_MIN, YEAR_MAX, YEAR_PRESETS, parseWhole, selectStyles } from "./filterParams";
 
@@ -119,14 +120,11 @@ function AmenityFilter({param,params,update}) {
     const { t } = useTranslation();
     const [checked,setChecked]=usePendingValue(params.get(param)==="1");
     return (
-        <label className="search-filter-check">
-            <input type="checkbox" checked={checked}
-                onChange={(event)=>{
-                    setChecked(event.target.checked);
-                    update({[param]:event.target.checked ? "1" : null});
-                }}/>
-            {t(`search.filters.${param}`)}
-        </label>
+        <ToggleChip label={t(`search.filters.${param}`)} isChecked={checked}
+            onToggle={(event)=>{
+                setChecked(event.target.checked);
+                update({[param]:event.target.checked ? "1" : null});
+            }}/>
     )
 }
 
