@@ -1,0 +1,25 @@
+/* a property without photos: its type icon, large, on a plain panel the size of the photo it replaces.
+   the panel is a size container so the icon can scale to about a third of its shorter side */
+.property-no-photo{
+    container-type: size;
+    display: grid;
+    place-items: center;
+    background-color: var(--color-bg-elevated-2);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+}
+.property-no-photo-icon{
+    width: 35cqmin;
+    height: 35cqmin;
+}
+/* on the cards the panel also carries .property-card-img, whose display: block can load after this file
+   (the details slider pulls this file in first) and undo the centring, so it's restated at higher specificity.
+   the icon fills the photo's space, short of a thin margin */
+.property-card-img.property-no-photo{
+    display: grid;
+    place-items: center;
+}
+.property-card-img.property-no-photo .property-no-photo-icon{
+    width: 90cqmin;
+    height: 90cqmin;
+}

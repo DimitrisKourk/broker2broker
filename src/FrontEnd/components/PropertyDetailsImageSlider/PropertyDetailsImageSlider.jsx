@@ -2,6 +2,8 @@ import './PropertyDetailsImageSlider.css'
 import { useTranslation } from 'react-i18next';
 import Slider from "react-slick";
 import { UsePropertyDetails } from '../PropertyDetailsContext/PropertyDetailsContext';
+import PropertyNoPhoto from '../PropertyNoPhoto/PropertyNoPhoto';
+import { hasPhotos } from '../../utils/propertyImages';
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { useState,useEffect,useRef } from 'react';
@@ -21,6 +23,16 @@ function PropertyDetailsImageSlider() {
         setNav1(sliderRef1);
         setNav2(sliderRef2);
     }, []);
+
+    //nothing to slide through: the type's icon in place of the photos (until the property loads, neither shows)
+    if(!context.property.property_id) return <div className="slider-container"/>;
+    if(!hasPhotos(context.property)){
+        return (
+            <div className="slider-container">
+                <PropertyNoPhoto type={context.property.property_type} className='slider-no-photo'/>
+            </div>
+        );
+    }
 
     return (
     <div className="slider-container">

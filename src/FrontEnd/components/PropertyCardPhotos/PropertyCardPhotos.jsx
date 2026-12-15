@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiFetch } from '../../utils/apiClient';
+import PropertyNoPhoto from '../PropertyNoPhoto/PropertyNoPhoto';
+import { hasPhotos } from '../../utils/propertyImages';
 import './PropertyCardPhotos.css';
 
 const imageAPI=import.meta.env.VITE_IMAGE_API_URL;
@@ -71,7 +73,9 @@ function PropertyCardPhotos({property, children}) {
     return (
         <div className='property-card-media' aria-busy={loading}
             {...(stepping && {onTouchStart, onTouchEnd})}>
-            <img className='property-card-img' src={src} alt={stepping ? t('property.photoAlt', {n: index+1}) : t('property.imageAlt')} />
+            {hasPhotos(property)
+                ? <img className='property-card-img' src={src} alt={stepping ? t('property.photoAlt', {n: index+1}) : t('property.imageAlt')} />
+                : <PropertyNoPhoto type={property.property_type} className='property-card-img'/>}
             {children}
             {stepping && <>
                 <button type='button' className='property-card-photo-step property-card-photo-step--prev'

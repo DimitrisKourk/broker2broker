@@ -19,3 +19,9 @@
     object-fit: cover;
     border-radius: var(--radius-md);
 }
+/* a property without photos: one panel where the main photo would be */
+.slider-no-photo{
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-md);
+}

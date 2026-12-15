@@ -6,6 +6,15 @@ const IMAGE_TYPES=['image/jpeg','image/png','image/webp','image/gif'];
 const IMAGE_MAX_MB=50;
 const IMAGE_MAX_COUNT=10;
 
+//what properties.hero_image holds while a property has no images (DEFAULT_HERO_IMAGE in property.repository.js)
+const DEFAULT_HERO_IMAGE='/property-default.png';
+
+//does the property have photos of its own (else components/PropertyNoPhoto stands in for them)?
+//lists carry image_count; the details query doesn't, so the default cover stands in for "no photos" there
+const hasPhotos=(property)=>property.image_count!==undefined
+    ? property.image_count>0
+    : !!property.hero_image && property.hero_image!==DEFAULT_HERO_IMAGE;
+
 //names alone repeat across folders (IMG_0001.jpg), so size and modified time are compared too
 const sameFile=(a,b)=>a.name===b.name && a.size===b.size && a.lastModified===b.lastModified;
 
@@ -39,4 +48,4 @@ const filterNewImages=(picked,files)=>{
     return {accepted,skipped};
 }
 
-export {IMAGE_TYPES,IMAGE_MAX_MB,IMAGE_MAX_COUNT,filterNewImages};
+export {IMAGE_TYPES,IMAGE_MAX_MB,IMAGE_MAX_COUNT,filterNewImages,hasPhotos};

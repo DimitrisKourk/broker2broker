@@ -11,6 +11,8 @@ import FavouritePropertyButton from '../FavouritePropertyButton/FavouritePropert
 import PropertyCardPhotos from '../PropertyCardPhotos/PropertyCardPhotos';
 import { floorLabel } from '../../utils/floors';
 import PropertyTypeIcon from '../PropertyTypeIcon/PropertyTypeIcon';
+import PropertyNoPhoto from '../PropertyNoPhoto/PropertyNoPhoto';
+import { hasPhotos } from '../../utils/propertyImages';
 import { hasBedrooms, hasBathrooms, hasElevator, isLand } from '../../utils/propertyTypes';
 import { formatDate } from '../../utils/formatDate';
 
@@ -52,7 +54,9 @@ function PropertyCard({property, layout='grid'}) {
         ? <PropertyCardPhotos property={property}>{visibilityBadge}</PropertyCardPhotos>
         : (
         <div className='property-card-media'>
-            <img className='property-card-img' src={heroImageRef} alt={t('property.imageAlt')} />
+            {hasPhotos(property)
+                ? <img className='property-card-img' src={heroImageRef} alt={t('property.imageAlt')} />
+                : <PropertyNoPhoto type={property.property_type} className='property-card-img'/>}
             {visibilityBadge}
         </div>
     );

@@ -459,6 +459,7 @@
         "floorTitle": "Floor: {{floor}}",
         "perMonth": "/month",
         "imageAlt": "Property photo",
+        "noPhotos": "No photos",
         "photoAlt": "Property photo {{n}}",
         "thumbAlt": "Property photo {{n}} thumbnail",
         "found_one": "Found {{count}} Property",
