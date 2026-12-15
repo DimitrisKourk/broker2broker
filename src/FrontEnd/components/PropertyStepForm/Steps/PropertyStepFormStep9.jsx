@@ -33,15 +33,9 @@ const PropertyStepFormStep9 = ({type}) => {
     ].filter(Boolean);
 
     //what the specs table doesn't cover, so the whole submission can be checked here
-    const place=[property.neighborhood,property.city].filter(Boolean).join(", ");
+    //the municipality tells apart the many same-named settlements, as in Step 3's picker
+    const place=[property.neighborhood,property.city,property.municipality && `Δ. ${property.municipality}`].filter(Boolean).join(", ");
     const visibility=property.visibility || "Private";
-    const newImages=context.imageNumber;
-    const currentImages=context.images.length-newImages;
-    const removedImages=context.removedImageCount;
-    const images=[
-        [currentImages>0 && t('propertyForm.currentImages', {count: currentImages}), newImages>0 && t('propertyForm.newImages', {count: newImages})].filter(Boolean).join(" + ") || t('common.none'),
-        removedImages>0 && t('propertyForm.imagesToDelete', {count: removedImages}),
-    ].filter(Boolean).join(", ");
 
   return (
     <div className="PropertyStepFormStep9">
@@ -81,8 +75,6 @@ const PropertyStepFormStep9 = ({type}) => {
             <dt>{t('property.fields.property_address')}</dt><dd>{property.property_address?.trim() || t('common.notDefined')}</dd>
             <dt>{t('property.fields.visibility')}</dt>
             <dd>{valueLabel("visibility",visibility)}</dd>
-            <dt>{t('property.fields.files')}</dt><dd>{images}</dd>
-            <dt className="listing-summary-description-term">{t('property.fields.description')}</dt><dd className="listing-summary-description">{property.description?.trim() || t('common.none')}</dd>
         </dl>
         <PropertyDetailsTable parent="stepForm"/>
         <LostImagesNotice/>

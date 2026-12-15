@@ -19,14 +19,6 @@
     margin: 0;
     overflow-wrap: anywhere;
 }
-.PropertyStepFormStep9 .listing-summary-description{
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
-    white-space: pre-line;
-}
 /* what's missing, on one line that wraps: "Missing: [field ↰] [field ↰] …" */
 .PropertyStepFormStep9 .PropertyStepFormStep9-missing{
     display: flex;
@@ -100,17 +92,11 @@
     max-width: none;
     container-type: inline-size;
 }
-/* two columns: the summary's pairs side by side (the description on its own row, it can run long), and the specs
+/* two columns: the summary's pairs side by side, and the specs
    table's rows two to a line, read left to right. Rows are striped a line at a time instead of every other row */
 @container (min-width: 40rem){
     .PropertyStepFormStep9 .listing-summary{
         grid-template-columns: max-content 1fr max-content 1fr;
-    }
-    .PropertyStepFormStep9 .listing-summary-description-term{
-        grid-column: 1;
-    }
-    .PropertyStepFormStep9 .listing-summary-description{
-        grid-column: 2 / -1;
     }
     .PropertyStepFormStep9 .table-wrapper{
         width: 100%;

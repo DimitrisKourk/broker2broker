@@ -27,6 +27,14 @@ function PropertyDetailsTable({parent}) {
     //only the rows the type has (utils/propertyTypes.js); land has none of the building ones
     const type=context.property.property_type;
     const building=!isLand(type);
+    //the step form's overview shows every row the type has, with "not defined" for what was skipped, so the broker
+    //can check the whole listing; the details page leaves the optional empty ones out.
+    //A new property starts as {}, so a skipped field is still unset there, unlike a real 0 (ground floor, no rooms)
+    const review=parent==="stepForm";
+    const isUnset=(value)=>value===undefined || value===null || value==="";
+    const notDefined=t('common.notDefined');
+    const count=(value)=>review && isUnset(value) ? notDefined : value||0;
+    const perMonth=context.property.rental ? t('property.perMonth') : "";
   return (
         <div className="table-wrapper">
             <table className="spec-table">
@@ -37,30 +45,30 @@ function PropertyDetailsTable({parent}) {
                     </tr>
                     <tr>
                         <td className="spec-feature">{t('property.fields.price')}</td>
-                        <td className="spec-value">{price!==null ? formatEuros(price) : t('common.notDefined')}</td>
+                        <td className="spec-value">{price!==null ? `${formatEuros(price)}${perMonth}` : notDefined}</td>
                     </tr>
                     <tr>
                         <td className="spec-feature">{t('property.fields.pricePerSqm')}</td>
-                        <td className="spec-value">{pricePerSqm}</td>
+                        <td className="spec-value">{pricePerSqm}{pricePerSqm!=='—' && perMonth}</td>
                     </tr>
                     {building && <>
                     <tr>
                         <td className="spec-feature">{t('property.fields.property_state')}</td>
-                        <td className="spec-value">{valueLabel('propertyState',context.property.property_state)||t('common.notDefined')}</td>
+                        <td className="spec-value">{valueLabel('propertyState',context.property.property_state)||notDefined}</td>
                     </tr>
                     <tr>
                         <td className="spec-feature">{t('property.fields.construction_date')}</td>
-                        <td className="spec-value">{context.property.construction_date||t('common.notDefined')}</td>
+                        <td className="spec-value">{context.property.construction_date||notDefined}</td>
                     </tr>
                     </>}
                     <tr>
                         <td className="spec-feature">{t('property.fields.square_meters')}</td>
-                        <td className="spec-value">{context.property.square_meters||0} m&#178;</td>
+                        <td className="spec-value">{review && !(squareMeters>0) ? notDefined : <>{context.property.square_meters||0} m&#178;</>}</td>
                     </tr>
                     {building &&
                     <tr>
                         <td className="spec-feature">{t('property.fields.floor')}</td>
-                        <td className="spec-value">{floorLabel(context.property.floor)}</td>
+                        <td className="spec-value">{review && isUnset(context.property.floor) ? notDefined : floorLabel(context.property.floor)}</td>
                     </tr>}
                     {hasElevator(type) &&
                     <tr>
@@ -70,12 +78,12 @@ function PropertyDetailsTable({parent}) {
                     {hasBedrooms(type) &&
                     <tr>
                         <td className="spec-feature">{t('property.fields.beds')}</td>
-                        <td className="spec-value">{context.property.beds||0}</td>
+                        <td className="spec-value">{count(context.property.beds)}</td>
                     </tr>}
                     {hasBathrooms(type) &&
                     <tr>
                         <td className="spec-feature">{t('property.fields.baths')}</td>
-                        <td className="spec-value">{context.property.baths||0}</td>
+                        <td className="spec-value">{count(context.property.baths)}</td>
                     </tr>}
                     {building && <>
                     <tr>
@@ -91,47 +99,47 @@ function PropertyDetailsTable({parent}) {
                     }
                     <tr>
                         <td className="spec-feature">{t('property.fields.parking_space')}</td>
-                        <td className="spec-value">{context.property.parking_space||0}</td>
+                        <td className="spec-value">{count(context.property.parking_space)}</td>
                     </tr>
-                    {context.property?.property_orientation?
+                    {context.property?.property_orientation || review?
                         <tr>
                             <td className="spec-feature">{t('property.fields.property_orientation')}</td>
-                            <td className="spec-value">{valueLabel('orientation',context.property.property_orientation)||t('common.notDefined')}</td>
+                            <td className="spec-value">{valueLabel('orientation',context.property.property_orientation)||notDefined}</td>
                         </tr>
                         :null
                     }
                     
-                    {context.property?.heating_type ?
+                    {context.property?.heating_type || review ?
                         <tr>
                             <td className="spec-feature">{t('property.fields.heating_type')}</td>
-                            <td className="spec-value">{valueLabel('heatingType',context.property.heating_type)}</td>
+                            <td className="spec-value">{valueLabel('heatingType',context.property.heating_type)||notDefined}</td>
                         </tr>
                         :null
                     }
                     {/* a means can be picked without a type (Step 5), so it shows whenever it's set */}
-                    {context.property?.heating_means && context.property.heating_type!=="No Heating"?
+                    {(context.property?.heating_means || review) && context.property.heating_type!=="No Heating"?
                         <tr>
                             <td className="spec-feature">{t('property.fields.heating_means')}</td>
-                            <td className="spec-value">{valueLabel('heatingMeans',context.property.heating_means)||t('common.notDefined')}</td>
+                            <td className="spec-value">{valueLabel('heatingMeans',context.property.heating_means)||notDefined}</td>
                         </tr>
                         :null
                     }
                     <tr>
                         <td className="spec-feature">{t('property.fields.energy_class')}</td>
-                        <td className="spec-value">{context.property.energy_class||t('common.notDefined')}</td>
+                        <td className="spec-value">{context.property.energy_class||notDefined}</td>
                     </tr>
                     </>}
-                    {("property_owner_name" in context.property )&& context.property.property_owner_name!==""?
+                    {context.property.property_owner_name?.trim() || review ?
                         <tr>
                             <td className="spec-feature">{t('property.fields.property_owner_name')}</td>
-                            <td className="spec-value">{context.property.property_owner_name}</td>
+                            <td className="spec-value">{context.property.property_owner_name?.trim() || notDefined}</td>
                         </tr>
                         :null
                     }
-                    {("property_owner_phone" in context.property) && context.property.property_owner_phone!==""?
+                    {context.property.property_owner_phone?.trim() || review ?
                         <tr>
                             <td className="spec-feature">{t('property.fields.property_owner_phone')}</td>
-                            <td className="spec-value">{context.property.property_owner_phone}</td>
+                            <td className="spec-value">{context.property.property_owner_phone?.trim() || notDefined}</td>
                         </tr>
                         :null
                     }
