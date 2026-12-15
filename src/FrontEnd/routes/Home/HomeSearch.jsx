@@ -8,6 +8,7 @@ import { PRESETS, RANGES, rangeSummary, readRange } from "../../components/Range
 import { valueOptions } from "../../utils/valueLabels";
 import { useSlidingMenu } from "../../utils/useSlidingMenu";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
+import { PropertyTypeOptionLabel } from "../../components/PropertyTypeIcon/PropertyTypeIcon";
 import { placeParam } from "../Search/filterParams";
 import { selectStyles } from "../../utils/selectStyles";
 
@@ -63,7 +64,8 @@ function HomeSearch() {
                 <div className="home-search-type">
                     <label htmlFor="home-search-type" className="visually-hidden">{t('search.filters.type')}</label>
                     <Select inputId="home-search-type" isMulti styles={selectStyles} menuPortalTarget={document.body}
-                        options={typeOptions} placeholder={t('search.filters.type')}
+                        options={typeOptions} formatOptionLabel={(option,{context})=><PropertyTypeOptionLabel option={option} context={context}/>}
+                    placeholder={t('search.filters.type')}
                         {...typeMenu}
                         value={typeOptions.filter(option=>types.includes(option.value))}
                         onChange={(picked)=>setTypes(picked.map(option=>option.value))}

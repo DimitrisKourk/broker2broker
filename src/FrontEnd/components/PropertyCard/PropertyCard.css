@@ -71,6 +71,9 @@
 /* the type is short and always shown in full; the location truncates instead */
 .property-card-location .property-card-type{
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
     color: var(--color-text);
     font-weight: 600;
 }

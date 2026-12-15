@@ -2,6 +2,7 @@ import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFor
 import { useTranslation } from "react-i18next"
 import { valueLabel } from "../../../utils/valueLabels";
 import { PROPERTY_TYPES } from "../../../utils/propertyTypes";
+import PropertyTypeIcon from "../../PropertyTypeIcon/PropertyTypeIcon";
 import '../StepsStyles/Step2.css'
 
 const PropertyStepFormStep2 = () => {
@@ -21,6 +22,7 @@ const PropertyStepFormStep2 = () => {
                     onChange={()=>context.setProperty({...context.property,property_type:propertyType})}
                     />
                 <div>
+                    <PropertyTypeIcon type={propertyType} size={44}/>
                     <h3>{valueLabel("propertyType",propertyType)}</h3>
                 </div>
             </label>

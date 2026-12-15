@@ -6,6 +6,7 @@ import { useSlidingMenu } from "../../utils/useSlidingMenu";
 import { usePendingValue } from "../../utils/usePendingValue";
 import { floorOptions } from "../../utils/floors";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
+import { PropertyTypeOptionLabel } from "../../components/PropertyTypeIcon/PropertyTypeIcon";
 import RangePill from "../../components/RangePill/RangePill";
 import SuggestInput from "../../components/RangePill/SuggestInput";
 import ToggleChip from "../../components/ToggleChip/ToggleChip";
@@ -146,7 +147,8 @@ function SearchFilters({params,update,onClear,hasFilters}) {
             <div className="search-filter">
                 <label htmlFor="filter-type">{t('search.filters.type')}</label>
                 <Select inputId="filter-type" isMulti styles={selectStyles} menuPortalTarget={document.body}
-                    options={typeOptions} placeholder={t('search.filters.anyType')}
+                    options={typeOptions} formatOptionLabel={(option,{context})=><PropertyTypeOptionLabel option={option} context={context}/>}
+                    placeholder={t('search.filters.anyType')}
                     value={typeOptions.filter(option=>pickedTypes.includes(option.value))}
                     onChange={(picked)=>{
                         const types=picked.map(option=>option.value);

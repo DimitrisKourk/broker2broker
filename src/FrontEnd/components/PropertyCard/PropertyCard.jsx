@@ -10,6 +10,7 @@ import PropertyCardUploaderIcon from '../PropertyCardUploaderIcon/PropertyCardUp
 import FavouritePropertyButton from '../FavouritePropertyButton/FavouritePropertyButton';
 import PropertyCardPhotos from '../PropertyCardPhotos/PropertyCardPhotos';
 import { floorLabel } from '../../utils/floors';
+import PropertyTypeIcon from '../PropertyTypeIcon/PropertyTypeIcon';
 import { hasBedrooms, hasBathrooms, hasElevator, isLand } from '../../utils/propertyTypes';
 import { formatDate } from '../../utils/formatDate';
 
@@ -87,7 +88,7 @@ function PropertyCard({property, layout='grid'}) {
     );
     const locationLine=(
         <div className='property-card-location' title={location}>
-            {!wide && typeLabel && <span className='property-card-type'>{typeLabel}</span>}
+            {!wide && typeLabel && <span className='property-card-type'><PropertyTypeIcon type={property.property_type} size={16} plain/>{typeLabel}</span>}
             <svg xmlns="http://www.w3.org/2000/svg" width="12.375" height="18" fill="white" viewBox='2.5 0 11 16'><path d="M8 0a5.5 5.5 0 0 0-5.5 5.5C2.5 9.6 8 16 8 16s5.5-6.4 5.5-10.5A5.5 5.5 0 0 0 8 0zm0 8a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
             <span>{location || '—'}</span>
         </div>
@@ -124,7 +125,7 @@ function PropertyCard({property, layout='grid'}) {
                     <header className='property-card-header'>
                         <div className='property-card-headline'>
                             <p className='property-card-eyebrow'>
-                                {typeLabel && <span className='property-card-type'>{typeLabel}</span>}
+                                {typeLabel && <span className='property-card-type'><PropertyTypeIcon type={property.property_type} size={18} plain/>{typeLabel}</span>}
                                 <span className='property-card-listing-type'>{listingLabel}</span>
                             </p>
                             {price}
