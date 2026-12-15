@@ -2,52 +2,20 @@ import OsmCredit from "../../OsmCredit/OsmCredit";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next"
 import Select from 'react-select';
+import { formSelectStyles } from "../../../utils/selectStyles";
+import { useSlidingMenu } from "../../../utils/useSlidingMenu";
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
 import TextInputComponent from "../../TextInputComponent/TextInputComponent"
 import LocationPicker from "../../LocationPicker/LocationPicker"
 import { apiFetch } from "../../../utils/apiClient";
 import "../StepsStyles/Step3.css"
 
-//same look as the Step 4 selects
-const customStyles = {
-    container: provided => ({
-    ...provided,
-    width:"100%",
-  }),
-    //the menu is portaled to body so the text inputs (z-index 100) can never cover it
-    menuPortal: provided => ({...provided, zIndex: 1000}),
-    control: (provided,state)=>({
-        ...provided,
-        backgroundColor:"none",
-        color:"white",
-        borderColor: state.isFocused?'#f67d00':"white",
-        boxShadow: state.isFocused?'0 0 0 1px #f67d00':'0 0 0 1px white',
-        "&:hover":{
-                borderColor: '#f67d00',
-                boxShadow:'0 0 0 1px #f67d00'
-        },
-    }),
-    singleValue:(provided,state) => ({
-      ...provided,
-      color: state.isDisabled?'#ccc':'white',
-    }),
-    input:(provided) => ({
-      ...provided,
-      color: 'white',
-    }),
-    option: (provided,state) => ({
-      ...provided,
-      backgroundColor: state.isSelected?'#f67d00':"white",
-      color:state.isSelected?'white':'black',
-      "&:hover":{
-              backgroundColor: '#ff9020ff',
-              color:' #ffffffff'
-      },
-  }),
-  }
+//the search filters' look, sized for this step
+const customStyles=formSelectStyles({width:"100%"});
 
 const PropertyStepFormStep3 = () => {
     const context=UsePropertyStepForm();
+    const neighbourhoodMenu=useSlidingMenu();
     const { t } = useTranslation();
     const [neighbourhoods,setNeighbourhoods]=useState([]);
     const [loadingNeighbourhoods,setLoadingNeighbourhoods]=useState(false);
@@ -147,7 +115,7 @@ const PropertyStepFormStep3 = () => {
             <p className="PropertyStepFormStep3-current-location">{currentLocation || t('propertyForm.noLocation')}</p>
             <div className="PropertyStepFormStep3-neighbourhood">
                 <label htmlFor="neighbourhood">{t('property.fields.neighbourhood_id')}:</label>
-                <Select inputId="neighbourhood"
+                <Select inputId="neighbourhood" {...neighbourhoodMenu}
                         options={neighbourhoodOptions}
                         value={neighbourhoodValue}
                         placeholder={neighbourhoodPlaceholder}

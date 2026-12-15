@@ -10,7 +10,8 @@ import RangePill from "../../components/RangePill/RangePill";
 import SuggestInput from "../../components/RangePill/SuggestInput";
 import ToggleChip from "../../components/ToggleChip/ToggleChip";
 import { PRESETS, RANGES, rangeSummary, readRange } from "../../components/RangePill/ranges";
-import { PROPERTY_STATES, ENERGY_CLASSES, BEDS, AMENITIES, TYPING_DELAY_MS, YEAR_MIN, YEAR_MAX, YEAR_PRESETS, parseWhole, selectStyles } from "./filterParams";
+import { PROPERTY_STATES, ENERGY_CLASSES, BEDS, AMENITIES, TYPING_DELAY_MS, YEAR_MIN, YEAR_MAX, YEAR_PRESETS, parseWhole } from "./filterParams";
+import { selectStyles } from "../../utils/selectStyles";
 
 //the year a property was built in or after: a typed year, or one of the suggested decades. The URL follows the
 //typing once it pauses (a picked suggestion included); a year the server would refuse shows an error and isn't sent

@@ -2,41 +2,11 @@ import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFor
 import { useTranslation } from "react-i18next"
 import { valueOptions } from "../../../utils/valueLabels";
 import Select from 'react-select';
+import { formSelectStyles } from "../../../utils/selectStyles";
+import { useSlidingMenu } from "../../../utils/useSlidingMenu";
 import '../StepsStyles/Step5.css';
-const customStyles = {
-    container: provided => ({
-    ...provided,
-    width:"50%",
-    marginLeft: "1em"
-
-  }),
-    //the menu is portaled to body so the text inputs (z-index 100) can never cover it
-    menuPortal: provided => ({...provided, zIndex: 1000}),
-    control: (provided,state)=>({
-        ...provided,
-        backgroundColor:"none",
-        color:"white",
-        borderColor: state.isFocused?'#f67d00':"white",
-        boxShadow: state.isFocused?'0 0 0 1px #f67d00':'0 0 0 1px white',
-        "&:hover":{
-                borderColor: '#f67d00',
-                boxShadow:'0 0 0 1px #f67d00'
-        },
-    }),
-    singleValue:(provided) => ({
-      ...provided,
-      color: 'white',
-    }),
-    option: (provided,state) => ({
-      ...provided,
-      backgroundColor: state.isSelected?'#f67d00':"white",
-      color:state.isSelected?'white':'black',
-      "&:hover":{
-              backgroundColor: '#ff9020ff',
-              color:' #ffffffff'
-      },
-  }),
-  }
+//the search filters' look, sized for this step
+const customStyles=formSelectStyles({width:"50%",marginLeft:"1em"});
 
 //the stored values; the server only accepts these (HEATING_TYPES, HEATING_MEANS, ENERGY_CLASSES in property.service.js)
 const HEATING_TYPES=["Central Heating","Independant Heating","No Heating"];
@@ -48,6 +18,9 @@ const pickedOption=(options,value)=>options.find(option=>option.value===value) ?
 
 const PropertyStepFormStep5 = () => {
     const context=UsePropertyStepForm();
+    const heatingTypeMenu=useSlidingMenu();
+    const heatingMeansMenu=useSlidingMenu();
+    const energyClassMenu=useSlidingMenu();
     const { t } = useTranslation();
     //labels follow the current language, so the options are built on each render
     const heatingTypeOptions=valueOptions("heatingType",HEATING_TYPES);
@@ -63,7 +36,7 @@ const PropertyStepFormStep5 = () => {
         <div className='formSelectContainer'>
             <label htmlFor="heatingType">{t('property.fields.heating_type')}:</label>
             <Select
-                inputId="heatingType"
+                inputId="heatingType" {...heatingTypeMenu}
                 styles={customStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(heatingTypeOptions,context.property?.heating_type)}
@@ -76,7 +49,7 @@ const PropertyStepFormStep5 = () => {
         <div className='formSelectContainer'>
             <label htmlFor="heatingMeans">{t('property.fields.heating_means')}:</label>
             <Select
-                inputId="heatingMeans"
+                inputId="heatingMeans" {...heatingMeansMenu}
                 styles={customStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(heatingMeansOptions,context.property?.heating_means)}
@@ -89,7 +62,7 @@ const PropertyStepFormStep5 = () => {
         <div className='formSelectContainer'>
             <label htmlFor="energyClass">{t('property.fields.energy_class')}:</label>
             <Select
-                inputId="energyClass"
+                inputId="energyClass" {...energyClassMenu}
                 styles={customStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(energyClassOptions,context.property?.energy_class)}

@@ -60,7 +60,7 @@ const  PropertyStepForm=({type,propertyId})=> {
         {context?.step===7 && <PropertyStepFormStep7/>}
         {context?.step===8 && <PropertyStepFormStep8/>}
         {context?.step===9 && <PropertyStepFormStep9 type={type}/>}
-        {context?.step===10 && <div><h2>{t('propertyForm.submitted')}</h2></div>}
+        {context?.step===10 && <div className='property-form-submitted'><h2>{t('propertyForm.submitted')}</h2></div>}
         <div className='upload-property-form-button'>
           {(context?.step!==9 && context?.step!==10) ? <div onClick={()=>context.nextStep()}><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16"><path fillRule="evenodd" d="M6.776 1.553a.5.5 0 0 1 .671.223l3 6a.5.5 0 0 1 0 .448l-3 6a.5.5 0 1 1-.894-.448L9.44 8 6.553 2.224a.5.5 0 0 1 .223-.671"/></svg></div>: null}
         </div>

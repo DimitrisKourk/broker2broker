@@ -192,21 +192,25 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
-.location-picker-multiple .location-picker-list {
+/* the search bar's list look, also used by the property form's underlined picker */
+.location-picker-multiple .location-picker-list,
+.location-picker:not(.location-picker-plain) .location-picker-list {
   top: calc(100% + var(--space-1));
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background-color: var(--color-bg-elevated);
   box-shadow: var(--shadow-raised);
 }
-.location-picker-multiple .location-picker-list li {
+.location-picker-multiple .location-picker-list li,
+.location-picker:not(.location-picker-plain) .location-picker-list li {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: var(--space-3);
   color: var(--color-text);
 }
-.location-picker-multiple .location-picker-list li.location-picker-status {
+.location-picker-multiple .location-picker-list li.location-picker-status,
+.location-picker:not(.location-picker-plain) .location-picker-list li.location-picker-status {
   color: var(--color-text-muted);
 }
 .location-picker-level {

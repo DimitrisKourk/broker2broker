@@ -23,7 +23,12 @@
     }
 
 
+    /* full width and centred, so the input's 50% is half the step (like Step 6's year field),
+       not half of a wrapper shrunk to its content */
     .text-input-wrapper{
+        width: 100%;
+        display: flex;
+        justify-content: center;
         margin-bottom: .5em;
     }
 }

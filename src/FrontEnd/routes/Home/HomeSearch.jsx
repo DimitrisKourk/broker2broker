@@ -8,7 +8,8 @@ import { PRESETS, RANGES, rangeSummary, readRange } from "../../components/Range
 import { valueOptions } from "../../utils/valueLabels";
 import { useSlidingMenu } from "../../utils/useSlidingMenu";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
-import { placeParam, selectStyles } from "../Search/filterParams";
+import { placeParam } from "../Search/filterParams";
+import { selectStyles } from "../../utils/selectStyles";
 
 //the /home search: nothing is searched until Search (or Enter), which opens /search with the same URL parameters
 //the /search page reads, so its bar, sidebar and chips pick everything up

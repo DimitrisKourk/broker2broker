@@ -3,45 +3,15 @@ import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFor
 import { useTranslation } from "react-i18next"
 import { valueOptions } from "../../../utils/valueLabels";
 import Select from 'react-select';
+import { formSelectStyles } from "../../../utils/selectStyles";
+import { useSlidingMenu } from "../../../utils/useSlidingMenu";
 import ToggleSwitch from '../../ToggleSwitch/ToggleSwitch';
 import TextInputComponent from '../../TextInputComponent/TextInputComponent';
 import '../StepsStyles/Step6.css';
 
 
-const customStyles = {
-    container: provided => ({
-    ...provided,
-    width:"50%",
-    marginLeft: "1em"
-
-  }),
-    //the menu is portaled to body so the text inputs (z-index 100) can never cover it
-    menuPortal: provided => ({...provided, zIndex: 1000}),
-    control: (provided,state)=>({
-        ...provided,
-        backgroundColor:"none",
-        color:"white",
-        borderColor: state.isFocused?'#f67d00':"white",
-        boxShadow: state.isFocused?'0 0 0 1px #f67d00':'0 0 0 1px white',
-        "&:hover":{
-                borderColor: '#f67d00',
-                boxShadow:'0 0 0 1px #f67d00'
-        },
-    }),
-    singleValue:(provided) => ({
-      ...provided,
-      color: 'white',
-    }),
-    option: (provided,state) => ({
-      ...provided,
-      backgroundColor: state.isSelected?'#f67d00':"white",
-      color:state.isSelected?'white':'black',
-      "&:hover":{
-              backgroundColor: '#ff9020ff',
-              color:' #ffffffff'
-      },
-  }),
-  }
+//the search filters' look, sized for this step
+const customStyles=formSelectStyles({width:"50%",marginLeft:"1em"});
 
 //the stored values; the server only accepts these (PROPERTY_STATES, ORIENTATIONS, PARKING_MAX in property.service.js)
 const PROPERTY_STATES=["Renovated","Partially Renovated","Needs Renovation"];
@@ -53,6 +23,9 @@ const pickedOption=(options,value)=>options.find(option=>option.value===value) ?
 
 const PropertyStepFormStep6 = () => {
     const context=UsePropertyStepForm();
+    const propertyStateMenu=useSlidingMenu();
+    const parkingSpacesMenu=useSlidingMenu();
+    const orientationMenu=useSlidingMenu();
     const { t } = useTranslation();
     //labels follow the current language, so the options are built on each render
     const propertyStateOptions=valueOptions("propertyState",PROPERTY_STATES);
@@ -79,7 +52,7 @@ const PropertyStepFormStep6 = () => {
         <div className='formSelectContainer'>
             <label htmlFor="propertyState">{t('property.fields.property_state')}:</label>
             <Select
-                inputId="propertyState"
+                inputId="propertyState" {...propertyStateMenu}
                 styles={customStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(propertyStateOptions,context.property?.property_state)}
@@ -93,7 +66,7 @@ const PropertyStepFormStep6 = () => {
         <div className='formSelectContainer'>
             <label htmlFor="parkingSpaces">{t('property.fields.parking_space')}:</label>
             <Select
-                inputId="parkingSpaces"
+                inputId="parkingSpaces" {...parkingSpacesMenu}
                 styles={customStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(parkingOptions,context.property?.parking_space)}
@@ -107,7 +80,7 @@ const PropertyStepFormStep6 = () => {
         <div className='formSelectContainer'>
             <label htmlFor="orientation">{t('property.fields.property_orientation')}:</label>
             <Select
-                inputId="orientation"
+                inputId="orientation" {...orientationMenu}
                 styles={customStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(orientationOptions,context.property?.property_orientation)}

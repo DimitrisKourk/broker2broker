@@ -5,40 +5,10 @@ import TextInputComponent from "../../TextInputComponent/TextInputComponent";
 import { parsePrice } from "../../../utils/price";
 import '../StepsStyles/Step8.css';
 import Select from "react-select";
-const customStyles = {
-    container: provided => ({
-    ...provided,
-    width:"50%",
-    marginLeft: "1em"
-
-  }),
-    //the menu is portaled to body so the text inputs (z-index 100) can never cover it
-    menuPortal: provided => ({...provided, zIndex: 1000}),
-    control: (provided,state)=>({
-        ...provided,
-        backgroundColor:"none",
-        color:"white",
-        borderColor: state.isFocused?'#f67d00':"white",
-        boxShadow: state.isFocused?'0 0 0 1px #f67d00':'0 0 0 1px white',
-        "&:hover":{
-                borderColor: '#f67d00',
-                boxShadow:'0 0 0 1px #f67d00'
-        },
-    }),
-    singleValue:(provided) => ({
-      ...provided,
-      color: 'white',
-    }),
-    option: (provided,state) => ({
-      ...provided,
-      backgroundColor: state.isSelected?'#f67d00':"white",
-      color:state.isSelected?'white':'black',
-      "&:hover":{
-              backgroundColor: '#ff9020ff',
-              color:' #ffffffff'
-      },
-  }),
-  }
+import { formSelectStyles } from "../../../utils/selectStyles";
+import { useSlidingMenu } from "../../../utils/useSlidingMenu";
+//the search filters' look, sized for this step
+const customStyles=formSelectStyles({width:"50%",marginLeft:"1em"});
 
 
 //the stored values; the server only accepts these (VISIBILITIES in property.service.js)
@@ -49,6 +19,7 @@ const DESCRIPTION_WARN_LEFT=50;
 
 const PropertyStepFormStep8 = () => {
     const context=UsePropertyStepForm();
+    const visibilityMenu=useSlidingMenu();
     const { t } = useTranslation();
     const visibilityOptions=valueOptions("visibility",VISIBILITIES);
     const price=context.property?.price;
@@ -82,7 +53,7 @@ const PropertyStepFormStep8 = () => {
           <div className='visibility-selection-container'>
             <label htmlFor="visibility">{t('propertyForm.visibilityLabel')}</label>
             <Select
-                inputId="visibility"
+                inputId="visibility" {...visibilityMenu}
                 styles={customStyles}
                 menuPortalTarget={document.body}
                 value={visibilityOptions.find(option=>option.value===visibility) ?? null}
