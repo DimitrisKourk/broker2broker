@@ -3,15 +3,13 @@ import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFor
 import { useTranslation } from "react-i18next"
 import { valueOptions } from "../../../utils/valueLabels";
 import Select from 'react-select';
-import { formSelectStyles } from "../../../utils/selectStyles";
+import { selectStyles } from "../../../utils/selectStyles";
 import { useSlidingMenu } from "../../../utils/useSlidingMenu";
 import ToggleSwitch from '../../ToggleSwitch/ToggleSwitch';
 import TextInputComponent from '../../TextInputComponent/TextInputComponent';
 import '../StepsStyles/Step6.css';
 
 
-//the search filters' look, sized for this step
-const customStyles=formSelectStyles({width:"50%",marginLeft:"1em"});
 
 //the stored values; the server only accepts these (PROPERTY_STATES, ORIENTATIONS, PARKING_MAX in property.service.js)
 const PROPERTY_STATES=["Renovated","Partially Renovated","Needs Renovation"];
@@ -46,14 +44,14 @@ const PropertyStepFormStep6 = () => {
     }
 
   return (
-    <div className='PropertyStepFormStep6'>
+    <div className='PropertyStepFormStep6 form-fields'>
         {/* 0 is what the server stores for "not set", so it shows as an empty input */}
         <TextInputComponent mode="numeric" label={t('property.fields.construction_date')} inputId="constructionYear" maxLength={4} value={context.property?.construction_date || ""} onChange={handleConstructionYearChange}/>
-        <div className='formSelectContainer'>
-            <label htmlFor="propertyState">{t('property.fields.property_state')}:</label>
+        <div className='form-field'>
+            <label htmlFor="propertyState">{t('property.fields.property_state')}</label>
             <Select
                 inputId="propertyState" {...propertyStateMenu}
-                styles={customStyles}
+                styles={selectStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(propertyStateOptions,context.property?.property_state)}
                 onChange={handleSelectChange("property_state","")}
@@ -63,11 +61,11 @@ const PropertyStepFormStep6 = () => {
                 />
         </div>
 
-        <div className='formSelectContainer'>
-            <label htmlFor="parkingSpaces">{t('property.fields.parking_space')}:</label>
+        <div className='form-field'>
+            <label htmlFor="parkingSpaces">{t('property.fields.parking_space')}</label>
             <Select
                 inputId="parkingSpaces" {...parkingSpacesMenu}
-                styles={customStyles}
+                styles={selectStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(parkingOptions,context.property?.parking_space)}
                 onChange={handleSelectChange("parking_space",0)}
@@ -77,11 +75,11 @@ const PropertyStepFormStep6 = () => {
                 />
         </div>
 
-        <div className='formSelectContainer'>
-            <label htmlFor="orientation">{t('property.fields.property_orientation')}:</label>
+        <div className='form-field'>
+            <label htmlFor="orientation">{t('property.fields.property_orientation')}</label>
             <Select
                 inputId="orientation" {...orientationMenu}
-                styles={customStyles}
+                styles={selectStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(orientationOptions,context.property?.property_orientation)}
                 onChange={handleSelectChange("property_orientation","")}

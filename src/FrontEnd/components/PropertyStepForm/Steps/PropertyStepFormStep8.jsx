@@ -5,10 +5,8 @@ import TextInputComponent from "../../TextInputComponent/TextInputComponent";
 import { parsePrice } from "../../../utils/price";
 import '../StepsStyles/Step8.css';
 import Select from "react-select";
-import { formSelectStyles } from "../../../utils/selectStyles";
+import { selectStyles } from "../../../utils/selectStyles";
 import { useSlidingMenu } from "../../../utils/useSlidingMenu";
-//the search filters' look, sized for this step
-const customStyles=formSelectStyles({width:"50%",marginLeft:"1em"});
 
 
 //the stored values; the server only accepts these (VISIBILITIES in property.service.js)
@@ -41,20 +39,20 @@ const PropertyStepFormStep8 = () => {
     }
 
   return (
-    <div className="PropertyStepFormStep8">
+    <div className="PropertyStepFormStep8 form-fields">
         {context.property?.rental===1 ? <h2>{t('propertyForm.rentPrice')}</h2> : context.property?.rental===0 ? <h2>{t('propertyForm.sellingPrice')}</h2> : <h2>{t('property.fields.price')}</h2>}
-        <div className="wrapper">
+        <div className="form-field-pair">
           <div className="price-input">
             {/* 0 is how a property without a price was stored, so it shows as an empty input */}
             <TextInputComponent mode="numeric" label={t('propertyForm.priceLabel')} inputId="price" maxLength={13} value={price || ""} onChange={handlePriceChange}/>
             {price!==undefined && price!=="" && price!==0 && parsePrice(price)===null &&
               <p className="field-hint" role="status">{t('propertyForm.priceHint')}</p>}
           </div>
-          <div className='visibility-selection-container'>
+          <div className='form-field'>
             <label htmlFor="visibility">{t('propertyForm.visibilityLabel')}</label>
             <Select
                 inputId="visibility" {...visibilityMenu}
-                styles={customStyles}
+                styles={selectStyles}
                 menuPortalTarget={document.body}
                 value={visibilityOptions.find(option=>option.value===visibility) ?? null}
                 onChange={handleVisibilityChange}

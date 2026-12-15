@@ -35,7 +35,7 @@
     background: var(--color-bg);
     width: 60%;
     height: 80%;
-    padding: 2%;
+    padding: var(--space-4);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     overflow:visible;
@@ -47,4 +47,15 @@
 }
 .upload-property-modal.dither-band::before {
     border-radius: inherit;
+}
+/* the close button sits at the right end of the form title's line instead of on a row of its own;
+   its height is the title's line, so the two stay centred on each other */
+.upload-property-modal .close-window-wrapper {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: 1;
+    width: auto;
+    height: calc(var(--font-size-lg) * 1.5);
+    align-items: center;
 }

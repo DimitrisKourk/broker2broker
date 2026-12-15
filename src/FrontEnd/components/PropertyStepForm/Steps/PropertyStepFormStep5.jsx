@@ -2,11 +2,9 @@ import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFor
 import { useTranslation } from "react-i18next"
 import { valueOptions } from "../../../utils/valueLabels";
 import Select from 'react-select';
-import { formSelectStyles } from "../../../utils/selectStyles";
+import { selectStyles } from "../../../utils/selectStyles";
 import { useSlidingMenu } from "../../../utils/useSlidingMenu";
 import '../StepsStyles/Step5.css';
-//the search filters' look, sized for this step
-const customStyles=formSelectStyles({width:"50%",marginLeft:"1em"});
 
 //the stored values; the server only accepts these (HEATING_TYPES, HEATING_MEANS, ENERGY_CLASSES in property.service.js)
 const HEATING_TYPES=["Central Heating","Independant Heating","No Heating"];
@@ -32,12 +30,12 @@ const PropertyStepFormStep5 = () => {
     }
 
   return (
-    <div className='PropertyStepFormStep5'>
-        <div className='formSelectContainer'>
-            <label htmlFor="heatingType">{t('property.fields.heating_type')}:</label>
+    <div className='PropertyStepFormStep5 form-fields'>
+        <div className='form-field'>
+            <label htmlFor="heatingType">{t('property.fields.heating_type')}</label>
             <Select
                 inputId="heatingType" {...heatingTypeMenu}
-                styles={customStyles}
+                styles={selectStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(heatingTypeOptions,context.property?.heating_type)}
                 onChange={handleChange("heating_type")}
@@ -46,11 +44,11 @@ const PropertyStepFormStep5 = () => {
                 isClearable
                 />
         </div>
-        <div className='formSelectContainer'>
-            <label htmlFor="heatingMeans">{t('property.fields.heating_means')}:</label>
+        <div className='form-field'>
+            <label htmlFor="heatingMeans">{t('property.fields.heating_means')}</label>
             <Select
                 inputId="heatingMeans" {...heatingMeansMenu}
-                styles={customStyles}
+                styles={selectStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(heatingMeansOptions,context.property?.heating_means)}
                 onChange={handleChange("heating_means")}
@@ -59,11 +57,11 @@ const PropertyStepFormStep5 = () => {
                 isClearable
                 />
         </div>
-        <div className='formSelectContainer'>
-            <label htmlFor="energyClass">{t('property.fields.energy_class')}:</label>
+        <div className='form-field'>
+            <label htmlFor="energyClass">{t('property.fields.energy_class')}</label>
             <Select
                 inputId="energyClass" {...energyClassMenu}
-                styles={customStyles}
+                styles={selectStyles}
                 menuPortalTarget={document.body}
                 value={pickedOption(energyClassOptions,context.property?.energy_class)}
                 onChange={handleChange("energy_class")}

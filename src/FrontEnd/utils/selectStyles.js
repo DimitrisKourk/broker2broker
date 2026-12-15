@@ -22,9 +22,3 @@ export const selectStyles={
     clearIndicator:base=>({...base,color:"var(--color-text-muted)"}),
     noOptionsMessage:base=>({...base,color:"var(--color-text-muted)"})
 };
-
-//the property form's selects: the same look, with the container sized by the step (e.g. {width:"50%"})
-export const formSelectStyles=(container)=>({
-    ...selectStyles,
-    container:base=>({...base,...container})
-});

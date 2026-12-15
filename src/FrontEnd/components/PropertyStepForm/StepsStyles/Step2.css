@@ -1,14 +1,9 @@
+/* one column of types; the panel is as wide as the longest name */
 .PropertyStepFormStep2{
-    display: flex;
-    height: 70%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    overflow-wrap: normal;
+    display: grid;
+    gap: var(--space-1);
 }
 .property-type-selection{
-    width: 20%;
     cursor: pointer;
     margin: 3px;
     &:hover{

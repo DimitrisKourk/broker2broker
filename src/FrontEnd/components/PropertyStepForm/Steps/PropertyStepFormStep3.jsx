@@ -2,7 +2,7 @@ import OsmCredit from "../../OsmCredit/OsmCredit";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next"
 import Select from 'react-select';
-import { formSelectStyles } from "../../../utils/selectStyles";
+import { selectStyles } from "../../../utils/selectStyles";
 import { useSlidingMenu } from "../../../utils/useSlidingMenu";
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
 import TextInputComponent from "../../TextInputComponent/TextInputComponent"
@@ -10,8 +10,6 @@ import LocationPicker from "../../LocationPicker/LocationPicker"
 import { apiFetch } from "../../../utils/apiClient";
 import "../StepsStyles/Step3.css"
 
-//the search filters' look, sized for this step
-const customStyles=formSelectStyles({width:"100%"});
 
 const PropertyStepFormStep3 = () => {
     const context=UsePropertyStepForm();
@@ -110,11 +108,11 @@ const PropertyStepFormStep3 = () => {
     else if(!loadingNeighbourhoods && !neighbourhoods.length) neighbourhoodPlaceholder=t('propertyForm.noNeighbourhoods');
 
     return (
-        <div className='PropertyStepFormStep3'>
+        <div className='PropertyStepFormStep3 form-fields'>
             <LocationPicker label={t('propertyForm.searchPlace')} inputId="settlement" value={pickerValue} onSelect={handleLocationSelect}/>
             <p className="PropertyStepFormStep3-current-location">{currentLocation || t('propertyForm.noLocation')}</p>
-            <div className="PropertyStepFormStep3-neighbourhood">
-                <label htmlFor="neighbourhood">{t('property.fields.neighbourhood_id')}:</label>
+            <div className="form-field">
+                <label htmlFor="neighbourhood">{t('property.fields.neighbourhood_id')}</label>
                 <Select inputId="neighbourhood" {...neighbourhoodMenu}
                         options={neighbourhoodOptions}
                         value={neighbourhoodValue}
@@ -122,7 +120,7 @@ const PropertyStepFormStep3 = () => {
                         isDisabled={!locationId || loadingNeighbourhoods || !neighbourhoods.length}
                         isLoading={loadingNeighbourhoods}
                         onChange={handleNeighbourhoodChange}
-                        styles={customStyles}
+                        styles={selectStyles}
                         menuPortalTarget={document.body}
                 />
             </div>
