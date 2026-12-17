@@ -448,6 +448,11 @@ const validateSearchQuery= (query)=>{
 
     const locations=Object.fromEntries(SEARCH_LOCATION_LEVELS.map(([level])=>[level,[]]));
     const locs=asList(query.loc);
+    //a search is always narrowed to picked places, so no query has to look through a whole access zone;
+    //free text (q) only narrows further, it doesn't count, since one short word can match nearly every address
+    if(locs.length===0){
+        throw new ValidationError("Missing loc", {loc:"Pick at least one place"});
+    }
     if(locs.length>SEARCH_MAX_LOCATIONS){
         throw new ValidationError("Invalid loc", {loc:`At most ${SEARCH_MAX_LOCATIONS} places`});
     }

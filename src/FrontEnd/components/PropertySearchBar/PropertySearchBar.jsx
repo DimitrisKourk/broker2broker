@@ -8,9 +8,10 @@ const MAX_PLACES=10;
 //the parent holds listing ("sale" | "rent"), places ([{id,label,level}]) and text, and gets every change back.
 ///search applies each change at once; /home passes submitLabel for a Search button (type="submit", so the parent
 //wraps the bar in a <form>) and onTextChange to read text typed but not yet submitted. Enter in the picker with
-//no suggestion highlighted calls onTextSubmit with the typed text
+//no suggestion highlighted calls onTextSubmit with the typed text. describedBy points the location input at a
+//message the parent shows outside the bar (the /home "pick a place" error)
 function PropertySearchBar({inputId="search-location",listing,onListingChange,places,onPlacesChange,
-                            text,onTextChange,onTextSubmit,submitLabel}) {
+                            text,onTextChange,onTextSubmit,submitLabel,describedBy}) {
     const { t } = useTranslation();
 
     return (
@@ -30,7 +31,7 @@ function PropertySearchBar({inputId="search-location",listing,onListingChange,pl
                     placeholder={t('search.locationPlaceholder')}
                     selected={places} onChange={onPlacesChange}
                     value={text} onTextChange={onTextChange} onSubmitText={onTextSubmit}
-                    maxSelected={MAX_PLACES}/>
+                    maxSelected={MAX_PLACES} describedBy={describedBy}/>
             </div>
             {submitLabel && <button type="submit" className="property-search-bar-submit">{submitLabel}</button>}
         </div>

@@ -44,7 +44,7 @@ function Search() {
 
     const [properties,setProperties]=useState([]);
     const [total,setTotal]=useState(0);
-    const [status,setStatus]=useState("loading");      //loading | ready | error
+    const [status,setStatus]=useState("loading");      //loading | ready | error | needsPlace
     //a new search keeps the current results on screen, dimmed only if it takes longer than REFRESH_DIM_DELAY_MS
     const [refreshing,setRefreshing]=useState(false);
     const refreshTimer=useRef(null);
@@ -84,6 +84,14 @@ function Search() {
         setLoadingMore(false);
         setLoadMoreFailed(false);
         clearTimeout(refreshTimer.current);
+        //no place picked, no search: the server refuses one (so no query scans a whole zone), and the page asks for a place
+        if(places.length===0){
+            setRefreshing(false);
+            setProperties([]);
+            setTotal(0);
+            setStatus("needsPlace");
+            return;
+        }
         //with results (or "no results") already showing, they stay until the new ones replace them;
         //only a first load or a retry after an error shows the loading line
         if(status==="ready"){
@@ -254,6 +262,13 @@ function Search() {
                     <div className="search-error" role="alert">
                         <p>{t('search.error')}</p>
                         <button type="button" className="search-button-secondary" onClick={runSearch}>{t('search.retry')}</button>
+                    </div>}
+
+                {status==="needsPlace" &&
+                    <div className="property-grid-empty">
+                        <span className="property-grid-empty-art" aria-hidden="true"/>
+                        <p>{t('search.pickPlace')}</p>
+                        <p>{t('search.pickPlaceHint')}</p>
                     </div>}
 
                 {status==="ready" && properties.length===0 &&

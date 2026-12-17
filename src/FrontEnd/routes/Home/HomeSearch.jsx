@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import Select from "react-select";
@@ -26,6 +26,7 @@ function HomeSearch() {
     const [errors,setErrors]=useState({});
     const typeOptions=valueOptions('propertyType',PROPERTY_TYPES);
     const typeMenu=useSlidingMenu();
+    const placeErrorId=useId();
 
     const submit=(text=typedText.current)=>{
         const query=new URLSearchParams();
@@ -35,16 +36,18 @@ function HomeSearch() {
         types.forEach(type=>query.append("type",type));
 
         const nextErrors={};
+        //a search needs at least one picked place (the server refuses one without); typed text alone doesn't count
+        if(!places.length) nextErrors.loc='search.placeRequired';
         for(const range of RANGES){
             const {params,error}=readRange(range.keys,ranges[range.name]);
             if(error) nextErrors[range.name]=error;
             else params.forEach(([key,value])=>query.set(key,String(value)));
         }
         setErrors(nextErrors);
+        if(nextErrors.loc) document.getElementById("home-search-location")?.focus();
         if(Object.keys(nextErrors).length) return;
 
-        const search=query.toString();
-        navigate(search ? "/search?"+search : "/search");
+        navigate("/search?"+query.toString());
     }
 
     const setRange=(name)=>(index,value)=>{
@@ -56,9 +59,10 @@ function HomeSearch() {
         <form className="home-search" role="search" aria-label={t('search.title')} noValidate
             onSubmit={(event)=>{event.preventDefault(); submit();}}>
             <PropertySearchBar inputId="home-search-location" listing={listing} onListingChange={setListing}
-                places={places} onPlacesChange={setPlaces}
+                places={places} onPlacesChange={(list)=>{ setPlaces(list); setErrors(current=>({...current,loc:undefined})); }}
                 onTextChange={(value)=>{typedText.current=value;}} onTextSubmit={submit}
-                submitLabel={t('home.search.submit')}/>
+                submitLabel={t('home.search.submit')} describedBy={errors.loc ? placeErrorId : undefined}/>
+            {errors.loc && <p id={placeErrorId} className="home-search-error" role="alert">{t(errors.loc)}</p>}
 
             <div className="home-search-filters">
                 <div className="home-search-type">
