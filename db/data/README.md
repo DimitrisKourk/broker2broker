@@ -151,6 +151,25 @@ matches GeoNames can't confirm; the points filled from GeoNames; and GeoNames ca
 settlements still without a point. Fix a wrong point in OSM itself or through the script's overrides, not by
 copying coordinates from Google's imagery (its terms don't allow it).
 
+# OSM staging import
+
+`npm run db:osm` loads the Geofabrik extract (above) into a separate `osm` schema in the local database with
+[osm2pgsql](https://osm2pgsql.org) (`pacman -S osm2pgsql`), using the style in `db/osm/places.lua`. It takes
+under a minute and replaces the schema's tables on every run. It's a staging area for building the files in this
+folder; the app never queries it, so production doesn't need it.
+
+- `osm.boundaries`: administrative boundaries, `admin_level` 2-10, with all their tags and a multipolygon. In
+  Greece, 7 is the municipality (all 332 present), 8 the municipal unit (~450 of ELSTAT's 1,037) and 9 or 10 a
+  community (~1,600 of ~6,070; OSM uses both levels). A few carry the ELSTAT code in `ref`
+- `osm.places`: every `place` node or area from city down to locality, plus suburbs, quarters and neighbourhoods.
+  For an area, `geom` is a point inside it and `area` its shape
+
+It needs PostGIS, which only a superuser can enable, once per database:
+
+```bash
+sudo -u postgres psql -d broker2broker -c 'CREATE EXTENSION postgis'
+```
+
 ## Attribution (required wherever the data is shown to users)
 
 OpenStreetMap data is © OpenStreetMap contributors, available under the Open Database License (ODbL):
