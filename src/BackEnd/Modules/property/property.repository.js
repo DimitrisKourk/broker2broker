@@ -137,7 +137,9 @@ const createProperty=async(database,propertyData,userId)=>{
 
         console.log(values);
         console.log("length:",values.length);
-        const sql=  'INSERT INTO properties(property_type,rental,construction_date,kaek,country,region,regional_unit,municipality,city,neighborhood,property_address,last_update,upload_date,square_meters,price,floor,elevator,beds,baths,parking_space,property_state,balcony,balcony_square_meters,property_orientation,heating_type,heating_means,energy_class,description,visibility,user_id,property_owner_name,property_owner_phone,location_id,neighbourhood_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW(),$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32) RETURNING property_id';
+        const sql=  'INSERT INTO properties(property_type,rental,construction_date,kaek,country,region,regional_unit,municipality,city,neighborhood,property_address,last_update,upload_date,square_meters,price,floor,elevator,beds,baths,parking_space,property_state,balcony,balcony_square_meters,property_orientation,heating_type,heating_means,energy_class,description,visibility,user_id,property_owner_name,property_owner_phone,location_id,neighbourhood_id,pin_lat,pin_lon,pin_visibility,search_lat,search_lon) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW(),$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,'+
+            //the search point follows from the place and the pin (see properties.search_lat in db/schema.sql)
+            '(SELECT lat FROM property_search_point($31,$32,$33,$34,$35)),(SELECT lon FROM property_search_point($31,$32,$33,$34,$35))) RETURNING property_id';
         const result=await database.query(sql,values);
         if(result.rowCount){
             return {success:true,propertyId:result.rows[0].property_id,message:"Property data uploaded successfully"};
@@ -216,7 +218,8 @@ const updateProperty=async(database,propertyData,userId)=>{
         console.log(values);
         if('property_id' in propertyData)(values.push(propertyData.property_id));
         values.push(userId)
-        const sql=  'UPDATE properties SET property_type=$1,rental=$2,construction_date=$3,kaek=$4,country=$5,region=$6,regional_unit=$7,municipality=$8,city=$9,neighborhood=$10,property_address=$11,last_update=NOW(),square_meters=$12,price=$13,floor=$14,elevator=$15,beds=$16,baths=$17,parking_space=$18,property_state=$19,balcony=$20,balcony_square_meters=$21,property_orientation=$22,heating_type=$23,heating_means=$24,energy_class=$25,description=$26,visibility=$27,property_owner_name=$28,property_owner_phone=$29,location_id=$30,neighbourhood_id=$31 WHERE property_id=$32 AND user_id=$33';
+        const sql=  'UPDATE properties SET property_type=$1,rental=$2,construction_date=$3,kaek=$4,country=$5,region=$6,regional_unit=$7,municipality=$8,city=$9,neighborhood=$10,property_address=$11,last_update=NOW(),square_meters=$12,price=$13,floor=$14,elevator=$15,beds=$16,baths=$17,parking_space=$18,property_state=$19,balcony=$20,balcony_square_meters=$21,property_orientation=$22,heating_type=$23,heating_means=$24,energy_class=$25,description=$26,visibility=$27,property_owner_name=$28,property_owner_phone=$29,location_id=$30,neighbourhood_id=$31,pin_lat=$32,pin_lon=$33,pin_visibility=$34,'+
+            '(search_lat,search_lon)=(SELECT lat,lon FROM property_search_point($30,$31,$32,$33,$34)) WHERE property_id=$35 AND user_id=$36';
         console.log(values);
 
         const result=await database.query(sql,values);

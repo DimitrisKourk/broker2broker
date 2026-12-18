@@ -4,6 +4,14 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
 }
+.PropertyStepFormStep3-pin-hint{
+    margin-top: calc(-1 * var(--space-2));
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+.PropertyStepFormStep3-pin-error{
+    color: var(--color-danger);
+}
 .PropertyStepFormStep3-osm-credit{
     text-align: right;
 }

@@ -270,6 +270,39 @@ const validatePriceAndListing= (propertyData)=>{
     return {...propertyData,price,visibility,description};
 }
 
+//Greece's bounding box, mirrored by properties_pin_check in db/schema.sql and src/FrontEnd/utils/pin.js
+const PIN_LAT_MIN=34, PIN_LAT_MAX=42, PIN_LON_MIN=19, PIN_LON_MAX=30;
+const PIN_VISIBILITIES=["hidden","exact"];
+
+//a coordinate as a number or as the digits stored ("37.975565", which the edit form loads); left out, null or "" is null
+const coordinate= (value)=>{
+    if(value===undefined || value===null || value==="") return null;
+    if(typeof value==="string" && /^\s*-?\d+(\.\d+)?\s*$/.test(value)) return Number(value);
+    return typeof value==="number" && Number.isFinite(value) ? value : NaN;
+}
+
+//the pin is optional, but both coordinates or neither, inside Greece, kept to the 6 decimals the columns store (~10 cm).
+//pin_visibility defaults to hidden: only the owner and admins see the pin until the broker chooses to show it
+const validatePin= (propertyData)=>{
+    const lat=coordinate(propertyData.pin_lat);
+    const lon=coordinate(propertyData.pin_lon);
+    if(Number.isNaN(lat) || Number.isNaN(lon)){
+        throw new ValidationError("Invalid pin", {pin_lat:"Coordinates must be numbers"});
+    }
+    if((lat===null)!==(lon===null)){
+        throw new ValidationError("Invalid pin", {pin_lat:"Give both coordinates, or neither"});
+    }
+    if(lat!==null && (lat<PIN_LAT_MIN || lat>PIN_LAT_MAX || lon<PIN_LON_MIN || lon>PIN_LON_MAX)){
+        throw new ValidationError("Invalid pin", {pin_lat:"The pin has to be in Greece"});
+    }
+    const pin_visibility=propertyData.pin_visibility ?? "hidden";
+    if(!PIN_VISIBILITIES.includes(pin_visibility)){
+        throw new ValidationError("Invalid pin visibility", {pin_visibility:"Must be hidden or exact"});
+    }
+    const round=value=>value===null ? null : Math.round(value*1e6)/1e6;
+    return {...propertyData,pin_lat:round(lat),pin_lon:round(lon),pin_visibility};
+}
+
 //what land stores for the building fields the form hides from it (Step 4's floor, all of Steps 5 and 6).
 //Set before the checks, so a value left over from a type picked earlier can't fail a field the broker can't see
 const LAND_BLANKS={floor:0,heating_type:"",heating_means:"",energy_class:"",construction_date:0,property_state:"",
@@ -280,7 +313,7 @@ const validatePropertyData= (propertyData)=>{
     validateListingType(propertyData);
     validatePropertyType(propertyData);
     const data=LAND_TYPES.includes(propertyData.property_type) ? {...propertyData,...LAND_BLANKS} : propertyData;
-    return validatePriceAndListing(validateCondition(validateHeatingAndEnergy(validateSizeAndRooms(validateAddressAndOwner(data)))));
+    return validatePin(validatePriceAndListing(validateCondition(validateHeatingAndEnergy(validateSizeAndRooms(validateAddressAndOwner(data))))));
 }
 
 const createProperty= async (payload)=>{
@@ -321,6 +354,9 @@ const getPropertyDetails=async(payload)=>{
     if(result.success===false){
         return result;
     }
+    //the search point is internal: radius search reads it in SQL
+    delete result.property.search_lat;
+    delete result.property.search_lon;
     if(result.property.user_id===viewer.id || viewer.isAdmin){
         return result;
     }
@@ -331,6 +367,12 @@ const getPropertyDetails=async(payload)=>{
     delete result.property.property_owner_name;
     delete result.property.property_owner_phone;
     delete result.property.property_address;
+    //a pin is shown only when its broker chose to
+    if(result.property.pin_visibility!=="exact"){
+        delete result.property.pin_lat;
+        delete result.property.pin_lon;
+    }
+    delete result.property.pin_visibility;
     return result;
         
 }

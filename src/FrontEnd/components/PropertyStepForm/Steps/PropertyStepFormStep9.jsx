@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { valueLabel } from "../../../utils/valueLabels";
 import PropertyDetailsTable from "../../PropertyDetailsTable/PropertyDetailsTable";
 import { parsePrice } from "../../../utils/price";
+import { parsePin, formatPin } from "../../../utils/pin";
 import LostImagesNotice from "../../LostImagesNotice/LostImagesNotice";
 import GoToStepButton from "../../GoToStepButton/GoToStepButton";
 import '../StepsStyles/Step9.css';
@@ -12,7 +13,7 @@ import '../StepsStyles/Step9.css';
 const FIELD_STEPS={
     rental:1,
     property_type:2,
-    location_id:3, neighbourhood_id:3, property_address:3, property_owner_name:3, property_owner_phone:3,
+    location_id:3, neighbourhood_id:3, property_address:3, pin_lat:3, pin_visibility:3, property_owner_name:3, property_owner_phone:3,
     square_meters:4, beds:4, baths:4, floor:4, elevator:4,
     heating_type:5, heating_means:5, energy_class:5,
     construction_date:6, property_state:6, parking_space:6, balcony:6, balcony_square_meters:6, property_orientation:6,
@@ -28,6 +29,7 @@ const PropertyStepFormStep9 = ({type}) => {
         property.rental!==0 && property.rental!==1 && {step:1,text:t('propertyForm.missingRental')},
         !property.property_type && {step:2,text:t('propertyForm.missingType')},
         !property.location_id && {step:3,text:t('propertyForm.missingSettlement')},
+        parsePin(property.pin_input)==="invalid" && {step:3,text:t('propertyForm.missingPin')},
         !(Number(property.square_meters)>0) && {step:4,text:t('propertyForm.missingSqm')},
         parsePrice(property.price)===null && {step:8,text:t('propertyForm.missingPrice')},
     ].filter(Boolean);
@@ -36,6 +38,7 @@ const PropertyStepFormStep9 = ({type}) => {
     //the municipality tells apart the many same-named settlements, as in Step 3's picker
     const place=[property.neighborhood,property.city,property.municipality && `Δ. ${property.municipality}`].filter(Boolean).join(", ");
     const visibility=property.visibility || "Private";
+    const pin=formatPin(property.pin_lat,property.pin_lon);
 
   return (
     <div className="PropertyStepFormStep9">
@@ -73,6 +76,8 @@ const PropertyStepFormStep9 = ({type}) => {
             <dt>{t('propertyForm.summaryType')}</dt><dd>{valueLabel("propertyType",property.property_type) || t('common.notDefined')}</dd>
             <dt>{t('propertyForm.summaryLocation')}</dt><dd>{place ? `${place}${property.region ? ` (${property.region})` : ""}` : t('common.notDefined')}</dd>
             <dt>{t('property.fields.property_address')}</dt><dd>{property.property_address?.trim() || t('common.notDefined')}</dd>
+            <dt>{t('property.fields.pin_lat')}</dt>
+            <dd>{pin ? `${pin} · ${t(property.pin_visibility==="exact" ? 'propertyForm.pinShown' : 'propertyForm.pinHidden')}` : t('common.notDefined')}</dd>
             <dt>{t('property.fields.visibility')}</dt>
             <dd>{valueLabel("visibility",visibility)}</dd>
         </dl>
