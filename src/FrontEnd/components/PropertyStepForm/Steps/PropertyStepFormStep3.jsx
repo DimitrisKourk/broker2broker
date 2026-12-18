@@ -9,7 +9,7 @@ import TextInputComponent from "../../TextInputComponent/TextInputComponent"
 import LocationPicker from "../../LocationPicker/LocationPicker"
 import ToggleSwitch from "../../ToggleSwitch/ToggleSwitch"
 import LazyMapView from "../../MapView/LazyMapView"
-import { parsePin, formatPin } from "../../../utils/pin";
+import { formatPin } from "../../../utils/pin";
 import { apiFetch } from "../../../utils/apiClient";
 import "../StepsStyles/Step3.css"
 
@@ -88,44 +88,23 @@ const PropertyStepFormStep3 = () => {
         const handleAddressChange=(event)=>{
         context.setProperty({...context.property,property_address:event.target.value});
     }
-    //pin_input keeps the text as typed (the server ignores it), so a half-pasted pin survives moving between steps;
-    //pin_lat/pin_lon are set only while it reads as a pin, and Step 9 holds the submit while it doesn't.
-    //Emptying the field also hides the pin again, so one pasted later doesn't start out shown
-    const handlePinChange=(event)=>{
-        const pin=parsePin(event.target.value);
-        const valid=pin!==null && pin!=="invalid";
-        context.setProperty({...context.property,
-            pin_input:event.target.value,
-            pin_lat:valid ? pin.lat : null,
-            pin_lon:valid ? pin.lon : null,
-            ...(pin===null && {pin_visibility:"hidden"})});
-    }
-    //a click or drag on the map writes the pin into the field as text, so the two never disagree
+    //the map is the only way to set the pin: a click or a drag, kept to the 6 decimals the server stores
     const handleMapPin=(lat,lon)=>{
         const round=n=>Math.round(n*1e6)/1e6;
-        context.setProperty({...context.property,
-            pin_input:formatPin(round(lat),round(lon)),
-            pin_lat:round(lat),
-            pin_lon:round(lon)});
+        context.setProperty({...context.property,pin_lat:round(lat),pin_lon:round(lon)});
     }
+    //removing it also hides it again, so a pin set later doesn't start out shown
     const handleRemovePin=()=>{
-        context.setProperty({...context.property,pin_input:"",pin_lat:null,pin_lon:null,pin_visibility:"hidden"});
+        context.setProperty({...context.property,pin_lat:null,pin_lon:null,pin_visibility:"hidden"});
     }
     const handlePinVisibilityChange=(event)=>{
         context.setProperty({...context.property,pin_visibility:event.target.checked ? "exact" : "hidden"});
     }
-    const handleOwnerNameChange=(event)=>{
-        context.setProperty({...context.property,property_owner_name:event.target.value});
-    }
-    const handleOwnerPhoneChange=(event)=>{
-        context.setProperty({...context.property,property_owner_phone:event.target.value});
-    }
 
 
     //an edit loads the stored pin as numbers' strings; a new property has none
-    const pinText=context.property.pin_input ?? formatPin(context.property.pin_lat,context.property.pin_lon);
-    const pin=parsePin(pinText);
-    const validPin=pin!==null && pin!=="invalid" ? pin : null;
+    const hasPin=context.property.pin_lat!==null && context.property.pin_lat!==undefined && context.property.pin_lat!=="";
+    const validPin=hasPin ? {lat:Number(context.property.pin_lat),lon:Number(context.property.pin_lon)} : null;
 
     //the map looks at the pin, else the picked neighbourhood, else the settlement, else all of Greece
     const neighbourhood=neighbourhoods.find(n=>n.neighbourhood_id===context.property.neighbourhood_id);
@@ -158,41 +137,43 @@ const PropertyStepFormStep3 = () => {
     else if(neighbourhoodsFailed) neighbourhoodPlaceholder=t('propertyForm.neighbourhoodsFailed');
     else if(!loadingNeighbourhoods && !neighbourhoods.length) neighbourhoodPlaceholder=t('propertyForm.noNeighbourhoods');
 
+    //fields and the pin's Show switch on the left; the hint, the map, Remove pin and the coordinates on the right; stacked in that order on a narrow panel
     return (
-        <div className='PropertyStepFormStep3 form-fields'>
-            <LocationPicker label={t('propertyForm.searchPlace')} inputId="settlement" value={pickerValue} onSelect={handleLocationSelect}/>
-            <p className="PropertyStepFormStep3-current-location">{currentLocation || t('propertyForm.noLocation')}</p>
-            <div className="form-field">
-                <label htmlFor="neighbourhood">{t('property.fields.neighbourhood_id')}</label>
-                <Select inputId="neighbourhood" {...neighbourhoodMenu}
-                        options={neighbourhoodOptions}
-                        value={neighbourhoodValue}
-                        placeholder={neighbourhoodPlaceholder}
-                        isDisabled={!locationId || loadingNeighbourhoods || !neighbourhoods.length}
-                        isLoading={loadingNeighbourhoods}
-                        onChange={handleNeighbourhoodChange}
-                        styles={selectStyles}
-                        menuPortalTarget={document.body}
-                />
+        <div className='PropertyStepFormStep3 form-fields form-columns'>
+            <div className="form-columns-grid">
+                <div className="form-column">
+                    <LocationPicker label={t('propertyForm.searchPlace')} inputId="settlement" value={pickerValue} onSelect={handleLocationSelect}/>
+                    <p className="PropertyStepFormStep3-current-location">{currentLocation || t('propertyForm.noLocation')}</p>
+                    <div className="form-field">
+                        <label htmlFor="neighbourhood">{t('property.fields.neighbourhood_id')}</label>
+                        <Select inputId="neighbourhood" {...neighbourhoodMenu}
+                                options={neighbourhoodOptions}
+                                value={neighbourhoodValue}
+                                placeholder={neighbourhoodPlaceholder}
+                                isDisabled={!locationId || loadingNeighbourhoods || !neighbourhoods.length}
+                                isLoading={loadingNeighbourhoods}
+                                onChange={handleNeighbourhoodChange}
+                                styles={selectStyles}
+                                menuPortalTarget={document.body}
+                        />
+                    </div>
+                    <OsmCredit className="PropertyStepFormStep3-osm-credit"/>
+                    {/* maxLength matches the column widths the service checks */}
+                    <TextInputComponent mode="text" label={t('property.fields.property_address')} inputId="address" maxLength={60} value={context.property.property_address} onChange={handleAddressChange}/>
+                    {validPin &&
+                        <ToggleSwitch label={t('propertyForm.pinShow')} isChecked={context.property.pin_visibility==="exact"} onToggle={handlePinVisibilityChange}/>}
+                </div>
+                <div className="form-column PropertyStepFormStep3-map-column">
+                    <p className="PropertyStepFormStep3-pin-hint">{t('propertyForm.pinHint')}</p>
+                    <LazyMapView className="PropertyStepFormStep3-map" center={mapCenter} zoom={mapZoom} pin={validPin}
+                                 onPinChange={handleMapPin} label={t('propertyForm.pinMapLabel')}/>
+                    {validPin &&
+                        <div className="PropertyStepFormStep3-pin-controls">
+                            <button type="button" className="PropertyStepFormStep3-remove-pin" onClick={handleRemovePin}>{t('propertyForm.pinRemove')}</button>
+                            <span className="PropertyStepFormStep3-pin-coordinates">{formatPin(validPin.lat,validPin.lon)}</span>
+                        </div>}
+                </div>
             </div>
-            <OsmCredit className="PropertyStepFormStep3-osm-credit"/>
-            {/* maxLength matches the column widths the service checks; the owner fields aren't the broker's own,
-                so the browser shouldn't autofill them. The phone allows room for spacing and a +30 prefix,
-                which the service strips before checking for 10 digits */}
-            <TextInputComponent mode="text" label={t('property.fields.property_address')} inputId="address" maxLength={60} value={context.property.property_address} onChange={handleAddressChange}/>
-            <TextInputComponent mode="text" label={t('propertyForm.pinLabel')} inputId="pin" maxLength={60} autoComplete="off" value={pinText} onChange={handlePinChange}/>
-            {pin==="invalid"
-                ? <p className="PropertyStepFormStep3-pin-hint PropertyStepFormStep3-pin-error" role="alert">{t('propertyForm.pinInvalid')}</p>
-                : <p className="PropertyStepFormStep3-pin-hint">{t('propertyForm.pinHint')}</p>}
-            <LazyMapView className="PropertyStepFormStep3-map" center={mapCenter} zoom={mapZoom} pin={validPin}
-                         onPinChange={handleMapPin} label={t('propertyForm.pinMapLabel')}/>
-            {validPin &&
-                <>
-                    <button type="button" className="PropertyStepFormStep3-remove-pin" onClick={handleRemovePin}>{t('propertyForm.pinRemove')}</button>
-                    <ToggleSwitch label={t('propertyForm.pinShow')} isChecked={context.property.pin_visibility==="exact"} onToggle={handlePinVisibilityChange}/>
-                </>}
-            <TextInputComponent mode="text" label={t('property.fields.property_owner_name')} inputId="ownerName" maxLength={45} autoComplete="off" value={context.property.property_owner_name} onChange={handleOwnerNameChange}/>
-            <TextInputComponent mode="tel" label={t('property.fields.property_owner_phone')} inputId="ownerPhone" maxLength={20} autoComplete="off" value={context.property.property_owner_phone} onChange={handleOwnerPhoneChange}/>
         </div>
     )
 }

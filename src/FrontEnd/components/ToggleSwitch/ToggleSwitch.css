@@ -7,9 +7,11 @@
   justify-content: flex-start;
 }
 
+/* keeps its width when a long label wraps beside it, or the knob slides over the squeezed track */
 .toggle-switch {
   position: relative;
   width: 75px;
+  flex-shrink: 0;
   display: inline-block;
   text-align: left;
   margin-left: .5em;

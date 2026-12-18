@@ -1,31 +1,46 @@
-/* layout: .form-fields in PropertyStepForm.css */
+/* layout: .form-fields and .form-columns in PropertyStepForm.css */
 .PropertyStepFormStep3-current-location{
     margin-top: calc(-1 * var(--space-2));
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
 }
+/* above the map, so it needs no pull toward a field */
 .PropertyStepFormStep3-pin-hint{
-    margin-top: calc(-1 * var(--space-2));
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
-}
-.PropertyStepFormStep3-pin-error{
-    color: var(--color-danger);
 }
 .PropertyStepFormStep3-map{
     --map-height: clamp(240px, 45vh, 380px);
 }
-/* .form-fields stretches its children to full width; this one sits at the right under the map */
-.PropertyStepForm .form-fields > .PropertyStepFormStep3-remove-pin{
-    width: auto;
-    align-self: flex-end;
-    min-height: 32px;
+/* side by side, the map runs the full height of the fields beside it, never shorter than 320px */
+@container (min-width: 38rem) {
+    .PropertyStepFormStep3-map{
+        --map-height: auto;
+        flex: 1 0 320px;
+    }
+}
+/* Remove pin at the left under the map, the coordinates at the right; one under the other if they don't fit */
+.PropertyStepFormStep3-pin-controls{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
     margin-top: calc(-1 * var(--space-2));
+}
+.PropertyStepFormStep3-remove-pin{
+    min-height: 32px;
     padding: 0 var(--space-1);
     background: none;
     border: 0;
     color: var(--color-accent);
     font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+.PropertyStepFormStep3-pin-coordinates{
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
 }
 .PropertyStepFormStep3-remove-pin:hover{
     color: var(--color-accent-hover);

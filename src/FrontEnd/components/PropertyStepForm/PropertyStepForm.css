@@ -121,6 +121,37 @@
     gap: var(--space-3);
     align-items: start;
 }
+/* two halves side by side (step 3: fields | map, step 8: price and owner | description) in a wider panel, which
+   may use the whole width between the arrows. The panel is the query container, since the form sits in a modal
+   whose width isn't the screen's; below 38rem (two ~19rem halves, enough for the Greek labels) the halves stack
+   in source order */
+.PropertyStepForm .form-fields.form-columns {
+    width: min(100%, calc(60rem + 2 * var(--space-3)));
+    max-width: 100%;
+    container-type: inline-size;
+}
+.PropertyStepForm .form-columns-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+}
+.PropertyStepForm .form-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+}
+.PropertyStepForm .form-column > * {
+    width: 100%;
+    flex-shrink: 0;
+    margin: 0;
+}
+@container (min-width: 38rem) {
+    .PropertyStepForm .form-columns-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--space-5);
+    }
+}
 /* the shared text input and place picker are half-width elsewhere; here they fill the column, or their slot in a pair */
 .PropertyStepForm .form-fields .text-input-component,
 .PropertyStepForm .form-fields .location-picker {
