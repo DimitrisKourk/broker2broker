@@ -154,3 +154,34 @@ show "© OpenStreetMap contributors" with a link to https://www.openstreetmap.or
 ELSTAT credit, including on any map showing the neighbourhoods. `greek-neighbourhoods.csv` is a derived database,
 so if it's ever published as data (not just shown in the app), it must be offered under the ODbL too. The
 settlement points are ELSTAT's alone.
+
+# Map tiles
+
+The maps (the property form's pin picker and the details modal) draw from one file, `db/data/tiles/greece.pmtiles`
+(git-ignored, ~1.1 GB): Greece cut from [Protomaps](https://protomaps.com)' daily OpenStreetMap basemap build,
+zoom 0-15. The API serves it at `/map-tiles/greece.pmtiles` to active members only; `VITE_MAP_TILES_URL` can
+point the frontend elsewhere (a CDN) later. To build or refresh it, get the
+[pmtiles tool](https://github.com/protomaps/go-pmtiles/releases) (one binary, kept in the same git-ignored folder)
+and cut the box that `src/FrontEnd/utils/pin.js` uses for Greece from a recent build
+(list: https://build-metadata.protomaps.dev/builds.json):
+
+```bash
+mkdir -p db/data/tiles/bin && cd db/data/tiles/bin
+gh release download --repo protomaps/go-pmtiles -p 'go-pmtiles_*_Linux_x86_64.tar.gz'
+tar -xzf go-pmtiles_*_Linux_x86_64.tar.gz pmtiles && cd ..
+./bin/pmtiles extract https://build.protomaps.com/20261217.pmtiles greece.pmtiles --bbox=19,34,30,42
+```
+
+It downloads only the ranges it needs (~1.1 GB, a couple of minutes). No restart is needed: the next map request reads
+the new file, though browsers may keep old tiles for the day the response allows them to be cached.
+
+The map's fonts and icons are in `public/map/`, copied from
+[protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets): the dark sprite (`sprites/v4/dark*`)
+and, of the three Noto Sans stacks, only the Latin, Greek and Cyrillic glyph ranges (fonts under the SIL Open Font
+License, `public/map/fonts/OFL.txt`). The style itself comes from the `@protomaps/basemaps` package, recoloured to
+the design tokens in `src/FrontEnd/components/MapView/mapStyle.js`.
+
+## Attribution (required wherever the data is shown to users)
+
+Every map shows "© OpenStreetMap · Protomaps" in its corner (MapLibre's attribution control, never collapsed),
+with the OpenStreetMap link to https://www.openstreetmap.org/copyright.

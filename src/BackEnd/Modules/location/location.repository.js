@@ -58,12 +58,19 @@ const searchPlaces= async (database,query,words,limit,includeCentres=false)=>{
 //every unaccented letter, while an ICU collation like "el-x-icu" would tie the schema to an ICU build.
 //The generated "Κέντρο" (CTR-…) goes first, as the most common pick
 const listNeighbourhoods= async (database,locationId)=>{
-    const sql = `SELECT neighbourhood_id, name
+    const sql = `SELECT neighbourhood_id, name, lat, lon
                  FROM neighbourhoods
                  WHERE location_id = $1
                  ORDER BY neighbourhood_id LIKE 'CTR-%' DESC, normalize_text(name), name`;
     const {rows} = await database.query(sql,[locationId]);
     return rows;
+}
+
+//the settlement's ELSTAT point, for centring the map; null when it has none (two uninhabited islets)
+const getSettlementPoint= async (database,locationId)=>{
+    const sql = `SELECT lat, lon FROM locations WHERE location_id = $1 AND lat IS NOT NULL`;
+    const {rows} = await database.query(sql,[locationId]);
+    return rows[0] ?? null;
 }
 
 //all 75 regional units, grouped by region in the same normalize_text() order as listNeighbourhoods
@@ -110,4 +117,4 @@ const searchAreas= async (database,query,words,limit)=>{
     return rows;
 }
 
-export {searchAreas,searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions}
+export {searchAreas,searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions,getSettlementPoint}

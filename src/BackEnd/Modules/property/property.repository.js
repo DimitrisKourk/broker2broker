@@ -37,8 +37,13 @@ const propertyExists= async (database,propertyId)=>{
 
 const getPropertyDetails= async (database,propertyId,viewer)=>{
     //the uploader's username and business name feed the details modal's profile link
-    const sql = `SELECT p.*,u.username AS uploader_username,u.business_name AS uploader_business_name
+    //area_lat/area_lon: the neighbourhood's point, else the settlement's. Public place data, so unlike the pin it's
+    //sent to every viewer; the details map draws an approximate area around it when no pin is shown
+    const sql = `SELECT p.*,u.username AS uploader_username,u.business_name AS uploader_business_name,
+                        coalesce(n.lat,l.lat) AS area_lat, coalesce(n.lon,l.lon) AS area_lon
                  FROM properties p JOIN users u ON u.user_id=p.user_id
+                 LEFT JOIN neighbourhoods n ON n.neighbourhood_id=p.neighbourhood_id
+                 LEFT JOIN locations l ON l.location_id=p.location_id
                  WHERE p.property_id= $1`;
     let values=[parseInt(propertyId)];
     const {rows} = await database.query(sql,values);

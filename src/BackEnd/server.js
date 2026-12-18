@@ -65,6 +65,14 @@ passportConfig(connection);
 //images need the session, so they're mounted after passport; per-property visibility checks are a separate follow-up
 app.use('/property-images',isActiveMember,express.static(path.join(import.meta.dirname,'/imageUploads/properties')));
 app.use('/profile-images',isAuthenticated,express.static(path.join(import.meta.dirname,'/imageUploads/profiles')));
+//the map's one tile file (built per db/data/README.md, git-ignored); the map asks for byte ranges of it, which sendFile
+//answers. Only this file is served, not its folder, which also holds the pmtiles tool
+const MAP_TILES_FILE=path.join(import.meta.dirname,'../../db/data/tiles/greece.pmtiles');
+app.get('/map-tiles/greece.pmtiles',isActiveMember,(req,res)=>{
+    res.sendFile(MAP_TILES_FILE,{maxAge:'1d'},(e)=>{
+        if(e && !res.headersSent) res.status(e.status ?? 500).end();
+    });
+});
 
 
 app.use("/api/user",userRouter({db:connection,redisStore:redisStore}));

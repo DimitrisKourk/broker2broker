@@ -8,9 +8,14 @@ import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFor
 import TextInputComponent from "../../TextInputComponent/TextInputComponent"
 import LocationPicker from "../../LocationPicker/LocationPicker"
 import ToggleSwitch from "../../ToggleSwitch/ToggleSwitch"
+import LazyMapView from "../../MapView/LazyMapView"
 import { parsePin, formatPin } from "../../../utils/pin";
 import { apiFetch } from "../../../utils/apiClient";
 import "../StepsStyles/Step3.css"
+
+//the map's view before a place is picked, and how close it comes to each kind of point
+const GREECE={lat:38.4,lon:24.2};
+const ZOOM={greece:5.3,settlement:14,neighbourhood:15,pin:16};
 
 
 const PropertyStepFormStep3 = () => {
@@ -20,12 +25,15 @@ const PropertyStepFormStep3 = () => {
     const [neighbourhoods,setNeighbourhoods]=useState([]);
     const [loadingNeighbourhoods,setLoadingNeighbourhoods]=useState(false);
     const [neighbourhoodsFailed,setNeighbourhoodsFailed]=useState(false);
+    //the settlement's own point, sent with its neighbourhoods; the map centres on it
+    const [settlementPoint,setSettlementPoint]=useState(null);
     const locationId=context.property.location_id;
 
     useEffect(()=>{
         setNeighbourhoodsFailed(false);
         if(!locationId){
             setNeighbourhoods([]);
+            setSettlementPoint(null);
             return;
         }
         //a quick settlement change can answer out of order, so drop a response for a settlement no longer picked
@@ -35,11 +43,13 @@ const PropertyStepFormStep3 = () => {
             .then(res=>{
                 if(!current) return;
                 setNeighbourhoods(res.success ? res.neighbourhoods : []);
+                setSettlementPoint(res.success ? res.point : null);
                 setNeighbourhoodsFailed(!res.success);
             })
             .catch(e=>{
                 if(current){
                     setNeighbourhoods([]);
+                    setSettlementPoint(null);
                     setNeighbourhoodsFailed(true);
                 }
                 console.log(e);
@@ -90,6 +100,17 @@ const PropertyStepFormStep3 = () => {
             pin_lon:valid ? pin.lon : null,
             ...(pin===null && {pin_visibility:"hidden"})});
     }
+    //a click or drag on the map writes the pin into the field as text, so the two never disagree
+    const handleMapPin=(lat,lon)=>{
+        const round=n=>Math.round(n*1e6)/1e6;
+        context.setProperty({...context.property,
+            pin_input:formatPin(round(lat),round(lon)),
+            pin_lat:round(lat),
+            pin_lon:round(lon)});
+    }
+    const handleRemovePin=()=>{
+        context.setProperty({...context.property,pin_input:"",pin_lat:null,pin_lon:null,pin_visibility:"hidden"});
+    }
     const handlePinVisibilityChange=(event)=>{
         context.setProperty({...context.property,pin_visibility:event.target.checked ? "exact" : "hidden"});
     }
@@ -104,6 +125,15 @@ const PropertyStepFormStep3 = () => {
     //an edit loads the stored pin as numbers' strings; a new property has none
     const pinText=context.property.pin_input ?? formatPin(context.property.pin_lat,context.property.pin_lon);
     const pin=parsePin(pinText);
+    const validPin=pin!==null && pin!=="invalid" ? pin : null;
+
+    //the map looks at the pin, else the picked neighbourhood, else the settlement, else all of Greece
+    const neighbourhood=neighbourhoods.find(n=>n.neighbourhood_id===context.property.neighbourhood_id);
+    const asPoint=(point)=>({lat:Number(point.lat),lon:Number(point.lon)});
+    let mapCenter=GREECE, mapZoom=ZOOM.greece;
+    if(validPin){ mapCenter=validPin; mapZoom=ZOOM.pin; }
+    else if(neighbourhood){ mapCenter=asPoint(neighbourhood); mapZoom=ZOOM.neighbourhood; }
+    else if(settlementPoint){ mapCenter=asPoint(settlementPoint); mapZoom=ZOOM.settlement; }
 
     //the stored short names are genitive ("Κοζάνης"), so they read as "Δ. Κοζάνης", "Π.Ε. Κοζάνης"
     const currentLocation=[
@@ -154,8 +184,13 @@ const PropertyStepFormStep3 = () => {
             {pin==="invalid"
                 ? <p className="PropertyStepFormStep3-pin-hint PropertyStepFormStep3-pin-error" role="alert">{t('propertyForm.pinInvalid')}</p>
                 : <p className="PropertyStepFormStep3-pin-hint">{t('propertyForm.pinHint')}</p>}
-            {pin!==null && pin!=="invalid" &&
-                <ToggleSwitch label={t('propertyForm.pinShow')} isChecked={context.property.pin_visibility==="exact"} onToggle={handlePinVisibilityChange}/>}
+            <LazyMapView className="PropertyStepFormStep3-map" center={mapCenter} zoom={mapZoom} pin={validPin}
+                         onPinChange={handleMapPin} label={t('propertyForm.pinMapLabel')}/>
+            {validPin &&
+                <>
+                    <button type="button" className="PropertyStepFormStep3-remove-pin" onClick={handleRemovePin}>{t('propertyForm.pinRemove')}</button>
+                    <ToggleSwitch label={t('propertyForm.pinShow')} isChecked={context.property.pin_visibility==="exact"} onToggle={handlePinVisibilityChange}/>
+                </>}
             <TextInputComponent mode="text" label={t('property.fields.property_owner_name')} inputId="ownerName" maxLength={45} autoComplete="off" value={context.property.property_owner_name} onChange={handleOwnerNameChange}/>
             <TextInputComponent mode="tel" label={t('property.fields.property_owner_phone')} inputId="ownerPhone" maxLength={20} autoComplete="off" value={context.property.property_owner_phone} onChange={handleOwnerPhoneChange}/>
         </div>

@@ -86,8 +86,12 @@ const listNeighbourhoods= async (payload)=>{
         throw new ValidationError("Invalid location", {locationId:"A settlement id (OTA-SET-…) is required"});
     }
 
-    const neighbourhoods= await locationRepository.listNeighbourhoods(payload.database,payload.locationId);
-    return {success:true,neighbourhoods:neighbourhoods};
+    //the points are public place data (not anyone's pin): the property form's map centres on them
+    const [neighbourhoods,point]= await Promise.all([
+        locationRepository.listNeighbourhoods(payload.database,payload.locationId),
+        locationRepository.getSettlementPoint(payload.database,payload.locationId)
+    ]);
+    return {success:true,neighbourhoods:neighbourhoods,point:point};
 }
 
 const listRegionalUnits= async (payload)=>{

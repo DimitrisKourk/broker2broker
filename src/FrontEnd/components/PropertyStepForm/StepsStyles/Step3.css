@@ -12,6 +12,25 @@
 .PropertyStepFormStep3-pin-error{
     color: var(--color-danger);
 }
+.PropertyStepFormStep3-map{
+    --map-height: clamp(240px, 45vh, 380px);
+}
+/* .form-fields stretches its children to full width; this one sits at the right under the map */
+.PropertyStepForm .form-fields > .PropertyStepFormStep3-remove-pin{
+    width: auto;
+    align-self: flex-end;
+    min-height: 32px;
+    margin-top: calc(-1 * var(--space-2));
+    padding: 0 var(--space-1);
+    background: none;
+    border: 0;
+    color: var(--color-accent);
+    font-size: var(--font-size-sm);
+}
+.PropertyStepFormStep3-remove-pin:hover{
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+}
 .PropertyStepFormStep3-osm-credit{
     text-align: right;
 }

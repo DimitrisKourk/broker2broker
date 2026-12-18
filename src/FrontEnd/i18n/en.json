@@ -268,8 +268,10 @@
         "searchPlace": "Search a place",
         "noLocation": "No location selected",
         "pinLabel": "Exact location (latitude, longitude)",
-        "pinHint": "Optional. Paste the coordinates, e.g. 37.9756, 23.7348",
+        "pinHint": "Optional. Click the map or paste the coordinates, e.g. 37.9756, 23.7348",
         "pinInvalid": "Paste two numbers inside Greece, e.g. 37.9756, 23.7348",
+        "pinMapLabel": "Map for placing the property's exact location",
+        "pinRemove": "Remove the pin",
         "pinShow": "Show the exact location to brokers who can see the listing",
         "pinShown": "shown to brokers who can see the listing",
         "pinHidden": "only you see it",
@@ -735,5 +737,18 @@
     "attribution": {
         "osmPrefix": "Neighbourhood data ©",
         "osmLink": "OpenStreetMap contributors"
+    },
+    "map": {
+        "ctrlScroll": "Use Ctrl + scroll to zoom the map",
+        "cmdScroll": "Use ⌘ + scroll to zoom the map",
+        "twoFingers": "Use two fingers to move the map",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "pin": "Property location",
+        "unavailable": "The map couldn't load. Reload the page to try again.",
+        "detailsTitle": "Location",
+        "exact": "Exact location, shared by the broker",
+        "exactHidden": "Exact location: only you see it",
+        "approximate": "Approximate area: the broker hasn't shared the exact location"
     }
 }

@@ -4,6 +4,7 @@ import PropertyDetailsTable from "../PropertyDetailsTable/PropertyDetailsTable";
 import './PropertyDetails.css'
 import PropertyDetailsTop from "../PropertyDetailsTop/PropertyDetailsTop";
 import PropertyDetailsUploader from "../PropertyDetailsUploader/PropertyDetailsUploader";
+import PropertyDetailsMap from "../PropertyDetailsMap/PropertyDetailsMap";
 
 
 function PropertyDetails({propertyId}) {
@@ -20,6 +21,7 @@ function PropertyDetails({propertyId}) {
         <PropertyDetailsTop/>
         <PropertyDetailsUploader/>
         <PropertyDetailsTable/>
+        <PropertyDetailsMap/>
     </div>
   )
 }

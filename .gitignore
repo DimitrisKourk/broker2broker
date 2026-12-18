@@ -36,3 +36,5 @@ Thumbs.db
 # raw OpenStreetMap and ELSTAT downloads (large, re-downloadable; see db/data/README.md)
 db/data/osm/
 db/data/elstat/
+# the map's tile file and the pmtiles tool that cuts it (see db/data/README.md)
+db/data/tiles/
