@@ -46,6 +46,11 @@ const flavor=()=>{
     };
 }
 
+//the style asks for a "townhall" icon that the upstream sprite never drew: town halls borrow the grey building icon,
+//the colour group the style already puts them in
+const withTownhallIcon=(styleLayers)=>styleLayers.map(layer=>layer.id!=="pois" ? layer : {...layer,
+    layout:{...layer.layout,"icon-image":["match",["get","kind"],"station","train_station","townhall","building",["get","kind"]]}});
+
 //the whole MapLibre style for the one PMTiles file; lang picks the label language ("el" or "en")
 const buildStyle=(tilesUrl,lang)=>({
     version:8,
@@ -58,7 +63,7 @@ const buildStyle=(tilesUrl,lang)=>({
             attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="https://protomaps.com" target="_blank" rel="noopener noreferrer">Protomaps</a>'
         }
     },
-    layers:layers("protomaps",flavor(),{lang})
+    layers:withTownhallIcon(layers("protomaps",flavor(),{lang}))
 });
 
 export {buildStyle,token};
