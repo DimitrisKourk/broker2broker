@@ -6,7 +6,9 @@
     overflow: hidden;
     background-color: var(--color-bg-elevated);
 }
-.map-view-canvas {
+/* two classes, so it beats maplibre-gl.css's .maplibregl-map{position:relative} (same element, loaded later),
+   which would otherwise collapse the map to 0px */
+.map-view .map-view-canvas {
     position: absolute;
     inset: 0;
 }
