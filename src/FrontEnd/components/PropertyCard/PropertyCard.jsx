@@ -6,7 +6,7 @@ import PropertyDetailsProvider from '../PropertyDetailsContext/PropertyDetailsCo
 import PropertyStepFormProvider from '../PropertyStepFormContext/PropertyStepFormContext';
 import './PropertyCard.css';
 import { useAuth } from '../AuthContext/AuthContext';
-import PropertyCardUploaderIcon from '../PropertyCardUploaderIcon/PropertyCardUploaderIcon';
+import UploaderProfileLink from '../UploaderProfileLink/UploaderProfileLink';
 import FavouritePropertyButton from '../FavouritePropertyButton/FavouritePropertyButton';
 import PropertyCardPhotos from '../PropertyCardPhotos/PropertyCardPhotos';
 import { floorLabel } from '../../utils/floors';
@@ -114,7 +114,7 @@ function PropertyCard({property, layout='grid'}) {
                         <PropertyStepFormProvider mode="update">
                     <PropertyButtonModal mode='update' propertyId={property.property_id}/>
                     </PropertyStepFormProvider>
-                :<PropertyCardUploaderIcon userId={property.user_id} username={property.uploader_username}/>}
+                :<UploaderProfileLink userId={property.user_id} username={property.uploader_username} name={property.uploader_business_name} showName={false}/>}
             </PropertyDetailsProvider>
             {auth.user.user_id===property.user_id ? null:<FavouritePropertyButton propertyId={property.property_id}/>}
         </div>

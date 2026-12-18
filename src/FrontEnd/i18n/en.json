@@ -467,6 +467,11 @@
         "found_other": "Found {{count}} Properties",
         "noneFound": "No Properties Found",
         "noDescription": "There is no description set for this property.",
+        "uploader": {
+            "contact": "Contact",
+            "contactSoon": "Contacting the broker is coming soon",
+            "viewProfile": "View profile: {{name}}"
+        },
         "detailsCaption": "Property Details",
         "card": {
             "features": "Features",

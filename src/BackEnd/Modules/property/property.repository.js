@@ -36,7 +36,10 @@ const propertyExists= async (database,propertyId)=>{
 }
 
 const getPropertyDetails= async (database,propertyId,viewer)=>{
-    const sql = 'SELECT * FROM properties where property_id= $1';
+    //the uploader's username and business name feed the details modal's profile link
+    const sql = `SELECT p.*,u.username AS uploader_username,u.business_name AS uploader_business_name
+                 FROM properties p JOIN users u ON u.user_id=p.user_id
+                 WHERE p.property_id= $1`;
     let values=[parseInt(propertyId)];
     const {rows} = await database.query(sql,values);
 
@@ -91,8 +94,10 @@ const getUserProperties= async (database,requestorId)=>{
 const getUserProfileProperties= async (database,userId,viewer)=>{
     const sql = `SELECT p.user_id,p.property_id,p.beds,p.baths,p.square_meters,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,
                         p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,p.description,
+                        u.username AS uploader_username,u.business_name AS uploader_business_name,
                         (SELECT count(*)::int FROM propertyimages i WHERE i.property_id=p.property_id) AS image_count
                  FROM properties p JOIN locations l ON l.location_id = p.location_id
+                 JOIN users u ON u.user_id = p.user_id
                  WHERE p.user_id=$6 AND ${VISIBLE_TO_VIEWER} LIMIT 20`;
     const {rows} = await database.query(sql,[...viewerParams(viewer),parseInt(userId)]);
     if(rows.length===0){
@@ -105,7 +110,7 @@ const getUserProfileProperties= async (database,userId,viewer)=>{
 
 //the viewer's associates' shared listings. Private stays out even for admins: this is the "shared with you" feed
 const getAssociatesProperties= async (database,viewer)=>{
-    const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id,
+    const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,u.username AS uploader_username,u.business_name AS uploader_business_name,p.user_id,
                         p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,p.description,
                         (SELECT count(*)::int FROM propertyimages i WHERE i.property_id=p.property_id) AS image_count
                  FROM associates a
@@ -272,7 +277,7 @@ const removeFavourite= async (database,propertyId,userId)=>{
 
 //favourites the viewer can still see: one that has since left their zone or visibility stays saved but hidden
 const getFavouriteProperties= async (database,viewer)=>{
-    const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id,
+    const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,p.neighborhood,p.city,p.municipality,u.username AS uploader_username,u.business_name AS uploader_business_name,p.user_id,
                         p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,p.description,
                         (SELECT count(*)::int FROM propertyimages i WHERE i.property_id=p.property_id) AS image_count
                  FROM favourites f
@@ -350,7 +355,7 @@ const searchProperties= async (database,filters,viewer)=>{
     if(filters.associatesOnly) conditions.push("EXISTS (SELECT 1 FROM associates a WHERE a.user_id = $1 AND a.friend_id = p.user_id)");
 
     const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,
-                        p.neighborhood,p.city,p.municipality,u.username AS uploader_username,p.user_id,
+                        p.neighborhood,p.city,p.municipality,u.username AS uploader_username,u.business_name AS uploader_business_name,p.user_id,
                         p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,p.description,
                         (SELECT count(*)::int FROM propertyimages i WHERE i.property_id=p.property_id) AS image_count,
                         ${filters.adminMode ? "p.visibility," : ""}count(*) OVER ()::int AS total

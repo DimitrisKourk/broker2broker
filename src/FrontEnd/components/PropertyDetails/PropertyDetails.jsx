@@ -3,6 +3,7 @@ import { UsePropertyDetails } from "../PropertyDetailsContext/PropertyDetailsCon
 import PropertyDetailsTable from "../PropertyDetailsTable/PropertyDetailsTable";
 import './PropertyDetails.css'
 import PropertyDetailsTop from "../PropertyDetailsTop/PropertyDetailsTop";
+import PropertyDetailsUploader from "../PropertyDetailsUploader/PropertyDetailsUploader";
 
 
 function PropertyDetails({propertyId}) {
@@ -17,6 +18,7 @@ function PropertyDetails({propertyId}) {
   return (
     <div className="property-details-wrapper" >
         <PropertyDetailsTop/>
+        <PropertyDetailsUploader/>
         <PropertyDetailsTable/>
     </div>
   )
