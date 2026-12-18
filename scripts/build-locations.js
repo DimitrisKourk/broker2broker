@@ -154,7 +154,7 @@ const add = (level, row) => {
         level === 'settlement' ? row.qualifier : '', level === 'settlement' ? communityName(row) : '',
         chain.municipality?.name, chain.regional_unit?.name, chain.region?.name, row.population2021,
         parent?.id, chain.municipality?.id, chain.regional_unit?.id, chain.region?.id,
-        level === 'municipality' ? seatIds.get(row.id) : '',
+        level === 'municipality' ? seatIds.get(row.id) : '', row.elstatCode,
     ]);
 };
 
@@ -164,7 +164,8 @@ municipalities.forEach(r => add('municipality', r));
 settlements.forEach(r => add('settlement', r));
 
 const header = ['id', 'level', 'name', 'short_name', 'name_latin', 'qualifier', 'community', 'municipality', 'regional_unit',
-    'region', 'population_2021', 'parent_id', 'municipality_id', 'regional_unit_id', 'region_id', 'seat_id'];
+    'region', 'population_2021', 'parent_id', 'municipality_id', 'regional_unit_id', 'region_id', 'seat_id',
+    'elstat_code'];
 const csv = [header, ...rows].map(r => r.map(v => quote(v ?? '')).join(',')).join('\n') + '\n';
 
 await mkdir(new URL('.', OUT), {recursive: true});

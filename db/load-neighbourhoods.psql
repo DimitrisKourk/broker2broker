@@ -4,7 +4,7 @@
 -- and keeping the old row would list the neighbourhood twice. A dropped row that a property still uses is kept
 -- and reported in a NOTICE: point those properties at the new id, then re-run to delete it.
 -- An upsert that moves a used neighbourhood to another settlement fails the load (properties_neighbourhood_fk).
--- Also sets each settlement's point (locations.lat/lon: OSM, or GeoNames where OSM has none) from
+-- Also sets each settlement's point (locations.lat/lon, from ELSTAT's settlements file) from
 -- db/data/greek-settlement-points.csv, which the same build script writes, and clears it on settlements no longer in that file.
 -- Run from the project root, as the app role:
 --   npm run db:neighbourhoods
@@ -74,8 +74,7 @@ CREATE TEMP TABLE settlement_points_staging (
     municipality text,
     lat          numeric,
     lon          numeric,
-    source_id    text,  -- for review: the OSM node (OSM-N-…) or GeoNames place (GN-…) it came from
-    match        text   -- for review: exact, alias, stem or geonames
+    elstat_code  text   -- for review: the ELSTAT code it was joined by
 ) ON COMMIT DROP;
 
 \copy settlement_points_staging FROM 'db/data/greek-settlement-points.csv' WITH (FORMAT csv, HEADER true)

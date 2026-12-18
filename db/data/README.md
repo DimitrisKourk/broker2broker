@@ -19,6 +19,7 @@ sharing a name (e.g. 91 × "Άγιος Γεώργιος") can be told apart.
 | `parent_id`       | id of the closest ancestor in this file (a settlement's municipality, a municipality's regional unit, …) |
 | `municipality_id`, `regional_unit_id`, `region_id` | ancestor ids, same emptiness as the parent names |
 | `seat_id`         | municipalities only: the settlement that is its seat (ELSTAT names it; of two same-name settlements, the larger). Used to build the neighbourhoods file, not loaded into the table |
+| `elstat_code`     | ELSTAT's code (a settlement's 10 digits start with its community's 8). Used to build the neighbourhoods and settlement-points files, not loaded into the table |
 
 Load it into the `locations` table (see `db/schema.sql`) with `npm run db:locations`, which upserts
 by id, so it's safe to re-run. Regenerate with `node scripts/build-locations.js` (it downloads the pinned
@@ -31,8 +32,8 @@ ELSTAT allows free reuse, including commercial use, provided both paragraphs bel
 somewhere users can see them (an about page or footer is enough):
 
 > Πηγή: Ελληνική Στατιστική Αρχή (ΕΛΣΤΑΤ), «Μητρώο Δήμων, Κοινοτήτων & Οικισμών»
-> (SKA01), «Διοικητικές Μεταβολές» (SMD02) και Απογραφή Πληθυσμού-Κατοικιών 2021.
-> https://www.statistics.gr
+> (SKA01), «Διοικητικές Μεταβολές» (SMD02), Απογραφή Πληθυσμού-Κατοικιών 2021 και Ψηφιακά
+> Χαρτογραφικά Δεδομένα 2021 (οικισμοί, κοινότητες). https://www.statistics.gr
 >
 > Τα δεδομένα έχουν τροποποιηθεί σε σχέση με την αρχική δημοσιευμένη μορφή τους.
 > Η ΕΛΣΤΑΤ δεν φέρει ευθύνη για το αποτέλεσμα της τροποποίησης.
@@ -40,8 +41,9 @@ somewhere users can see them (an about page or footer is enough):
 English version:
 
 > Source: Hellenic Statistical Authority (ELSTAT), "Register of Municipalities,
-> Communities and Settlements" (SKA01), "Administrative Changes" (SMD02), and the
-> 2021 Population-Housing Census. https://www.statistics.gr
+> Communities and Settlements" (SKA01), "Administrative Changes" (SMD02), the
+> 2021 Population-Housing Census, and the 2021 Digital Cartographic Data (settlements,
+> communities). https://www.statistics.gr
 >
 > This data has been modified from its original published form. ELSTAT bears no
 > responsibility for the result of the modification.
@@ -69,14 +71,24 @@ Load it into the `neighbourhoods` table (see `db/schema.sql`) with `npm run db:n
 `npm run db:locations`. It upserts by id and deletes rows no longer in the CSV, so it's safe to re-run.
 
 Regenerate with `node scripts/build-neighbourhoods.js` (needs GDAL's `ogr2ogr`; takes ~3 min). It reads a
-Geofabrik Greece extract, which is git-ignored because of its size; download it first:
+Geofabrik Greece extract and two of ELSTAT's 2021 shapefiles (from its
+[digital cartographic data](https://www.statistics.gr/el/digital-cartographical-data) page, in GGRS87 / EPSG:2100,
+which the script reprojects): the settlements, as points, and the communities, as polygons. All are git-ignored
+because of their size; download them first (the script finds the `.shp` files under `db/data/elstat/` by name,
+since the folders inside the zips come out with garbled names):
 
 ```bash
-mkdir -p db/data/osm
+mkdir -p db/data/osm db/data/elstat
 curl -L -o db/data/osm/greece-latest.osm.pbf https://download.geofabrik.de/europe/greece-latest.osm.pbf
+curl -L -o db/data/elstat/OIKISMOI_2021.zip https://www.statistics.gr/documents/20181/1194366/OIKISMOI_2021.zip/fa7278b0-fc2c-c085-4c92-9b699fda7118
+curl -L -o db/data/elstat/DHM_KOIN_2021.zip https://www.statistics.gr/documents/20181/1194366/DHM_KOIN_2021.zip/6a565d72-25e0-0c48-13f6-be61a0a452b8
+unzip -o db/data/elstat/OIKISMOI_2021.zip -d db/data/elstat/OIKISMOI_2021
+unzip -o db/data/elstat/DHM_KOIN_2021.zip -d db/data/elstat/DHM_KOIN_2021
 ```
 
-The committed file was built from the extract of 2026-11-14. How the script builds it:
+The committed file was built from the OSM extract of 2026-11-14. The script prints what changed against the
+committed CSVs (points gained, lost or moved over 1 km; neighbourhoods added, removed, moved or tied to another
+settlement), for review before committing. How it builds the file:
 
 - each OSM municipality boundary (`admin_level=7`) is matched to its `greek-locations.csv` row by name,
   with overrides in the script where the spelling differs; a place goes to the municipality it falls in
@@ -85,71 +97,36 @@ The committed file was built from the extract of 2026-11-14. How the script buil
   same-name duplicates within a settlement (a place mapped as both a point and an area). A
   "Συνοικία …" area is dropped when its settlement also has the plain name, matched across case
   endings ("Συνοικία Κολωνακίου" → "Κολωνάκι")
-- the settlement is the one whose OSM point is nearest relative to its size (distance / √population),
-  within 10 km, so a city's outer quarters go to the city rather than to a village on its edge. Places
-  that can't be placed are printed; fix them with `SETTLEMENT_OVERRIDES` in the script, or edit the CSV
+- the settlement is one of those in the ELSTAT community (κοινότητα) the place falls in, or, for a place outside
+  every community (a coast the census line cuts inside), in its municipality. Of several, it's the one whose
+  ELSTAT point is nearest relative to its size (distance / √population), within 10 km, so a city's outer quarters
+  go to the city rather than to a village on its edge. Places that can't be placed are printed; fix them, or a
+  wrong placement, with `SETTLEMENT_OVERRIDES` in the script
+- a place named after the settlement it's tied to, give or take 3 letters of case ending ("Μονοδένδρι" in
+  Μονοδένδριο), is that settlement and is dropped; `SKIP` lists the ones spelled too differently to catch
 - every settlement of at least 5,000 people, and every municipality seat of at least 1,000, gets a generated
   "Κέντρο" (city centre), which OSM rarely maps but listings use all the time, whether or not OSM maps any
   neighbourhoods there. Its id is `CTR-<location_id>` rather than an OSM id, so it stays put however OSM
   redraws things; its `place` is `quarter`. An OSM "Κέντρο" in that settlement is replaced by it and lends
-  it its point; otherwise it takes the settlement's OSM point, or the middle of its neighbourhoods. A
-  settlement whose OSM point goes by another name (Θήρα → Φηρά, Λευκάς → Λευκάδα) is mapped in
-  `OSM_SETTLEMENT_NAMES`; one with no point at all gets no centre and is printed (Αντίπαρος, for now). An
-  OSM "Κέντρο" in a settlement below those sizes is dropped
+  it its point; otherwise it takes the settlement's ELSTAT point. An OSM "Κέντρο" in a settlement below those
+  sizes is dropped
 
 # Settlement points
 
-`greek-settlement-points.csv` gives ~12.3k of the ~13.6k settlements in `greek-locations.csv` a point (lat/lon),
-for maps: ~11.4k from OpenStreetMap and ~0.9k, that OSM doesn't have, from GeoNames. It's written by the same `node scripts/build-neighbourhoods.js` run and loaded
-by `npm run db:neighbourhoods` into `locations.lat`/`lon`, which stay null for settlements not in the file.
+`greek-settlement-points.csv` gives each settlement in `greek-locations.csv` a point (lat/lon), for maps: ELSTAT's
+2021 settlements file (above), joined by ELSTAT code. It's written by the same `node scripts/build-neighbourhoods.js`
+run and loaded by `npm run db:neighbourhoods` into `locations.lat`/`lon`, which stay null for settlements not in the file.
 
 | column            | notes                                                                 |
 |-------------------|-----------------------------------------------------------------------|
 | `location_id`     | the settlement (`OTA-SET-…`)                                          |
 | `settlement`, `municipality` | readable names for reviewing the file by eye                |
-| `lat`, `lon`      | the OSM place node, or the GeoNames place                             |
-| `source_id`       | that node, `OSM-N-<node>`, or GeoNames place, `GN-<geonameid>`        |
-| `match`           | how it was found: `exact`, `alias`, `stem` or `geonames` (see below)  |
+| `lat`, `lon`      | ELSTAT's point, reprojected to WGS 84                                 |
+| `elstat_code`     | the code it was joined by                                             |
 
-OSM place nodes carry no ELSTAT code, so a settlement is matched by name, only against `place` nodes inside its
-own OSM municipality boundary:
-
-- `exact`: the settlement's official or modern name equals the node's `name`, `name:el`, `official_name`,
-  `old_name` or `alt_name`
-- `alias`: as `exact`, through `OSM_SETTLEMENT_NAMES` in the script, for settlements OSM names differently
-  (Λευκάς → Λευκάδα, Χάνι του Κοκκίνη → Κοκκίνη Χάνι)
-- `stem`: no exact match, but the names agree up to a case ending of at most 3 letters per word, the rule the
-  "Συνοικία" merge uses (Φιλιππιάς → Φιλιππιάδα, Μηλέα → Μηλιά, Μέγα Δουκάτο → Μεγάλο Δουκάτο)
-
-A city, town or village node beats a hamlet, which beats a suburb, an isolated dwelling or a locality; a quarter
-or neighbourhood counts only by exact name (Καλαμάκι, Ζεφύρι are mapped as quarters). A settlement gets no point
-when two nodes tie, or when it shares its node with a same-name settlement in the municipality, unless it has at
-least 10× that one's population (the town of Σούδα against its islet). Most of the ~2.2k without an OSM point are
-hamlets OSM doesn't map, or maps under another name; GeoNames fills about 900 of them. Settlements of 1,000+
-people left with no point at all are printed (none, as of the last build).
-
-- `geonames`: for a settlement left without an OSM point, the one GeoNames populated place (feature class `P`)
-  inside its OSM municipality whose name, alternate names or Latin form match the settlement's (dashes ignored).
-  None is taken when two places match, when a same-name settlement already has an OSM point within 1 km of it
-  (the same place), or when several settlements match it and the largest hasn't 10× the next one's population
-
-The GeoNames Greece dump is git-ignored too; download it before regenerating:
-
-```bash
-mkdir -p db/data/geonames
-curl -L -o /tmp/GR.zip https://download.geonames.org/export/dump/GR.zip && unzip -o /tmp/GR.zip GR.txt -d db/data/geonames
-```
-
-The committed file used the dump of 2026-12-17. Checked against GeoNames, 95% of the OSM points that GeoNames
-also has agree within 1 km; the rest are mostly a same-name place elsewhere that GeoNames lacks. ~1.3k
-settlements still have no point.
-
-`settlement-points-check.kml` is that check, for reviewing by eye in Google Earth Pro (File → Open), built from
-the 2026-12-17 data by a one-off script, not by the build: OSM points 3+ km from where GeoNames puts the same
-place in the municipality, or outside their municipality (red, GeoNames blue, joined by a line); `stem`/`alias`
-matches GeoNames can't confirm; the points filled from GeoNames; and GeoNames candidates the build left out for
-settlements still without a point. Fix a wrong point in OSM itself or through the script's overrides, not by
-copying coordinates from Google's imagery (its terms don't allow it).
+All but 2 of the 13,586 settlements have one. ELSTAT's file has a broken code for Πάνδροσο ("Φ"), mapped by name in
+the script's `ELSTAT_CODE_FIXES`; Μεγάλο Λιβάδι and Πλάκα, two uninhabited islets of Λέρος newer than the file, have
+none. ELSTAT notes these are census data, not proof of legal administrative borders.
 
 # OSM staging import
 
@@ -174,9 +151,6 @@ sudo -u postgres psql -d broker2broker -c 'CREATE EXTENSION postgis'
 
 OpenStreetMap data is © OpenStreetMap contributors, available under the Open Database License (ODbL):
 show "© OpenStreetMap contributors" with a link to https://www.openstreetmap.org/copyright alongside the
-ELSTAT credit, including on any map placed by the settlement points. Both files are derived databases, so if
-either is ever published as data (not just shown in the app), it must be offered under the ODbL too.
-
-The `geonames` settlement points are from GeoNames (https://www.geonames.org), under CC BY 4.0: credit
-"GeoNames" with a link to the licence (https://creativecommons.org/licenses/by/4.0/) wherever they're shown,
-as the About page does.
+ELSTAT credit, including on any map showing the neighbourhoods. `greek-neighbourhoods.csv` is a derived database,
+so if it's ever published as data (not just shown in the app), it must be offered under the ODbL too. The
+settlement points are ELSTAT's alone.

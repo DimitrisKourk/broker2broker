@@ -23,7 +23,8 @@ CREATE TEMP TABLE locations_staging (
     municipality_id  text,
     regional_unit_id text,
     region_id        text,
-    seat_id          text   -- municipalities: their seat settlement; read by scripts/build-neighbourhoods.js, not loaded
+    seat_id          text,  -- municipalities: their seat settlement; read by scripts/build-neighbourhoods.js, not loaded
+    elstat_code      text   -- ELSTAT's code (settlements: 10 digits); read by scripts/build-neighbourhoods.js, not loaded
 ) ON COMMIT DROP;
 
 \copy locations_staging FROM 'db/data/greek-locations.csv' WITH (FORMAT csv, HEADER true)
