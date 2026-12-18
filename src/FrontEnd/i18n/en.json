@@ -72,11 +72,10 @@
         "title": "About",
         "sources": {
             "title": "Data sources",
-            "elstat": "Source: Hellenic Statistical Authority (ELSTAT), \"Register of Municipalities, Communities and Settlements\" (SKA01), \"Administrative Changes\" (SMD02), and the 2021 Population-Housing Census.",
+            "elstat": "Source: Hellenic Statistical Authority (ELSTAT), \"Register of Municipalities, Communities and Settlements\" (SKA01), \"Administrative Changes\" (SMD02), the 2021 Population-Housing Census, and the 2021 Digital Cartographic Data (settlements, communities).",
             "elstatModified": "This data has been modified from its original published form. ELSTAT bears no responsibility for the result of the modification.",
-            "osm": "Neighbourhood and settlement location data ©",
-            "osmLink": "OpenStreetMap contributors",
-            "geonames": "Locations of settlements missing from OpenStreetMap:"
+            "osm": "Neighbourhood data ©",
+            "osmLink": "OpenStreetMap contributors"
         }
     },
     "plans": {
