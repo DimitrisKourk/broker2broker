@@ -1,7 +1,9 @@
 // Builds db/data/greek-neighbourhoods.csv: OpenStreetMap neighbourhoods (place=suburb/quarter/neighbourhood),
 // each tied to the settlement in db/data/greek-locations.csv it belongs to, for the neighbourhood dropdown.
-// Source: a Geofabrik Greece extract (see db/data/README.md), read with GDAL's ogr2ogr.
-// Usage: node scripts/build-neighbourhoods.js [path/to/greece-latest.osm.pbf]
+// Also builds db/data/greek-settlement-points.csv: each settlement's OSM place point, matched by name, or its
+// GeoNames point where OSM has none.
+// Sources: a Geofabrik Greece extract, read with GDAL's ogr2ogr, and the GeoNames Greece dump (see db/data/README.md).
+// Usage: node scripts/build-neighbourhoods.js [path/to/greece-latest.osm.pbf] [path/to/geonames/GR.txt]
 import {readFile, writeFile, mkdtemp, rm} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import process from 'node:process';
@@ -11,10 +13,14 @@ import {fileURLToPath} from 'node:url';
 import {transliterate} from './transliterate.js';
 
 const PBF = process.argv[2] ?? fileURLToPath(new URL('../db/data/osm/greece-latest.osm.pbf', import.meta.url));
+const GEONAMES = process.argv[3] ?? fileURLToPath(new URL('../db/data/geonames/GR.txt', import.meta.url));
 const LOCATIONS = new URL('../db/data/greek-locations.csv', import.meta.url);
 const OUT = new URL('../db/data/greek-neighbourhoods.csv', import.meta.url);
+const POINTS_OUT = new URL('../db/data/greek-settlement-points.csv', import.meta.url);
 
 const PLACES = ['suburb', 'quarter', 'neighbourhood'];
+// the OSM places a settlement is mapped as; neighbourhoods are placed by these alone
+const SETTLEMENT_PLACES = ['city', 'town', 'village', 'hamlet'];
 // a few administrative areas are tagged as places too ("Δημοτική Ενότητα Αμπελοκήπων")
 const ADMIN_NAME = /^(Μητροπολιτική|Δημοτική Ενότητα|Δημοτική Κοινότητα|Δήμος)\s/;
 // how far a neighbourhood may be from the OSM point of the settlement it's tied to
@@ -137,7 +143,9 @@ const placeList = PLACES.map(p => `'${p}'`).join(',');
 console.log(`reading ${PBF} (the polygon pass takes a couple of minutes)`);
 const [pointPlaces, settlementPoints, polygons] = await Promise.all([
     extract('points', `place IN (${placeList})`, 'osm_id,name,place,other_tags'),
-    extract('points', `place IN ('city','town','village','hamlet')`, 'osm_id,name,place'),
+    // the settlement places, plus the ones a small settlement is sometimes mapped as, for the settlement points
+    extract('points', `place IN (${[...SETTLEMENT_PLACES, 'isolated_dwelling', 'locality'].map(p => `'${p}'`).join(',')})`,
+        'osm_id,name,place,other_tags'),
     extract('multipolygons', `(boundary='administrative' AND admin_level='7') OR place IN (${placeList})`,
         'osm_id,osm_way_id,name,admin_level,place,other_tags'),
 ]);
@@ -180,13 +188,16 @@ for (const r of locations.filter(r => r.level === 'settlement')) {
     for (const n of [r.name, r.short_name]) if (!names.has(normalize(n))) names.set(normalize(n), r);
 }
 
-// settlements whose OSM point goes by another name (the island town, the modern or the official form), so
-// neighbourhoods and the generated "Κέντρο" can be placed by them
+// settlements whose OSM point goes by another name (the island town, the modern or the official form, a
+// qualified name), so neighbourhoods, the generated "Κέντρο" and the settlement points can be placed by them
 const OSM_SETTLEMENT_NAMES = {
     'OTA-SET-00876': 'Τρίλοφος', 'OTA-SET-03404': 'Φιλιππιάδα', 'OTA-SET-04710': 'Σπερχειάδα',
     'OTA-SET-06137': 'Βαθύ', 'OTA-SET-06320': 'Λευκάδα', 'OTA-SET-08497': 'Λυγουριό',
     'OTA-SET-09998': 'Λιμένας Μαρκόπουλου', 'OTA-SET-10031': 'Αρτέμιδα', 'OTA-SET-10741': 'Νέο Καρλόβασι',
     'OTA-SET-11104': 'Φηρά', 'OTA-SET-11157': 'Χώρα', 'OTA-SET-11180': 'Πόθια', 'OTA-SET-11653': 'Παροικιά',
+    'OTA-SET-00217': 'Κύρια (Κύργια)', 'OTA-SET-00846': 'Αγία Σοφία', 'OTA-SET-01791': 'Νέα Φλογητά',
+    'OTA-SET-03575': 'Κρανιά', 'OTA-SET-07229': 'Λουτρό-Κρίκελλος',
+    'OTA-SET-09155': 'Νεάπολη', 'OTA-SET-10060': 'Μαρκόπουλο Ωρωπού', 'OTA-SET-12350': 'Κοκκίνη Χάνι',
 };
 for (const [id, osmName] of Object.entries(OSM_SETTLEMENT_NAMES)) {
     const r = byId.get(id);
@@ -215,7 +226,7 @@ const municipalityAt = ([x, y]) => municipalities.find(({bbox: [x1, y1, x2, y2],
 // (Πάτρα's Προφήτης Ηλίας)
 const anchors = new Map();
 const anchored = new Set();
-for (const [features, fallback] of [[settlementPoints, false], [pointPlaces, true]]) {
+for (const [features, fallback] of [[settlementPoints.filter(f => SETTLEMENT_PLACES.includes(f.properties.place)), false], [pointPlaces, true]]) {
     for (const f of features) {
         const municipality = municipalityAt(f.geometry.coordinates);
         const settlement = municipality && settlementsByMunicipality.get(municipality.id)?.get(normalize(f.properties.name));
@@ -356,5 +367,147 @@ const review = {outside: skipped.outside, duplicate: skipped.duplicate, merged, 
     'centre took the OSM "Κέντρο"': centres.fromOsm, 'centre at the middle of its neighbourhoods': centres.fallback,
     'no centre, no point to place it at': centres.unplaced, 'OSM "Κέντρο" dropped, settlement too small': centres.droppedOsm};
 for (const [reason, list] of Object.entries(review)) {
+    if (list.length) console.log(`\n${reason}:\n  ${list.join('\n  ')}`);
+}
+
+// Settlement points: each settlement's OSM place point, for maps. OSM carries no ELSTAT code, so a point is
+// matched by name inside the settlement's own municipality: first by its official or modern name (or its
+// OSM_SETTLEMENT_NAMES alias) against the point's name, name:el, official, old and alt names, then, failing
+// that, by the same stem rule as the "Συνοικία" merge ("Φιλιππιάς" → "Φιλιππιάδα", "Μηλέα" → "Μηλιά").
+// Of several matches the best-ranked place wins; a tie between two points leaves the settlement without one
+// rather than guess. So does a point several settlements claim (same-name villages in one municipality),
+// unless one of them is at least CLAIM_MIN_RATIO times the next in population: a town keeps its point
+// against a same-name islet or a hamlet of a few people
+const POINT_RANK = {city: 0, town: 0, village: 0, hamlet: 1, suburb: 2, isolated_dwelling: 3, locality: 4, quarter: 5, neighbourhood: 5};
+// a quarter or neighbourhood only counts by its exact name: by stem it would pick up a city quarter named
+// like a missing village
+const STEM_MAX_RANK = 4;
+const CLAIM_MIN_RATIO = 10;
+const pointsByMunicipality = new Map();
+for (const f of [...settlementPoints, ...pointPlaces]) {
+    const municipality = municipalityAt(f.geometry.coordinates);
+    if (!municipality) continue;
+    const tags = parseTags(f.properties.other_tags);
+    const names = new Set([f.properties.name, tags['name:el'], tags.official_name, tags.old_name, tags.alt_name, tags['old_name:el'], tags['alt_name:el']]
+        .filter(Boolean).flatMap(n => n.split(';')).map(n => normalize(fixScript(n))).filter(Boolean));
+    if (!pointsByMunicipality.has(municipality.id)) pointsByMunicipality.set(municipality.id, []);
+    pointsByMunicipality.get(municipality.id).push({id: `OSM-N-${f.properties.osm_id}`, rank: POINT_RANK[f.properties.place], names, point: f.geometry.coordinates});
+}
+
+const matchPoint = settlement => {
+    const points = pointsByMunicipality.get(settlement.municipality_id) ?? [];
+    const own = [settlement.name, settlement.short_name, OSM_SETTLEMENT_NAMES[settlement.id]].filter(Boolean);
+    const wanted = new Set(own.map(normalize));
+    let match = OSM_SETTLEMENT_NAMES[settlement.id] ? 'alias' : 'exact';
+    let found = points.filter(p => [...p.names].some(n => wanted.has(n)));
+    if (!found.length) {
+        match = 'stem';
+        found = points.filter(p => p.rank <= STEM_MAX_RANK && [...p.names].some(n => own.some(o => sameName(o, n))));
+    }
+    const best = Math.min(...found.map(p => p.rank));
+    const top = found.filter(p => p.rank === best);
+    return top.length === 1 ? {...top[0], match} : {ambiguous: top.length > 1};
+};
+
+const settlements = locations.filter(r => r.level === 'settlement');
+const matched = new Map(settlements.map(r => [r.id, matchPoint(r)]));
+const claimants = new Map(); // point id → the settlements it matched, largest first
+for (const settlement of settlements) {
+    const id = matched.get(settlement.id).id;
+    if (!id) continue;
+    if (!claimants.has(id)) claimants.set(id, []);
+    claimants.get(id).push(settlement);
+}
+for (const list of claimants.values()) list.sort((a, b) => population(b) - population(a));
+const ownsPoint = (settlement, id) => {
+    const [first, second] = claimants.get(id);
+    return !second || (first === settlement && population(first) >= CLAIM_MIN_RATIO * Math.max(population(second), 1));
+};
+const pointRows = [];
+const missing = {ambiguous: [], shared: [], none: []};
+const matchCounts = {exact: 0, alias: 0, stem: 0, geonames: 0};
+const withoutOsmPoint = [];
+// settlements this size or bigger with no point are printed, to fix with OSM_SETTLEMENT_NAMES
+const REPORT_MIN_POPULATION = 1000;
+for (const settlement of settlements) {
+    const m = matched.get(settlement.id);
+    const reason = !m.id ? (m.ambiguous ? 'ambiguous' : 'none') : !ownsPoint(settlement, m.id) ? 'shared' : null;
+    if (reason) {
+        withoutOsmPoint.push({settlement, reason});
+        continue;
+    }
+    matchCounts[m.match]++;
+    pointRows.push([settlement.id, settlement.short_name, byId.get(settlement.municipality_id).short_name,
+        m.point[1].toFixed(6), m.point[0].toFixed(6), m.id, m.match]);
+}
+// A settlement OSM gives no point gets its GeoNames one: a populated place (feature class P) named like it, in
+// Greek or Latin, inside its OSM municipality. Only when exactly one place matches, no same-name settlement
+// already has an OSM point within GEONAMES_TAKEN_KM of it (the same place), and, if several settlements match
+// it, the largest has CLAIM_MIN_RATIO times the next one's population, as with OSM points. GeoNames writes
+// "Λαγούδι - Ζια" as "Lagoúdi Zía", so dashes don't count
+const GEONAMES_TAKEN_KM = 1;
+const geonamesName = s => normalize(s).replace(/ - /g, ' ');
+const settlementNames = r => new Set([r.name, r.short_name, r.name_latin].filter(Boolean).map(geonamesName));
+const geonamesByMunicipality = new Map();
+for (const line of (await readFile(GEONAMES, 'utf8')).split('\n')) {
+    const f = line.split('\t');
+    if (f[6] !== 'P') continue;
+    const point = [Number(f[5]), Number(f[4])];
+    const municipality = municipalityAt(point);
+    if (!municipality) continue;
+    const names = new Set([f[1], f[2], ...f[3].split(',')].filter(Boolean).map(geonamesName));
+    if (!geonamesByMunicipality.has(municipality.id)) geonamesByMunicipality.set(municipality.id, []);
+    geonamesByMunicipality.get(municipality.id).push({id: `GN-${f[0]}`, names, point});
+}
+const osmPointsByMunicipality = new Map(); // settlements given an OSM point: their names and point
+for (const row of pointRows) {
+    const r = byId.get(row[0]);
+    if (!osmPointsByMunicipality.has(r.municipality_id)) osmPointsByMunicipality.set(r.municipality_id, []);
+    osmPointsByMunicipality.get(r.municipality_id).push({names: settlementNames(r), point: [Number(row[4]), Number(row[3])]});
+}
+const geonamesMatch = new Map(); // settlement id → its single GeoNames place
+const geonamesClaims = new Map(); // GeoNames id → the settlements that matched it
+for (const {settlement} of withoutOsmPoint) {
+    const wanted = settlementNames(settlement);
+    const found = (geonamesByMunicipality.get(settlement.municipality_id) ?? [])
+        .filter(g => [...g.names].some(n => wanted.has(n)));
+    if (found.length !== 1) continue;
+    const taken = (osmPointsByMunicipality.get(settlement.municipality_id) ?? [])
+        .some(o => km(o.point, found[0].point) < GEONAMES_TAKEN_KM && [...o.names].some(n => found[0].names.has(n)));
+    if (taken) continue;
+    geonamesMatch.set(settlement.id, found[0]);
+    if (!geonamesClaims.has(found[0].id)) geonamesClaims.set(found[0].id, []);
+    geonamesClaims.get(found[0].id).push(settlement);
+}
+for (const list of geonamesClaims.values()) list.sort((a, b) => population(b) - population(a));
+const ownsGeonames = (settlement, id) => {
+    const [first, second] = geonamesClaims.get(id);
+    return !second || (first === settlement && population(first) >= CLAIM_MIN_RATIO * Math.max(population(second), 1));
+};
+const stillMissing = [];
+for (const {settlement, reason} of withoutOsmPoint) {
+    const g = geonamesMatch.get(settlement.id);
+    if (!g || !ownsGeonames(settlement, g.id)) {
+        stillMissing.push(settlement);
+        if (population(settlement) >= REPORT_MIN_POPULATION) {
+            missing[reason].push(`${settlement.id} · ${settlement.short_name} · ${settlement.municipality} (${population(settlement)})`);
+        }
+        continue;
+    }
+    matchCounts.geonames++;
+    pointRows.push([settlement.id, settlement.short_name, byId.get(settlement.municipality_id).short_name,
+        g.point[1].toFixed(6), g.point[0].toFixed(6), g.id, 'geonames']);
+}
+pointRows.sort((a, b) => a[0].localeCompare(b[0]));
+const pointsHeader = ['location_id', 'settlement', 'municipality', 'lat', 'lon', 'source_id', 'match'];
+await writeFile(POINTS_OUT, [pointsHeader, ...pointRows].map(r => r.map(v => quote(v ?? '')).join(',')).join('\n') + '\n');
+
+console.log(`\nwrote points for ${pointRows.length} of ${settlements.length} settlements to ${POINTS_OUT.pathname} ` +
+    `(OSM: ${matchCounts.exact} by name, ${matchCounts.alias} by alias, ${matchCounts.stem} by stem; ` +
+    `GeoNames: ${matchCounts.geonames}); ${stillMissing.length} have none`);
+const pointsReview = {[`no point, ${REPORT_MIN_POPULATION}+ people: two points match`]: missing.ambiguous,
+    [`no point, ${REPORT_MIN_POPULATION}+ people: same point as another settlement`]: missing.shared,
+    [`no point, ${REPORT_MIN_POPULATION}+ people: none matches`]: missing.none};
+for (const [reason, list] of Object.entries(pointsReview)) {
     if (list.length) console.log(`\n${reason}:\n  ${list.join('\n  ')}`);
 }

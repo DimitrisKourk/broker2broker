@@ -34,6 +34,10 @@ CREATE TABLE locations (
     regional_unit_id varchar(16) CONSTRAINT locations_regional_unit_id_fk REFERENCES locations (location_id),
     region_id        varchar(16) CONSTRAINT locations_region_id_fk REFERENCES locations (location_id),
     population_2021  integer,
+    -- settlements only: the OSM place point from db/data/greek-settlement-points.csv (loaded by
+    -- db/load-neighbourhoods.psql), null where OSM has no point that can be told apart by name
+    lat              numeric(8,6),
+    lon              numeric(9,6),
     -- both the official and the modern name, so "Νεοχώριον" and "Νεοχώρι" both match
     search_name      text GENERATED ALWAYS AS (
         normalize_text(name || ' ' || short_name || ' ' || coalesce(name_latin, ''))
@@ -41,7 +45,8 @@ CREATE TABLE locations (
     -- redundant with the primary key, but lets a foreign key also pin the level it points at
     -- (users.home_location_id must be a regional unit, locationaccess.region_id a region,
     -- registrationrequests.proposed_location_id a settlement)
-    CONSTRAINT locations_id_level_key UNIQUE (location_id, level)
+    CONSTRAINT locations_id_level_key UNIQUE (location_id, level),
+    CONSTRAINT locations_point_check CHECK ((lat IS NULL) = (lon IS NULL) AND (lat IS NULL OR level = 'settlement'))
 );
 CREATE INDEX locations_parent_id_idx ON locations (parent_id);
 CREATE INDEX locations_municipality_id_idx ON locations (municipality_id);

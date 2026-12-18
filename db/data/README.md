@@ -97,9 +97,67 @@ The committed file was built from the extract of 2026-11-14. How the script buil
   `OSM_SETTLEMENT_NAMES`; one with no point at all gets no centre and is printed (Αντίπαρος, for now). An
   OSM "Κέντρο" in a settlement below those sizes is dropped
 
+# Settlement points
+
+`greek-settlement-points.csv` gives ~12.3k of the ~13.6k settlements in `greek-locations.csv` a point (lat/lon),
+for maps: ~11.4k from OpenStreetMap and ~0.9k, that OSM doesn't have, from GeoNames. It's written by the same `node scripts/build-neighbourhoods.js` run and loaded
+by `npm run db:neighbourhoods` into `locations.lat`/`lon`, which stay null for settlements not in the file.
+
+| column            | notes                                                                 |
+|-------------------|-----------------------------------------------------------------------|
+| `location_id`     | the settlement (`OTA-SET-…`)                                          |
+| `settlement`, `municipality` | readable names for reviewing the file by eye                |
+| `lat`, `lon`      | the OSM place node, or the GeoNames place                             |
+| `source_id`       | that node, `OSM-N-<node>`, or GeoNames place, `GN-<geonameid>`        |
+| `match`           | how it was found: `exact`, `alias`, `stem` or `geonames` (see below)  |
+
+OSM place nodes carry no ELSTAT code, so a settlement is matched by name, only against `place` nodes inside its
+own OSM municipality boundary:
+
+- `exact`: the settlement's official or modern name equals the node's `name`, `name:el`, `official_name`,
+  `old_name` or `alt_name`
+- `alias`: as `exact`, through `OSM_SETTLEMENT_NAMES` in the script, for settlements OSM names differently
+  (Λευκάς → Λευκάδα, Χάνι του Κοκκίνη → Κοκκίνη Χάνι)
+- `stem`: no exact match, but the names agree up to a case ending of at most 3 letters per word, the rule the
+  "Συνοικία" merge uses (Φιλιππιάς → Φιλιππιάδα, Μηλέα → Μηλιά, Μέγα Δουκάτο → Μεγάλο Δουκάτο)
+
+A city, town or village node beats a hamlet, which beats a suburb, an isolated dwelling or a locality; a quarter
+or neighbourhood counts only by exact name (Καλαμάκι, Ζεφύρι are mapped as quarters). A settlement gets no point
+when two nodes tie, or when it shares its node with a same-name settlement in the municipality, unless it has at
+least 10× that one's population (the town of Σούδα against its islet). Most of the ~2.2k without an OSM point are
+hamlets OSM doesn't map, or maps under another name; GeoNames fills about 900 of them. Settlements of 1,000+
+people left with no point at all are printed (none, as of the last build).
+
+- `geonames`: for a settlement left without an OSM point, the one GeoNames populated place (feature class `P`)
+  inside its OSM municipality whose name, alternate names or Latin form match the settlement's (dashes ignored).
+  None is taken when two places match, when a same-name settlement already has an OSM point within 1 km of it
+  (the same place), or when several settlements match it and the largest hasn't 10× the next one's population
+
+The GeoNames Greece dump is git-ignored too; download it before regenerating:
+
+```bash
+mkdir -p db/data/geonames
+curl -L -o /tmp/GR.zip https://download.geonames.org/export/dump/GR.zip && unzip -o /tmp/GR.zip GR.txt -d db/data/geonames
+```
+
+The committed file used the dump of 2026-12-17. Checked against GeoNames, 95% of the OSM points that GeoNames
+also has agree within 1 km; the rest are mostly a same-name place elsewhere that GeoNames lacks. ~1.3k
+settlements still have no point.
+
+`settlement-points-check.kml` is that check, for reviewing by eye in Google Earth Pro (File → Open), built from
+the 2026-12-17 data by a one-off script, not by the build: OSM points 3+ km from where GeoNames puts the same
+place in the municipality, or outside their municipality (red, GeoNames blue, joined by a line); `stem`/`alias`
+matches GeoNames can't confirm; the points filled from GeoNames; and GeoNames candidates the build left out for
+settlements still without a point. Fix a wrong point in OSM itself or through the script's overrides, not by
+copying coordinates from Google's imagery (its terms don't allow it).
+
 ## Attribution (required wherever the data is shown to users)
 
 OpenStreetMap data is © OpenStreetMap contributors, available under the Open Database License (ODbL):
 show "© OpenStreetMap contributors" with a link to https://www.openstreetmap.org/copyright alongside the
-ELSTAT credit. This file is a derived database, so if it is ever published as data (not just shown in
-the app), it must be offered under the ODbL too.
+ELSTAT credit, including on any map placed by the settlement points. Both files are derived databases, so if
+either is ever published as data (not just shown in the app), it must be offered under the ODbL too.
+
+The `geonames` settlement points are from GeoNames (https://www.geonames.org), under CC BY 4.0: credit
+"GeoNames" with a link to the licence (https://creativecommons.org/licenses/by/4.0/) wherever they're shown,
+as the About page does.

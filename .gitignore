@@ -35,3 +35,4 @@ Thumbs.db
 
 # raw OpenStreetMap extracts (large, re-downloadable; see db/data/README.md)
 db/data/osm/
+db/data/geonames/

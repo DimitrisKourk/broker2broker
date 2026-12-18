@@ -26,7 +26,7 @@ createdb -O broker2broker broker2broker
 psql -d broker2broker -c 'SET ROLE broker2broker' -f db/schema.sql
 ```
 
-Then load the `locations` table (Greek regions → settlements, from `db/data/greek-locations.csv`) with `npm run db:locations`, then the `neighbourhoods` table (OpenStreetMap neighbourhoods → settlement, from `db/data/greek-neighbourhoods.csv`) with `npm run db:neighbourhoods` (both re-runnable; see `db/data/README.md`). Dev data goes in the same way from a local seed file. `*.sql` is git-ignored except `db/schema.sql`, because dumps and seeds hold real user data — never commit one.
+Then load the `locations` table (Greek regions → settlements, from `db/data/greek-locations.csv`) with `npm run db:locations`, then the `neighbourhoods` table (OpenStreetMap neighbourhoods → settlement, from `db/data/greek-neighbourhoods.csv`) and each settlement's OSM point (`locations.lat`/`lon`, from `db/data/greek-settlement-points.csv`) with `npm run db:neighbourhoods` (both re-runnable; see `db/data/README.md`). Dev data goes in the same way from a local seed file. `*.sql` is git-ignored except `db/schema.sql`, because dumps and seeds hold real user data — never commit one.
 
 ## Backend architecture
 
