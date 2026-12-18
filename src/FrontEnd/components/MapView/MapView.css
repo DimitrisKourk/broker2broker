@@ -22,6 +22,10 @@
     outline: 2px solid var(--color-accent);
     outline-offset: -2px;
 }
+/* a stand-in pin (the neighbourhood's or settlement's point) until one is placed by hand */
+.map-view .map-view-marker-default {
+    opacity: 0.55;
+}
 .map-view-failed {
     position: absolute;
     inset: auto var(--space-3) var(--space-3);

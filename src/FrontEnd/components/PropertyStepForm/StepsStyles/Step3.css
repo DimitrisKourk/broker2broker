@@ -37,6 +37,11 @@
     font-size: var(--font-size-sm);
     cursor: pointer;
 }
+.PropertyStepFormStep3-pin-default{
+    margin-top: calc(-1 * var(--space-2));
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
 .PropertyStepFormStep3-pin-coordinates{
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);

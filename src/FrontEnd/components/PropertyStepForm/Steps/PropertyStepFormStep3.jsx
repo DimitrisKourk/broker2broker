@@ -93,7 +93,7 @@ const PropertyStepFormStep3 = () => {
         const round=n=>Math.round(n*1e6)/1e6;
         context.setProperty({...context.property,pin_lat:round(lat),pin_lon:round(lon)});
     }
-    //removing it also hides it again, so a pin set later doesn't start out shown
+    //back to the default point; also hidden again, so a pin set later doesn't start out shown
     const handleRemovePin=()=>{
         context.setProperty({...context.property,pin_lat:null,pin_lon:null,pin_visibility:"hidden"});
     }
@@ -106,13 +106,26 @@ const PropertyStepFormStep3 = () => {
     const hasPin=context.property.pin_lat!==null && context.property.pin_lat!==undefined && context.property.pin_lat!=="";
     const validPin=hasPin ? {lat:Number(context.property.pin_lat),lon:Number(context.property.pin_lon)} : null;
 
-    //the map looks at the pin, else the picked neighbourhood, else the settlement, else all of Greece
+    //without a pin set by hand, the exact location defaults to the smallest place picked: the neighbourhood's point,
+    //else the settlement's. Only shown here, never stored as the pin: property_search_point() (db/schema.sql) falls
+    //back the same way, and a stored copy would go stale when the place changes
     const neighbourhood=neighbourhoods.find(n=>n.neighbourhood_id===context.property.neighbourhood_id);
+    const hasPoint=(point)=>point && point.lat!==null && point.lat!==undefined;
     const asPoint=(point)=>({lat:Number(point.lat),lon:Number(point.lon)});
-    let mapCenter=GREECE, mapZoom=ZOOM.greece;
+    let defaultPoint=null, defaultLabel=null, mapCenter=GREECE, mapZoom=ZOOM.greece;
+    if(hasPoint(neighbourhood)){
+        defaultPoint=asPoint(neighbourhood);
+        defaultLabel=t('propertyForm.pinDefaultNeighbourhood',{name:neighbourhood.name});
+        mapZoom=ZOOM.neighbourhood;
+    }
+    else if(hasPoint(settlementPoint)){
+        defaultPoint=asPoint(settlementPoint);
+        defaultLabel=t('propertyForm.pinDefaultSettlement',{name:context.property.city});
+        mapZoom=ZOOM.settlement;
+    }
+    //the map looks at the pin, else the default point, else all of Greece
     if(validPin){ mapCenter=validPin; mapZoom=ZOOM.pin; }
-    else if(neighbourhood){ mapCenter=asPoint(neighbourhood); mapZoom=ZOOM.neighbourhood; }
-    else if(settlementPoint){ mapCenter=asPoint(settlementPoint); mapZoom=ZOOM.settlement; }
+    else if(defaultPoint) mapCenter=defaultPoint;
 
     //the stored short names are genitive ("Κοζάνης"), so they read as "Δ. Κοζάνης", "Π.Ε. Κοζάνης"
     const currentLocation=[
@@ -137,7 +150,7 @@ const PropertyStepFormStep3 = () => {
     else if(neighbourhoodsFailed) neighbourhoodPlaceholder=t('propertyForm.neighbourhoodsFailed');
     else if(!loadingNeighbourhoods && !neighbourhoods.length) neighbourhoodPlaceholder=t('propertyForm.noNeighbourhoods');
 
-    //fields and the pin's Show switch on the left; the hint, the map, Remove pin and the coordinates on the right; stacked in that order on a narrow panel
+    //fields and the pin's Show switch on the left; the hint, the map, Remove pin and the coordinates (or the default) on the right; stacked in that order on a narrow panel
     return (
         <div className='PropertyStepFormStep3 form-fields form-columns'>
             <div className="form-columns-grid">
@@ -165,13 +178,17 @@ const PropertyStepFormStep3 = () => {
                 </div>
                 <div className="form-column PropertyStepFormStep3-map-column">
                     <p className="PropertyStepFormStep3-pin-hint">{t('propertyForm.pinHint')}</p>
-                    <LazyMapView className="PropertyStepFormStep3-map" center={mapCenter} zoom={mapZoom} pin={validPin}
+                    <LazyMapView className="PropertyStepFormStep3-map" center={mapCenter} zoom={mapZoom}
+                                 pin={validPin ?? defaultPoint} pinDefault={!validPin}
                                  onPinChange={handleMapPin} label={t('propertyForm.pinMapLabel')}/>
                     {validPin &&
                         <div className="PropertyStepFormStep3-pin-controls">
-                            <button type="button" className="PropertyStepFormStep3-remove-pin" onClick={handleRemovePin}>{t('propertyForm.pinRemove')}</button>
+                            <button type="button" className="PropertyStepFormStep3-remove-pin" onClick={handleRemovePin}>
+                                {t(defaultPoint ? 'propertyForm.pinReset' : 'propertyForm.pinRemove')}</button>
                             <span className="PropertyStepFormStep3-pin-coordinates">{formatPin(validPin.lat,validPin.lon)}</span>
                         </div>}
+                    {!validPin && defaultLabel &&
+                        <p className="PropertyStepFormStep3-pin-default">{defaultLabel}</p>}
                 </div>
             </div>
         </div>

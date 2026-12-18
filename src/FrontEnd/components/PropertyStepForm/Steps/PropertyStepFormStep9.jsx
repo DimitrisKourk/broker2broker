@@ -38,6 +38,11 @@ const PropertyStepFormStep9 = ({type}) => {
     const visibility=property.visibility || "Private";
     //whether there is a pin and who sees it; the coordinates themselves are on the map in step 3
     const hasPin=property.pin_lat!==null && property.pin_lat!==undefined && property.pin_lat!=="";
+    //without one, the smallest place picked stands in (as on step 3's map)
+    let pinSummary=t('common.notDefined');
+    if(hasPin) pinSummary=`${t('propertyForm.pinSet')} · ${t(property.pin_visibility==="exact" ? 'propertyForm.pinShown' : 'propertyForm.pinHidden')}`;
+    else if(property.neighbourhood_id && property.neighborhood) pinSummary=t('propertyForm.pinDefaultNeighbourhood',{name:property.neighborhood});
+    else if(property.location_id && property.city) pinSummary=t('propertyForm.pinDefaultSettlement',{name:property.city});
 
   return (
     <div className="PropertyStepFormStep9">
@@ -76,7 +81,7 @@ const PropertyStepFormStep9 = ({type}) => {
             <dt>{t('propertyForm.summaryLocation')}</dt><dd>{place ? `${place}${property.region ? ` (${property.region})` : ""}` : t('common.notDefined')}</dd>
             <dt>{t('property.fields.property_address')}</dt><dd>{property.property_address?.trim() || t('common.notDefined')}</dd>
             <dt>{t('property.fields.pin_lat')}</dt>
-            <dd>{hasPin ? `${t('propertyForm.pinSet')} · ${t(property.pin_visibility==="exact" ? 'propertyForm.pinShown' : 'propertyForm.pinHidden')}` : t('common.notDefined')}</dd>
+            <dd>{pinSummary}</dd>
             <dt>{t('property.fields.visibility')}</dt>
             <dd>{valueLabel("visibility",visibility)}</dd>
         </dl>

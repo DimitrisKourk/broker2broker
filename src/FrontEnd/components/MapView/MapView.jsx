@@ -46,9 +46,10 @@ const drawArea=(map,area)=>{
 const samePoint=(a,b)=>a && b && a.lat===b.lat && a.lon===b.lon;
 
 //center/zoom: where to look; the map flies there whenever they change (except to a pin the map just placed itself).
-//pin: {lat,lon} or null. onPinChange(lat,lon): when given, the map is a picker (a click or a drag sets the pin).
+//pin: {lat,lon} or null; pinDefault: the pin is a stand-in (drawn faded) until one is placed by hand.
+//onPinChange(lat,lon): when given, the map is a picker (a click or a drag sets the pin).
 //approxArea: {lat,lon,radius} in metres, drawn as a soft circle. label: the map's accessible name
-export default function MapView({center, zoom, pin=null, onPinChange, approxArea=null, label, className}) {
+export default function MapView({center, zoom, pin=null, pinDefault=false, onPinChange, approxArea=null, label, className}) {
     const { t, i18n } = useTranslation();
     const lang=i18n.resolvedLanguage==="en" ? "en" : "el";
     const containerRef=useRef(null);
@@ -146,7 +147,8 @@ export default function MapView({center, zoom, pin=null, onPinChange, approxArea
             markerRef.current.setLngLat([pin.lon,pin.lat]);
             markerRef.current.setDraggable(picker);
         }
-    },[pin?.lat,pin?.lon,picker]); // eslint-disable-line react-hooks/exhaustive-deps
+        markerRef.current.getElement().classList.toggle("map-view-marker-default",pinDefault);
+    },[pin?.lat,pin?.lon,picker,pinDefault]); // eslint-disable-line react-hooks/exhaustive-deps
 
     //the parent rounds a placed pin to 6 decimals, so "the pin the map placed" is compared to that precision
     useEffect(()=>{
