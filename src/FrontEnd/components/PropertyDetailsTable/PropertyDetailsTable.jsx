@@ -6,6 +6,7 @@ import "./PropertyDetailsTable.css"
 import { floorLabel } from "../../utils/floors";
 import { parsePrice } from "../../utils/price";
 import { hasBedrooms, hasBathrooms, hasElevator, isLand } from "../../utils/propertyTypes";
+import { formatArea, pricePerArea, usesStremmata } from "../../utils/area";
 
 const formatEuros=(amount)=>`${amount.toLocaleString('el-GR')} €`;
 
@@ -22,10 +23,13 @@ function PropertyDetailsTable({parent}) {
     
     //in the step form the price is still as typed ("150.000"); 0 or unset means no price
     const price=parsePrice(context.property?.price);
-    const squareMeters=Number(context.property?.square_meters);
-    const pricePerSqm=price!==null && squareMeters>0 ? formatEuros(Math.round(price/squareMeters)) : '—';
     //only the rows the type has (utils/propertyTypes.js); land has none of the building ones
     const type=context.property.property_type;
+    //land's area and price go by the stremma, everything else's by the m² (utils/area.js)
+    const squareMeters=Number(context.property?.square_meters);
+    const perArea=pricePerArea(price,squareMeters,type);
+    const pricePerSqm=perArea!==null ? formatEuros(perArea) : '—';
+    const stremmata=usesStremmata(type);
     const building=!isLand(type);
     //the step form's overview shows every row the type has, with "not defined" for what was skipped, so the broker
     //can check the whole listing; the details page leaves the optional empty ones out.
@@ -48,7 +52,7 @@ function PropertyDetailsTable({parent}) {
                         <td className="spec-value">{price!==null ? `${formatEuros(price)}${perMonth}` : notDefined}</td>
                     </tr>
                     <tr>
-                        <td className="spec-feature">{t('property.fields.pricePerSqm')}</td>
+                        <td className="spec-feature">{t(stremmata ? 'property.fields.pricePerStremma' : 'property.fields.pricePerSqm')}</td>
                         <td className="spec-value">{pricePerSqm}{pricePerSqm!=='—' && perMonth}</td>
                     </tr>
                     {building && <>
@@ -62,8 +66,8 @@ function PropertyDetailsTable({parent}) {
                     </tr>
                     </>}
                     <tr>
-                        <td className="spec-feature">{t('property.fields.square_meters')}</td>
-                        <td className="spec-value">{review && !(squareMeters>0) ? notDefined : <>{context.property.square_meters||0} m&#178;</>}</td>
+                        <td className="spec-feature">{t(stremmata ? 'property.fields.area' : 'property.fields.square_meters')}</td>
+                        <td className="spec-value">{review && !(squareMeters>0) ? notDefined : formatArea(squareMeters||0,type,t)}</td>
                     </tr>
                     {building &&
                     <tr>

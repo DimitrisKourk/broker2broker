@@ -339,6 +339,7 @@
         "missingType": "Τύπος ακινήτου",
         "missingSettlement": "Οικισμός",
         "missingSqm": "Τετραγωνικά μέτρα",
+        "missingArea": "Εμβαδόν (στρέμματα)",
         "missingPrice": "Τιμή",
         "uploading": "Μεταφόρτωση…",
         "retryUpload": "Επανάληψη μεταφόρτωσης",
@@ -465,7 +466,14 @@
             "price": "Τιμή",
             "visibility": "Ορατότητα",
             "description": "Περιγραφή",
-            "pricePerSqm": "Τιμή ανά τ.μ."
+            "pricePerSqm": "Τιμή ανά τ.μ.",
+            "pricePerStremma": "Τιμή ανά στρέμμα",
+            "area": "Εμβαδόν",
+            "area_stremmata": "Εμβαδόν (στρέμματα)"
+        },
+        "units": {
+            "sqm": "m²",
+            "stremma": "στρ."
         },
         "bedrooms_one": "{{count}} υπνοδωμάτιο",
         "bedrooms_other": "{{count}} υπνοδωμάτια",

@@ -112,6 +112,7 @@ const validateAddressAndOwner= (propertyData)=>{
 
 //mirrored by the Step 4 inputs and FLOOR_OPTIONS in src/FrontEnd/utils/floors.js
 const SQM_MAX=100000;
+const LAND_SQM_MAX=10000000;    //10.000 stremmata; land is typed in stremmata but stored in m² like the rest
 const ROOMS_MAX=10;         //10 stands for "10 and up"
 const FLOOR_MIN=-2;         //-2 basement, -1 semi-basement, 0 ground floor
 const FLOOR_MAX=10;         //10 stands for "10 and up"
@@ -125,8 +126,9 @@ const validateSizeAndRooms= (propertyData)=>{
     if(sqm===undefined || sqm===null || sqm==="" || sqm===0){
         throw new ValidationError("Invalid size", {square_meters:"Square meters are required"});
     }
-    if(!Number.isInteger(sqm) || sqm<1 || sqm>SQM_MAX){
-        throw new ValidationError("Invalid size", {square_meters:`Whole square meters, 1 to ${SQM_MAX}`});
+    const sqmMax=LAND_TYPES.includes(propertyData.property_type) ? LAND_SQM_MAX : SQM_MAX;
+    if(!Number.isInteger(sqm) || sqm<1 || sqm>sqmMax){
+        throw new ValidationError("Invalid size", {square_meters:`Whole square meters, 1 to ${sqmMax}`});
     }
 
     const wholeNumber=(key,min,max)=>{

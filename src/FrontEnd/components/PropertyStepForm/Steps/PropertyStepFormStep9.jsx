@@ -6,6 +6,7 @@ import { parsePrice } from "../../../utils/price";
 import LostImagesNotice from "../../LostImagesNotice/LostImagesNotice";
 import GoToStepButton from "../../GoToStepButton/GoToStepButton";
 import '../StepsStyles/Step9.css';
+import { usesStremmata } from "../../../utils/area";
 
 //where each field the server checks (property.service.js) is entered, so a 400's field errors can link to it
 //labels are property.fields.<field> in i18n/*.json
@@ -28,7 +29,7 @@ const PropertyStepFormStep9 = ({type}) => {
         property.rental!==0 && property.rental!==1 && {step:1,text:t('propertyForm.missingRental')},
         !property.property_type && {step:2,text:t('propertyForm.missingType')},
         !property.location_id && {step:3,text:t('propertyForm.missingSettlement')},
-        !(Number(property.square_meters)>0) && {step:4,text:t('propertyForm.missingSqm')},
+        !(Number(property.square_meters)>0) && {step:4,text:t(usesStremmata(property.property_type) ? 'propertyForm.missingArea' : 'propertyForm.missingSqm')},
         parsePrice(property.price)===null && {step:8,text:t('propertyForm.missingPrice')},
     ].filter(Boolean);
 

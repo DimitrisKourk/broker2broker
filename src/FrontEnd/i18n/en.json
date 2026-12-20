@@ -339,6 +339,7 @@
         "missingType": "Property type",
         "missingSettlement": "Settlement",
         "missingSqm": "Square meters",
+        "missingArea": "Area (stremmata)",
         "missingPrice": "Price",
         "uploading": "Uploading…",
         "retryUpload": "Retry Upload",
@@ -465,7 +466,14 @@
             "price": "Price",
             "visibility": "Visibility",
             "description": "Description",
-            "pricePerSqm": "Price per sqm"
+            "pricePerSqm": "Price per sqm",
+            "pricePerStremma": "Price per stremma",
+            "area": "Area",
+            "area_stremmata": "Area (stremmata)"
+        },
+        "units": {
+            "sqm": "m²",
+            "stremma": "str."
         },
         "bedrooms_one": "{{count}} bedroom",
         "bedrooms_other": "{{count}} bedrooms",

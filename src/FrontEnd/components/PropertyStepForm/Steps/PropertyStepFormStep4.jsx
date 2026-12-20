@@ -8,6 +8,8 @@ import '../StepsStyles/Step4.css';
 import TextInputComponent from '../../TextInputComponent/TextInputComponent';
 import { floorOptions } from '../../../utils/floors';
 import { hasBedrooms, hasBathrooms, hasElevator, isLand } from '../../../utils/propertyTypes';
+import { useState } from 'react';
+import { usesStremmata, cleanStremmataText, stremmataTextToSqm, sqmToStremmataText } from '../../../utils/area';
 
 //0-10, where 10 stands for "10 and up"; the range is mirrored by ROOMS_MAX in property.service.js
 const ROOM_OPTIONS=[0,1,2,3,4,5,6,7,8,9,10].map(value=>({value,label:value===10?"10+":String(value)}));
@@ -38,10 +40,24 @@ const PropertyStepFormStep4 = () => {
     const handleSqmChange=(event)=>{
         context.setProperty({...context.property,square_meters:event.target.value.replace(/\D/g,"")});
     }
+    //land is typed in stremmata (utils/area.js) but kept in square meters like every other type. The text as typed
+    //("4," halfway through "4,5") shows for as long as it still means the stored value; otherwise (an edited listing,
+    //a cleared field) the stored value shows, converted
+    const stremmata=usesStremmata(type);
+    const [stremmataText,setStremmataText]=useState("");
+    const sqm=context.property?.square_meters ?? "";
+    const shownStremmata=stremmataTextToSqm(stremmataText)===String(sqm) ? stremmataText : sqmToStremmataText(sqm);
+    const handleStremmataChange=(event)=>{
+        const text=cleanStremmataText(event.target.value);
+        setStremmataText(text);
+        context.setProperty({...context.property,square_meters:stremmataTextToSqm(text)});
+    }
 
     return (
         <div className='PropertyStepFormStep4 form-fields'>
-                <TextInputComponent mode="numeric" label={t('property.fields.square_meters')} inputId="sqm" maxLength={6} value={context.property?.square_meters ?? ""} onChange={handleSqmChange}/>
+                {stremmata
+                    ? <TextInputComponent mode="decimal" label={t('property.fields.area_stremmata')} inputId="sqm" maxLength={9} value={shownStremmata} onChange={handleStremmataChange}/>
+                    : <TextInputComponent mode="numeric" label={t('property.fields.square_meters')} inputId="sqm" maxLength={6} value={context.property?.square_meters ?? ""} onChange={handleSqmChange}/>}
                 {(showBeds || showBaths) &&
                 <div className='form-field-pair'>
                 {showBeds &&

@@ -15,6 +15,7 @@ import PropertyNoPhoto from '../PropertyNoPhoto/PropertyNoPhoto';
 import { hasPhotos } from '../../utils/propertyImages';
 import { hasBedrooms, hasBathrooms, hasElevator, isLand } from '../../utils/propertyTypes';
 import { formatDate } from '../../utils/formatDate';
+import { formatArea, formatAreaValue, areaUnitKey, pricePerArea } from '../../utils/area';
 
 //layout: the grid's tile layout; "wide" cards have room for the extra details the others leave out
 function PropertyCard({property, layout='grid'}) {
@@ -27,7 +28,9 @@ function PropertyCard({property, layout='grid'}) {
         ? [property.neighborhood,property.city]
         : [property.city,property.municipality]).filter(Boolean).join(', ');
     const wide=layout==='wide';
-    const pricePerSqm=property.price && property.square_meters>0 ? Math.round(property.price/property.square_meters) : null;
+    //land's area and price go by the stremma, everything else's by the m² (utils/area.js)
+    const pricePerSqm=pricePerArea(property.price,property.square_meters,property.property_type);
+    const areaUnit=t(areaUnitKey(property.property_type));
     //only the features the listing actually has, and only those its type has (utils/propertyTypes.js)
     const features=wide ? [
         property.construction_date && t('property.card.built', {year: property.construction_date}),
@@ -75,9 +78,9 @@ function PropertyCard({property, layout='grid'}) {
                 <div>{property.baths}</div>
                 {statLabel(t('property.fields.baths'))}
             </div>}
-            <div className='property-card-sqm' title={`${property.square_meters} m²`}>
+            <div className='property-card-sqm' title={formatArea(property.square_meters,property.property_type,t)}>
                 <svg role="img" aria-label={t('property.fields.square_meters')} xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="white" viewBox='0 0 16 16'><path d="M7.5 1.906v.938h1v-.938zm0 1.875v.938h1V3.78h-1zm0 1.875v.938h1v-.938zM1.906 8.5h.938v-1h-.938zm1.875 0h.938v-1H3.78v1zm1.875 0h.938v-1h-.938zm2.813 0v-.031H8.5V7.53h-.031V7.5H7.53v.031H7.5v.938h.031V8.5zm.937 0h.938v-1h-.938zm1.875 0h.938v-1h-.938zm1.875 0h.938v-1h-.938zM7.5 9.406v.938h1v-.938zm0 1.875v.938h1v-.938zm0 1.875v.938h1v-.938z"/><path d="M0 0v16h16V0zm1 1h14v14H1z"/></svg>
-                <div>{property.square_meters}{wide && <span className='property-card-stat-unit'> m²</span>}</div>
+                <div>{formatAreaValue(property.square_meters,property.property_type)}{wide && <span className='property-card-stat-unit'> {areaUnit}</span>}</div>
                 {statLabel(t('property.card.area'))}
             </div>
             {/* land has no floor */}
@@ -103,7 +106,7 @@ function PropertyCard({property, layout='grid'}) {
             <span>{property.price ? property.price.toLocaleString('el-GR') : '—'}</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4 9.42h1.063C5.4 12.323 7.317 14 10.34 14c.622 0 1.167-.068 1.659-.185v-1.3c-.484.119-1.045.17-1.659.17-2.1 0-3.455-1.198-3.775-3.264h4.017v-.928H6.497v-.936q-.002-.165.008-.329h4.078v-.927H6.618c.388-1.898 1.719-2.985 3.723-2.985.614 0 1.175.05 1.659.177V2.194A6.6 6.6 0 0 0 10.341 2c-2.928 0-4.82 1.569-5.244 4.3H4v.928h1.01v1.265H4v.928z"/></svg>
             {property.rental===1 && <span className='property-card-price-period'>{t('property.perMonth')}</span>}
-            {wide && pricePerSqm!==null && <span className='property-card-price-sqm'>{pricePerSqm.toLocaleString('el-GR')} €/m²</span>}
+            {wide && pricePerSqm!==null && <span className='property-card-price-sqm'>{pricePerSqm.toLocaleString('el-GR')} €/{areaUnit}</span>}
         </div>
     );
     const actions=(
