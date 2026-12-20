@@ -4,7 +4,8 @@ import { UsePropertyStepForm } from '../PropertyStepFormContext/PropertyStepForm
 import { IMAGE_TYPES, IMAGE_MAX_MB, IMAGE_MAX_COUNT } from '../../utils/propertyImages';
 
 
-const CustomImageFileInput = () => {
+//children (e.g. step 7's trash can) sit in a row next to the Add button
+const CustomImageFileInput = ({children}) => {
   const context=UsePropertyStepForm();
   const { t } = useTranslation();
   const fileInputRef = useRef(null);
@@ -25,7 +26,10 @@ const CustomImageFileInput = () => {
 
   return (
     <div className={"image-input-container"}>
-      <button type="button" onClick={handleImageUploadClick}>{t('propertyForm.images.add')}</button>
+      <div className="image-input-actions">
+        <button type="button" onClick={handleImageUploadClick}>{t('propertyForm.images.add')}</button>
+        {children}
+      </div>
       <p className="image-input-hint">{t('propertyForm.images.inputHint', {mb: IMAGE_MAX_MB, max: IMAGE_MAX_COUNT})}</p>
         <input
           ref={fileInputRef}

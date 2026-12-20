@@ -8,7 +8,9 @@
 .PropertyStepFormStep7 .image-grid{
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
+    /*full width, so the rows start at the step's left edge instead of the grid shrinking to its centred content*/
+    align-self: stretch;
     gap: .75rem;
     margin: 0;
     padding: 0;
@@ -16,7 +18,7 @@
 }
 .PropertyStepFormStep7 .image-grid li{
     position: relative;
-    width: 8rem;
+    width: 10rem;
     aspect-ratio: 4/3;
 }
 .PropertyStepFormStep7 .image-grid img{
@@ -25,30 +27,103 @@
     object-fit: cover;
     border-radius: 1rem;
 }
-.PropertyStepFormStep7 .cover-badge{
+.PropertyStepFormStep7 .image-tile{
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 1rem;
+    background: none;
+    cursor: inherit;
+}
+.PropertyStepFormStep7 .image-tile:focus-visible{
+    outline: 3px solid var(--color-text);
+    outline-offset: 2px;
+}
+.PropertyStepFormStep7 li.selected .image-tile{
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+.PropertyStepFormStep7 li.selected .image-tile:focus-visible{
+    box-shadow: 0 0 0 7px var(--color-text);
+}
+.PropertyStepFormStep7 .cover-badge,
+.PropertyStepFormStep7 .new-badge{
+    pointer-events: none;
+}
+.PropertyStepFormStep7 .image-input-actions{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+}
+.PropertyStepFormStep7 .image-trash{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-elevated-2);
+    color: var(--color-text-muted);
+    opacity: .6;
+    cursor: not-allowed;
+    transition: background-color .15s, color .15s, opacity .15s, transform .15s;
+}
+.PropertyStepFormStep7 .image-trash.armed{
+    border-color: var(--color-danger-strong);
+    background-color: var(--color-danger-strong);
+    color: var(--color-text);
+    opacity: 1;
+    cursor: pointer;
+}
+.PropertyStepFormStep7 .image-trash.armed:hover,
+.PropertyStepFormStep7 .image-trash.over{
+    border-color: var(--color-danger);
+}
+.PropertyStepFormStep7 .image-trash.over{
+    transform: scale(1.15);
+}
+.PropertyStepFormStep7 .image-trash:focus-visible{
+    outline: 3px solid var(--color-text);
+    outline-offset: 2px;
+}
+.PropertyStepFormStep7 .image-undo{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: var(--radius-md);
+}
+.PropertyStepFormStep7 .image-undo:focus-visible{
+    outline: 3px solid var(--color-text);
+    outline-offset: 2px;
+}
+.PropertyStepFormStep7 .image-undo:disabled{
+    opacity: .5;
+    cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce){
+    .PropertyStepFormStep7 .image-trash{
+        transition: none;
+    }
+}
+.PropertyStepFormStep7 .cover-badge,
+.image-drag-overlay .cover-badge{
     position: absolute;
     left: .4rem;
     bottom: .4rem;
     padding: .1rem .5rem;
     border-radius: .5rem;
-    background-color: #f67d00;
+    background-color: var(--color-accent);
     color: white;
     font-size: .8rem;
-}
-.PropertyStepFormStep7 .remove-image{
-    position: absolute;
-    top: .3rem;
-    right: .3rem;
-    width: 1.8rem;
-    height: 1.8rem;
-    padding: 0;
-    border-radius: 50%;
-    line-height: 1;
-    cursor: pointer;
-}
-.PropertyStepFormStep7 .remove-image:focus-visible{
-    outline: 3px solid white;
-    outline-offset: 2px;
 }
 .PropertyStepFormStep7 .image-input-hint{
     margin: .3rem 0 0;
@@ -58,7 +133,7 @@
 .PropertyStepFormStep7 .image-input-skipped{
     margin: .3rem 0 0;
     padding-left: 1.2rem;
-    color: #ff9020;
+    color: var(--color-accent-hover);
     font-size: .85rem;
 }
 .PropertyStepFormStep7 .image-grid li{
@@ -66,9 +141,23 @@
     cursor: grab;
 }
 .PropertyStepFormStep7 .image-grid li.dragging{
-    z-index: 1;
+    opacity: .35;
+}
+/*the copy that follows the pointer while dragging: portalled to <body>, so it isn't under .PropertyStepFormStep7*/
+.image-drag-overlay{
+    position: relative;
+    width: 10rem;
+    aspect-ratio: 4/3;
     cursor: grabbing;
-    opacity: .85;
+    box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .5);
+    border-radius: 1rem;
+}
+.image-drag-overlay img{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 1rem;
 }
 .PropertyStepFormStep7 .new-badge{
     position: absolute;
@@ -79,30 +168,6 @@
     background-color: rgba(0,0,0,.6);
     color: white;
     font-size: .75rem;
-}
-.PropertyStepFormStep7 .image-tile-actions{
-    position: absolute;
-    right: .3rem;
-    bottom: .3rem;
-    display: flex;
-    gap: .25rem;
-}
-.PropertyStepFormStep7 .image-tile-actions button{
-    width: 1.6rem;
-    height: 1.6rem;
-    padding: 0;
-    border-radius: 50%;
-    font-size: .75rem;
-    line-height: 1;
-    cursor: pointer;
-}
-.PropertyStepFormStep7 .image-tile-actions button:disabled{
-    opacity: .35;
-    cursor: default;
-}
-.PropertyStepFormStep7 .image-tile-actions button:focus-visible{
-    outline: 3px solid white;
-    outline-offset: 2px;
 }
 .PropertyStepFormStep7 .image-grid-hint{
     margin: 0;

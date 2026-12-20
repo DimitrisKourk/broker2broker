@@ -1,7 +1,7 @@
 import { useState,useEffect,useRef,useContext, createContext } from "react";
 import i18n from "../../i18n";
 import { apiFetch } from "../../utils/apiClient";
-import { filterNewImages } from "../../utils/propertyImages";
+import { filterNewImages, IMAGE_MAX_COUNT } from "../../utils/propertyImages";
 const PropertyStepFormContext = createContext(null);
 
 //only the new-property form keeps a draft, so a reload doesn't lose it. An edit always loads from the server
@@ -38,14 +38,22 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
     const imageNumber=newImages.length;
     //the images as they are on the server, to tell what a submit has to change
     const [savedImages,setSavedImages]=useState([]);
-    const removedImageCount=savedImages.filter(saved=>!images.some(image=>image.image_id===saved.image_id)).length;
     const nextImageKey=useRef(0);
-    //preview URLs are freed when a pick is removed or saved, and any left when the form unmounts
+    //images removed on step 7, newest last, each with the place it had, so they can be undone one at a time
+    const [deletedImages,setDeletedImages]=useState([]);
+    //preview URLs are kept while a removed pick can still be undone, then freed when the pick is saved or the
+    //form is cleared, submitted or unmounted
     const imagesRef=useRef(images);
+    const deletedImagesRef=useRef(deletedImages);
     useEffect(()=>{
         imagesRef.current=images;
-    },[images]);
-    useEffect(()=>()=>imagesRef.current.forEach(image=>image.url && URL.revokeObjectURL(image.url)),[]);
+        deletedImagesRef.current=deletedImages;
+    },[images,deletedImages]);
+    const revokeDeleted=(deleted)=>deleted.forEach(({image})=>image.url && URL.revokeObjectURL(image.url));
+    useEffect(()=>()=>{
+        imagesRef.current.forEach(image=>image.url && URL.revokeObjectURL(image.url));
+        revokeDeleted(deletedImagesRef.current);
+    },[]);
     //images picked before a reload: the draft remembers how many, so Steps 7 and 9 can say they're gone
     const [lostImageCount,setLostImageCount]=useState(()=>draft?.imageCount ?? 0);
     //set once a new property's data is saved; a retry after the images failed updates it instead of creating another
@@ -89,9 +97,27 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
         return skipped;
     };
     const removeImage=(key)=>{
-        const image=images.find(image=>image.key===key);
-        if(image?.url) URL.revokeObjectURL(image.url);
+        const index=images.findIndex(image=>image.key===key);
+        if(index===-1) return;
+        setDeletedImages([...deletedImages,{image:images[index],index}]);
         setImages(images.filter(image=>image.key!==key));
+    };
+    //a new pick can't come back once the upload limit is full again
+    const lastDeleted=deletedImages[deletedImages.length-1];
+    const canRestoreImage=Boolean(lastDeleted) && !(lastDeleted.image.file && imageNumber>=IMAGE_MAX_COUNT);
+    //puts the most recently removed image back where it was and returns its key
+    const restoreImage=()=>{
+        if(!canRestoreImage) return null;
+        const {image,index}=lastDeleted;
+        const restored=[...images];
+        restored.splice(Math.min(index,restored.length),0,image);
+        setImages(restored);
+        setDeletedImages(deletedImages.slice(0,-1));
+        return image.key;
+    };
+    const forgetDeletedImages=()=>{
+        revokeDeleted(deletedImages);
+        setDeletedImages([]);
     };
     //moves an image to a new place in the list; place 0 makes it the cover
     const moveImage=(key,toIndex)=>{
@@ -122,6 +148,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
         setStep(1);
         images.forEach(image=>image.url && URL.revokeObjectURL(image.url));
         setImages([]);
+        forgetDeletedImages();
         setSavedImages([]);
         setLostImageCount(0);
         setCreatedPropertyId(null);
@@ -179,6 +206,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
         if(keepsDraft) clearDraft();
         setCreatedPropertyId(null);
         setImages([]);
+        forgetDeletedImages();
         setSavedImages([]);
         setLostImageCount(0);
         setStep(formpages);
@@ -235,6 +263,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
                 const saved=(res.success===true ? res.images : []).map(({image_id,image_path})=>({key:`saved-${image_id}`,image_id,image_path}));
                 setImages(saved);
                 setSavedImages(saved);
+                forgetDeletedImages();
             })
             .catch(e => {
                 console.log(e)
@@ -257,7 +286,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
     }
 
     return (
-        <PropertyStepFormContext.Provider value={{step,property,setProperty,images,cacheImages,removeImage,moveImage,imageNumber,removedImageCount,lostImageCount,dismissLostImages, nextStep, prevStep,goToStep,clearStorage,uploadProperty,updateProperty,submitting,submitError,createdPropertyId,getPropertyDetails,modalOpen,handleModalClose,handleModalOpen}}>
+        <PropertyStepFormContext.Provider value={{step,property,setProperty,images,cacheImages,removeImage,restoreImage,canRestoreImage,deletedImageCount:deletedImages.length,moveImage,imageNumber,lostImageCount,dismissLostImages, nextStep, prevStep,goToStep,clearStorage,uploadProperty,updateProperty,submitting,submitError,createdPropertyId,getPropertyDetails,modalOpen,handleModalClose,handleModalOpen}}>
             {children}
         </PropertyStepFormContext.Provider>
     );
