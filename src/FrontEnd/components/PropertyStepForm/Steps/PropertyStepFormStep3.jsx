@@ -48,8 +48,8 @@ const PropertyStepFormStep3 = () => {
     //the settlement's own point, sent with its neighbourhoods; the map centres on it
     const [settlementPoint,setSettlementPoint]=useState(null);
     const locationId=context.property.location_id;
-    //what the lookup (GET /api/geocoding/reverse) found at the last pin set by hand: the address, offered when the
-    //field already has one, and the place (settlement, maybe neighbourhood) it's in. lookupRef numbers the
+    //what the lookup (GET /api/geocoding/reverse) found at the last pin set by hand: the address, and the place
+    //(settlement, maybe neighbourhood) it's in; both only say what was filled in from the pin. lookupRef numbers the
     //lookups, so a slow answer for an earlier pin is dropped; propertyRef is the latest property, for the answer
     //to compare with, as the pin set since the lookup started isn't in that render's context.property
     const [addressSuggestion,setAddressSuggestion]=useState(null);
@@ -99,13 +99,15 @@ const PropertyStepFormStep3 = () => {
             neighbourhood_id:option.value,
             neighborhood:option.value ? option.label : ""});
     }
-        const handleAddressChange=(event)=>{
-        context.setProperty({...context.property,property_address:event.target.value});
+    //an emptied address (by the X or by hand) drops the pin too, back to the default point (withoutPin, below)
+    const handleAddressChange=(event)=>{
+        const property={...context.property,property_address:event.target.value};
+        context.setProperty(event.target.value.trim() ? property : withoutPin(property));
     }
     //looks up what's at a pin set by hand. The place it's in always replaces the picked one (the pin is the more
     //exact of the two), keeping a picked neighbourhood only when the pin is in the same settlement and no
-    //neighbourhood is near it. The address fills only an empty field; otherwise it's offered under it (rendered
-    //below), so nothing typed is overwritten. Nothing found, or a failed lookup, changes nothing
+    //neighbourhood is near it. A street found replaces the address too, typed or not (the broker adds the number
+    //afterwards). Nothing found, or a failed lookup, changes nothing
     const suggestFromPin=(lat,lon)=>{
         const lookup=++lookupRef.current;
         setAddressSuggestion(null);
@@ -119,7 +121,7 @@ const PropertyStepFormStep3 = () => {
                 setPlaceSuggestion(place);
                 let property=propertyRef.current;
                 if(place) property=withLocation(property,place);
-                if(address && !property.property_address?.trim()) property={...property,property_address:address};
+                if(address) property={...property,property_address:address};
                 if(property!==propertyRef.current) context.setProperty(property);
             })
             .catch(e=>console.log(e));
@@ -132,14 +134,14 @@ const PropertyStepFormStep3 = () => {
     }
     //back to the default point; also hidden again, so a pin set later doesn't start out shown. The default point
     //isn't the property's own, so no address is offered for it
-    const handleRemovePin=()=>{
+    const withoutPin=(property)=>{
         lookupRef.current++;
         setAddressSuggestion(null);
         setPlaceSuggestion(null);
-        context.setProperty({...context.property,pin_lat:null,pin_lon:null,pin_visibility:"hidden"});
+        return {...property,pin_lat:null,pin_lon:null,pin_visibility:"hidden"};
     }
-    const handleUseSuggestion=()=>{
-        context.setProperty({...context.property,property_address:addressSuggestion});
+    const handleRemovePin=()=>{
+        context.setProperty(withoutPin(context.property));
     }
     const handlePinVisibilityChange=(event)=>{
         context.setProperty({...context.property,pin_visibility:event.target.checked ? "exact" : "hidden"});
@@ -223,10 +225,8 @@ const PropertyStepFormStep3 = () => {
                     <OsmCredit className="PropertyStepFormStep3-osm-credit"/>
                     {/* maxLength matches the column widths the service checks */}
                     <TextInputComponent mode="text" label={t('property.fields.property_address')} inputId="address" maxLength={60} value={context.property.property_address} onChange={handleAddressChange}/>
-                    {addressSuggestion && (context.property.property_address===addressSuggestion
-                        ? <p className="PropertyStepFormStep3-address-note">{t('propertyForm.addressFromPin')}</p>
-                        : <button type="button" className="PropertyStepFormStep3-suggestion PropertyStepFormStep3-address-suggestion" onClick={handleUseSuggestion}>
-                              {t('propertyForm.addressSuggest',{address:addressSuggestion})}</button>)}
+                    {addressSuggestion && context.property.property_address===addressSuggestion &&
+                        <p className="PropertyStepFormStep3-address-note">{t('propertyForm.addressFromPin')}</p>}
                     {validPin &&
                         <ToggleSwitch label={t('propertyForm.pinShow')} isChecked={context.property.pin_visibility==="exact"} onToggle={handlePinVisibilityChange}/>}
                 </div>
