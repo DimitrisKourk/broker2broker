@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 //a text input with a list of suggested values under it (ARIA combobox): typing filters the list by the typed digits,
 //arrows move through it, Enter/click picks. Each option is {value,label}, plus match when the label isn't what
 //typing should match ("1990 onwards" matches as "1990"), and picking one hands its value to onChange. Enter with nothing highlighted is left alone, so it still submits the form
-function SuggestInput({value,onChange,options,onBlur,...inputProps}) {
+function SuggestInput({value,onChange,options,onBlur,inputMode="numeric",...inputProps}) {
     const listId=useId();
     const [open,setOpen]=useState(false);
     const [active,setActive]=useState(-1);
@@ -45,7 +45,7 @@ function SuggestInput({value,onChange,options,onBlur,...inputProps}) {
 
     return (
         <span className="suggest-input">
-            <input {...inputProps} type="text" inputMode="numeric" autoComplete="off"
+            <input {...inputProps} type="text" inputMode={inputMode} autoComplete="off"
                 role="combobox" aria-autocomplete="list" aria-expanded={expanded} aria-controls={listId}
                 aria-activedescendant={expanded && active>=0 ? `${listId}-${active}` : undefined}
                 value={value}

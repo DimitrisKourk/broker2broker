@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import Select from "react-select";
 import PropertySearchBar from "../../components/PropertySearchBar/PropertySearchBar";
 import RangePill from "../../components/RangePill/RangePill";
-import { PRESETS, RANGES, rangeSummary, readRange } from "../../components/RangePill/ranges";
+import { rangesFor, presetsFor, rangeSummary, readRange } from "../../components/RangePill/ranges";
 import { valueOptions } from "../../utils/valueLabels";
 import { useSlidingMenu } from "../../utils/useSlidingMenu";
 import { PROPERTY_TYPES } from "../../utils/propertyTypes";
@@ -38,8 +38,8 @@ function HomeSearch() {
         const nextErrors={};
         //a search needs at least one picked place (the server refuses one without); typed text alone doesn't count
         if(!places.length) nextErrors.loc='search.placeRequired';
-        for(const range of RANGES){
-            const {params,error}=readRange(range.keys,ranges[range.name]);
+        for(const range of rangesFor(types)){
+            const {params,error}=readRange(range,ranges[range.name]);
             if(error) nextErrors[range.name]=error;
             else params.forEach(([key,value])=>query.set(key,String(value)));
         }
@@ -76,12 +76,13 @@ function HomeSearch() {
                         noOptionsMessage={()=>t('search.filters.noMoreTypes')}/>
                 </div>
 
-                {RANGES.map(range=>
+                {rangesFor(types).map(range=>
                     <RangePill key={range.name} label={t(range.labelKey)} shortLabel={t(range.shortKey)}
                         values={ranges[range.name]} onChange={setRange(range.name)}
-                        presets={range.name==="price" ? PRESETS[listing] : PRESETS[range.name]}
+                        presets={presetsFor(range,listing)}
                         openEnded={range.openEnded}
-                        summary={rangeSummary(range.name,ranges[range.name],t)}
+                        parse={range.scale.parse} decimal={range.chip==="stremma"}
+                        summary={rangeSummary(range,ranges[range.name],t)}
                         error={errors[range.name] && t(errors[range.name])}/>
                 )}
             </div>

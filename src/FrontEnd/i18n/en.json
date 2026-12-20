@@ -704,6 +704,8 @@
             "priceShort": "Price",
             "sqm": "Area (m²)",
             "sqmShort": "m²",
+            "stremma": "Area (stremmata)",
+            "stremmaShort": "str.",
             "min": "Min",
             "max": "Max",
             "beds": "Bedrooms",
@@ -726,6 +728,7 @@
             "byAssociates": "My associates",
             "errors": {
                 "number": "Whole numbers only",
+                "stremmata": "A number with up to 3 decimals",
                 "range": "From {{min}} to {{max}}",
                 "minOverMax": "Min is above max"
             }
@@ -739,6 +742,9 @@
             "sqmRange": "{{min}} – {{max}} m²",
             "sqmMin": "From {{min}} m²",
             "sqmMax": "Up to {{max}} m²",
+            "stremmaRange": "{{min}} – {{max}} str.",
+            "stremmaMin": "From {{min}} str.",
+            "stremmaMax": "Up to {{max}} str.",
             "beds_one": "{{count}}+ bedroom",
             "beds_other": "{{count}}+ bedrooms",
             "floor": "Floor: {{floor}} and up",

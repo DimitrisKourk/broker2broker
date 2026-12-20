@@ -10,8 +10,9 @@ const format=(number)=>number.toLocaleString('el-GR');
 //It opens on hover, on keyboard focus and on click/tap (the pill stays open until a click outside), and stays open
 //while it holds an error. The open panel floats over what's to its right; when there's no room there it opens to
 //the left instead. Below 768px it's always open (see RangePill.css). floatOut is for a pill inside a scrolling box. presets are numbers; openEnded adds a last "N+"
-//option that means "N" as a min and "no max" as a max
-function RangePill({label,shortLabel,values,onChange,presets,openEnded,summary,error,floatOut}) {
+//option that means "N" as a min and "no max" as a max. parse reads a typed value in the presets' unit (whole numbers
+//unless given); decimal brings up a keyboard with a decimal comma on phones
+function RangePill({label,shortLabel,values,onChange,presets,openEnded,summary,error,floatOut,parse=parseWhole,decimal}) {
     const { t } = useTranslation();
     const panelId=useId();
     const errorId=useId();
@@ -104,7 +105,7 @@ function RangePill({label,shortLabel,values,onChange,presets,openEnded,summary,e
         return ()=>observer.disconnect();
     },[]);
 
-    const [min,max]=values.map(parseWhole);
+    const [min,max]=values.map(parse);
     const last=presets[presets.length-1];
     const options=(index)=>{
         const fits=(number)=>index===0 ? (typeof max!=="number" || number<=max) : (typeof min!=="number" || number>=min);
@@ -137,7 +138,7 @@ function RangePill({label,shortLabel,values,onChange,presets,openEnded,summary,e
                     {placeholders.map((placeholder,index)=><span key={placeholder} className="range-pill-item">
                         {index>0 && <span aria-hidden="true">–</span>}
                         <SuggestInput value={values[index]} onChange={(value)=>onChange(index,value)}
-                            options={options(index)} placeholder={placeholder}
+                            options={options(index)} placeholder={placeholder} inputMode={decimal ? "decimal" : "numeric"}
                             aria-label={`${label}: ${placeholder}`}
                             aria-invalid={error ? true : undefined}
                             aria-describedby={error ? errorId : undefined}/>

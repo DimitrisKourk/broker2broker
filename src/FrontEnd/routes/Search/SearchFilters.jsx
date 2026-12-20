@@ -10,7 +10,7 @@ import { PropertyTypeOptionLabel } from "../../components/PropertyTypeIcon/Prope
 import RangePill from "../../components/RangePill/RangePill";
 import SuggestInput from "../../components/RangePill/SuggestInput";
 import ToggleChip from "../../components/ToggleChip/ToggleChip";
-import { PRESETS, RANGES, rangeSummary, readRange } from "../../components/RangePill/ranges";
+import { rangesFor, presetsFor, shownFromParams, rangeSummary, readRange } from "../../components/RangePill/ranges";
 import { PROPERTY_STATES, ENERGY_CLASSES, BEDS, AMENITIES, TYPING_DELAY_MS, YEAR_MIN, YEAR_MAX, YEAR_PRESETS, parseWhole } from "./filterParams";
 import { selectStyles } from "../../utils/selectStyles";
 
@@ -61,28 +61,29 @@ function YearFilter({id,label,param,params,update}) {
     )
 }
 
-//URL numbers as the pill shows them, with Greek thousands dots
-const shown=(list)=>list.map(value=>value==="" ? "" : Number(value).toLocaleString('el-GR'));
-
-//a price or m² range as the /home pill. The URL follows the typing once it pauses (a picked suggestion included);
-//a value the server would refuse, or a min above the max, shows on the pill and isn't sent
+//a price or area range as the /home pill. The URL follows the typing once it pauses (a picked suggestion included);
+//a value the server would refuse, or a min above the max, shows on the pill and isn't sent. The area is in m² in
+//the URL whatever unit the pill shows (stremmata when only land types are picked, ranges.js)
 function RangeFilter({range,params,update,presets}) {
     const { t } = useTranslation();
     const fromParams=range.keys.map(key=>params.get(key) ?? "");
-    const paramsKey=fromParams.join("|");
-    const [values,setValues]=useState(()=>shown(fromParams));
+    const paramsKey=[range.chip,...fromParams].join("|");
+    const [values,setValues]=useState(()=>shownFromParams(range,fromParams));
     const [error,setError]=useState(null);
     const timer=useRef(null);
 
-    //follow the URL when it changes elsewhere (a removed chip, Clear all, back/forward)
+    //follow the URL when it changes elsewhere (a removed chip, Clear all, back/forward), and the unit when the picked
+    //types switch the area between m² and stremmata. range is left out: it's one of a few fixed objects, picked by
+    //range.chip, which paramsKey already holds
     useEffect(()=>{
-        setValues(shown(paramsKey.split("|")));
+        setValues(shownFromParams(range,paramsKey.split("|").slice(1)));
         setError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     },[paramsKey]);
     useEffect(()=>()=>clearTimeout(timer.current),[]);
 
     const commit=(next)=>{
-        const {params:picked,error:errorKey}=readRange(range.keys,next);
+        const {params:picked,error:errorKey}=readRange(range,next);
         if(errorKey) return setError(errorKey);
         setError(null);
         const changes=Object.fromEntries(range.keys.map(key=>[key,null]));
@@ -98,8 +99,8 @@ function RangeFilter({range,params,update,presets}) {
     }
 
     return <RangePill label={t(range.labelKey)} shortLabel={t(range.shortKey)} values={values} onChange={handleChange}
-        presets={presets} openEnded={range.openEnded} summary={rangeSummary(range.name,values,t)}
-        error={error && t(error)} floatOut/>
+        presets={presets} openEnded={range.openEnded} summary={rangeSummary(range,values,t)}
+        parse={range.scale.parse} decimal={range.chip==="stremma"} error={error && t(error)} floatOut/>
 }
 
 //a single-choice dropdown over one URL parameter, styled and sliding like the type filter; "" is "any"
@@ -158,9 +159,9 @@ function SearchFilters({params,update,onClear,hasFilters}) {
                     noOptionsMessage={()=>t('search.filters.noMoreTypes')} {...typeMenu}/>
             </div>
 
-            {RANGES.map(range=>
+            {rangesFor(pickedTypes).map(range=>
                 <RangeFilter key={range.name} range={range} params={params} update={update}
-                    presets={range.name==="price" ? PRESETS[listing] : PRESETS[range.name]}/>
+                    presets={presetsFor(range,listing)}/>
             )}
 
             <SelectFilter id="filter-beds" label={t('search.filters.beds')} param="bedsMin" params={params} update={update}

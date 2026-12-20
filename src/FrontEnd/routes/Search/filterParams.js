@@ -1,5 +1,6 @@
 import { valueLabel } from "../../utils/valueLabels";
 import { floorOptions } from "../../utils/floors";
+import { isLand } from "../../utils/propertyTypes";
 
 //the stored values the search endpoint accepts (PROPERTY_STATES, ENERGY_CLASSES in property.service.js)
 export const PROPERTY_STATES=["Renovated","Partially Renovated","Needs Renovation"];
@@ -49,7 +50,10 @@ export function filterChips(params,t) {
         chips.push({id:`type-${type}`,label:valueLabel('propertyType',type),remove:{type:types.filter(value=>value!==type)}});
     }
     range("priceMin","priceMax","price",money);
-    range("sqmMin","sqmMax","sqm",money);
+    //the area is in m² in the URL; with only land types picked it reads in stremmata, as the filter does
+    const landOnly=types.length>0 && types.every(isLand);
+    range("sqmMin","sqmMax",landOnly ? "stremma" : "sqm",
+        landOnly ? (value)=>(Number(value)/1000).toLocaleString('el-GR',{maximumFractionDigits:3}) : money);
     if(params.get("bedsMin")) chips.push({id:"beds",label:t('search.chips.beds',{count:Number(params.get("bedsMin"))}),remove:{bedsMin:null}});
     if(params.get("floorMin")){
         const option=floorOptions().find(option=>String(option.value)===params.get("floorMin"));

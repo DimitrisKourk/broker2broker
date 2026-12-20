@@ -704,6 +704,8 @@
             "priceShort": "Τιμή",
             "sqm": "Εμβαδόν (τ.μ.)",
             "sqmShort": "τ.μ.",
+            "stremma": "Εμβαδόν (στρέμματα)",
+            "stremmaShort": "στρ.",
             "min": "Από",
             "max": "Έως",
             "beds": "Υπνοδωμάτια",
@@ -726,6 +728,7 @@
             "byAssociates": "Τους συνεργάτες μου",
             "errors": {
                 "number": "Μόνο ακέραιοι αριθμοί",
+                "stremmata": "Αριθμός με έως 3 δεκαδικά",
                 "range": "Από {{min}} έως {{max}}",
                 "minOverMax": "Το «Από» είναι μεγαλύτερο από το «Έως»"
             }
@@ -739,6 +742,9 @@
             "sqmRange": "{{min}} – {{max}} τ.μ.",
             "sqmMin": "Από {{min}} τ.μ.",
             "sqmMax": "Έως {{max}} τ.μ.",
+            "stremmaRange": "{{min}} – {{max}} στρ.",
+            "stremmaMin": "Από {{min}} στρ.",
+            "stremmaMax": "Έως {{max}} στρ.",
             "beds_one": "{{count}}+ υπνοδωμάτιο",
             "beds_other": "{{count}}+ υπνοδωμάτια",
             "floor": "Όροφος: {{floor}} και πάνω",
