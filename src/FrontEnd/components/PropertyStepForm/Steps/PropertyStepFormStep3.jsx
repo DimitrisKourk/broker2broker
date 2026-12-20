@@ -33,6 +33,9 @@ const withLocation=(property,location)=>{
         ...neighbourhood};
 }
 
+//the place fields with nothing picked
+const NO_PLACE={location_id:null,region:"",regional_unit:"",municipality:"",city:"",neighbourhood_id:null,neighborhood:""};
+
 //the map's view before a place is picked, and how close it comes to each kind of point
 const GREECE={lat:38.4,lon:24.2};
 const ZOOM={greece:5.3,settlement:14,neighbourhood:15,pin:16};
@@ -90,24 +93,27 @@ const PropertyStepFormStep3 = () => {
     },[locationId]);
     
     
+    //a place picked by hand that differs from the current one moves the pin back to the new place's default point
+    //(withoutPin, below) and empties the address: both belonged to the old place
+    const samePlace=(a,b)=>a.location_id===b.location_id && (a.neighbourhood_id ?? null)===(b.neighbourhood_id ?? null);
+    const withPlace=(property)=>samePlace(property,context.property) ? property : withoutPin({...property,property_address:""});
     const handleLocationSelect=(location)=>{
-        context.setProperty(withLocation(context.property,location));
+        context.setProperty(withPlace(withLocation(context.property,location)));
     }
     //the names set here are only for showing the pick; the server fills the stored names from the ids
     const handleNeighbourhoodChange=(option)=>{
-        context.setProperty({...context.property,
+        context.setProperty(withPlace({...context.property,
             neighbourhood_id:option.value,
-            neighborhood:option.value ? option.label : ""});
+            neighborhood:option.value ? option.label : ""}));
     }
     //an emptied address (by the X or by hand) drops the pin too, back to the default point (withoutPin, below)
     const handleAddressChange=(event)=>{
         const property={...context.property,property_address:event.target.value};
         context.setProperty(event.target.value.trim() ? property : withoutPin(property));
     }
-    //looks up what's at a pin set by hand. The place it's in always replaces the picked one (the pin is the more
-    //exact of the two), keeping a picked neighbourhood only when the pin is in the same settlement and no
-    //neighbourhood is near it. A street found replaces the address too, typed or not (the broker adds the number
-    //afterwards). Nothing found, or a failed lookup, changes nothing
+    //looks up what's at a pin set by hand and fills the place (settlement, and the neighbourhood near the pin) and
+    //the street from it; handleMapPin has already emptied all three, so nothing from the old pin is left over. What
+    //the lookup doesn't find (or a failed lookup) stays empty for the broker to pick or type
     const suggestFromPin=(lat,lon)=>{
         const lookup=++lookupRef.current;
         setAddressSuggestion(null);
@@ -126,10 +132,11 @@ const PropertyStepFormStep3 = () => {
             })
             .catch(e=>console.log(e));
     }
-    //the map is the only way to set the pin: a click or a drag, kept to the 6 decimals the server stores
+    //the map is the only way to set the pin: a click or a drag, kept to the 6 decimals the server stores. A new pin
+    //empties the place and the address, which suggestFromPin then fills from the lookup
     const handleMapPin=(lat,lon)=>{
         const round=n=>Math.round(n*1e6)/1e6;
-        context.setProperty({...context.property,pin_lat:round(lat),pin_lon:round(lon)});
+        context.setProperty({...context.property,...NO_PLACE,property_address:"",pin_lat:round(lat),pin_lon:round(lon)});
         suggestFromPin(round(lat),round(lon));
     }
     //back to the default point; also hidden again, so a pin set later doesn't start out shown. The default point
