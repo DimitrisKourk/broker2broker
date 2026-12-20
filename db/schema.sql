@@ -38,6 +38,9 @@ CREATE TABLE locations (
     -- db/load-neighbourhoods.psql), null where OSM has no point that can be told apart by name
     lat              numeric(8,6),
     lon              numeric(9,6),
+    -- settlements only: ELSTAT's 10-digit code, from the same file as the point. Its first 8 digits are the
+    -- community, which ties a settlement to its boundary in community_areas
+    elstat_code      varchar(10),
     -- both the official and the modern name, so "Νεοχώριον" and "Νεοχώρι" both match
     search_name      text GENERATED ALWAYS AS (
         normalize_text(name || ' ' || short_name || ' ' || coalesce(name_latin, ''))
@@ -46,13 +49,16 @@ CREATE TABLE locations (
     -- (users.home_location_id must be a regional unit, locationaccess.region_id a region,
     -- registrationrequests.proposed_location_id a settlement)
     CONSTRAINT locations_id_level_key UNIQUE (location_id, level),
-    CONSTRAINT locations_point_check CHECK ((lat IS NULL) = (lon IS NULL) AND (lat IS NULL OR level = 'settlement'))
+    CONSTRAINT locations_point_check CHECK ((lat IS NULL) = (lon IS NULL) AND (lat IS NULL OR level = 'settlement')),
+    CONSTRAINT locations_elstat_code_check CHECK (elstat_code IS NULL OR (level = 'settlement' AND elstat_code ~ '^[0-9]{10}$'))
 );
 CREATE INDEX locations_parent_id_idx ON locations (parent_id);
 CREATE INDEX locations_municipality_id_idx ON locations (municipality_id);
 CREATE INDEX locations_regional_unit_id_idx ON locations (regional_unit_id);
 CREATE INDEX locations_region_id_idx ON locations (region_id);
 CREATE INDEX locations_search_name_trgm_idx ON locations USING gin (search_name gin_trgm_ops);
+-- a community's settlements: elstat_code LIKE '<community code>%'
+CREATE INDEX locations_elstat_code_idx ON locations (elstat_code varchar_pattern_ops);
 
 -- OpenStreetMap neighbourhoods from db/data/greek-neighbourhoods.csv (loaded by db/load-neighbourhoods.psql),
 -- each tied to the settlement it belongs to. Keyed by the OSM object id (OSM-N/W/R-…)
@@ -72,6 +78,54 @@ CREATE TABLE neighbourhoods (
     CONSTRAINT neighbourhoods_id_location_key UNIQUE (neighbourhood_id, location_id)
 );
 CREATE INDEX neighbourhoods_location_id_idx ON neighbourhoods (location_id);
+
+-- ---------------------------------------------------------------- addresses (reverse geocoding)
+
+-- OpenStreetMap streets and house numbers (and ELSTAT's community boundaries, below), for suggesting a property's address from its pin (the osm-local
+-- provider in src/BackEnd/Modules/geocoding/). Built by scripts/build-addresses.js and replaced whole by
+-- db/load-addresses.psql; nothing references them. Points are real (~0.4 m at Greek latitudes) to keep the
+-- ~3M segments small, and plain columns rather than PostGIS geometry, which production doesn't have yet
+
+-- a named street way, keyed by its OSM way id
+CREATE TABLE streets (
+    street_id bigint PRIMARY KEY,
+    name      varchar(150) NOT NULL
+);
+
+-- a street cut into straight pieces of at most 100 m, found by their middle
+CREATE TABLE street_segments (
+    street_id bigint NOT NULL CONSTRAINT street_segments_street_id_fk REFERENCES streets (street_id) ON DELETE CASCADE,
+    lat1      real NOT NULL,
+    lon1      real NOT NULL,
+    lat2      real NOT NULL,
+    lon2      real NOT NULL,
+    mid_lat   real GENERATED ALWAYS AS ((lat1 + lat2) / 2) STORED,
+    mid_lon   real GENERATED ALWAYS AS ((lon1 + lon2) / 2) STORED
+);
+CREATE INDEX street_segments_mid_idx ON street_segments (mid_lat, mid_lon);
+
+-- a house number: an OSM address node, or an addressed building at its middle. street is addr:street, or
+-- addr:place for a village address with no street
+CREATE TABLE address_points (
+    address_point_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    street           varchar(150) NOT NULL,
+    housenumber      varchar(20) NOT NULL,
+    lat              real NOT NULL,
+    lon              real NOT NULL
+);
+CREATE INDEX address_points_point_idx ON address_points (lat, lon);
+
+-- ELSTAT's 2021 community boundaries, for finding the settlement a pin is in (location.service.js placeAt). The
+-- box narrows the ~6k rows down to the few a point can be in; the service then tests the polygons
+-- ([polygon][ring][[lon, lat]], simplified to 5 m) itself. Built by scripts/build-community-areas.js
+CREATE TABLE community_areas (
+    community_code varchar(8) PRIMARY KEY,
+    min_lat        real NOT NULL,
+    min_lon        real NOT NULL,
+    max_lat        real NOT NULL,
+    max_lon        real NOT NULL,
+    polygons       jsonb NOT NULL
+);
 
 -- ---------------------------------------------------------------- users & roles
 

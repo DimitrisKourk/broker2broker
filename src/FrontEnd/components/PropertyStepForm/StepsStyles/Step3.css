@@ -51,6 +51,33 @@
     color: var(--color-accent-hover);
     text-decoration: underline;
 }
+/* under the address field: a note once the pin's address fills it, else a button to use that address */
+/* under the current location: the place was set from the pin */
+.PropertyStepFormStep3-place-note,
+.PropertyStepFormStep3-address-note{
+    margin-top: calc(-1 * var(--space-2));
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+/* a "use this" link-style button, for the address found at the pin */
+.PropertyStepFormStep3-suggestion{
+    align-self: flex-start;
+    min-height: 32px;
+    padding: 0 var(--space-1);
+    background: none;
+    border: 0;
+    color: var(--color-accent);
+    font-size: var(--font-size-sm);
+    text-align: left;
+    cursor: pointer;
+}
+.PropertyStepFormStep3-address-suggestion{
+    margin-top: calc(-1 * var(--space-2));
+}
+.PropertyStepFormStep3-suggestion:hover{
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+}
 .PropertyStepFormStep3-osm-credit{
     text-align: right;
 }

@@ -1,12 +1,33 @@
 import * as locationRepository from './location.repository.js';
 import { ValidationError } from '../../utils/validationError.js';
 import { buildLabel, buildAreaLabel } from '../../utils/locationLabel.js';
+import { pointInPolygons } from '../../utils/pointInPolygon.js';
 
 const QUERY_MIN_LENGTH=2;
 const QUERY_MAX_LENGTH=50;
 const RESULT_LIMIT=10;
 const AREA_SLOTS=3;     //of RESULT_LIMIT, at most this many municipalities/regional units (scope=search)
 const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
+//metres: how far a pin may be from a neighbourhood's point for placeAt to suggest it
+const NEIGHBOURHOOD_RADIUS=1000;
+
+//a settlement or neighbourhood as the property form's place picker takes it, from a searchPlaces-like row
+const describePlace=(settlement,label)=>({
+    level: settlement.neighbourhood_id ? "neighbourhood" : "settlement",
+    location_id: settlement.location_id,
+    //both null for a settlement
+    neighbourhood_id: settlement.neighbourhood_id ?? null,
+    neighbourhood_name: settlement.neighbourhood_name ?? null,
+    label: label,
+    //short names, ready for the free-text properties columns until they get a locations FK
+    settlement_name: settlement.short_name,
+    municipality_id: settlement.municipality_id,
+    municipality_name: settlement.municipality_name,
+    regional_unit_id: settlement.regional_unit_id,
+    regional_unit_name: settlement.regional_unit_name,
+    region_id: settlement.region_id,
+    region_name: settlement.region_name
+});
 
 const searchLocations= async (payload)=>{
     const query= typeof payload.query === "string" ? payload.query.trim() : "";
@@ -30,22 +51,10 @@ const searchLocations= async (payload)=>{
     //list shares (a generated "Κέντρο" of two same-named settlements) keeps its municipality to tell them apart
     const shortLabels= forSearch ? rows.map(settlement=>buildLabel(settlement,true)) : [];
     const locations= rows.map((settlement,index)=>({
-        level: settlement.neighbourhood_id ? "neighbourhood" : "settlement",
-        location_id: settlement.location_id,
-        //both null for a settlement
-        neighbourhood_id: settlement.neighbourhood_id,
-        neighbourhood_name: settlement.neighbourhood_name,
-        label: forSearch && shortLabels.indexOf(shortLabels[index])===shortLabels.lastIndexOf(shortLabels[index])
-            ? shortLabels[index]
-            : buildLabel(settlement),
-        //short names, ready for the free-text properties columns until they get a locations FK
-        settlement_name: settlement.short_name,
-        municipality_id: settlement.municipality_id,
-        municipality_name: settlement.municipality_name,
-        regional_unit_id: settlement.regional_unit_id,
-        regional_unit_name: settlement.regional_unit_name,
-        region_id: settlement.region_id,
-        region_name: settlement.region_name,
+        ...describePlace(settlement,
+            forSearch && shortLabels.indexOf(shortLabels[index])===shortLabels.lastIndexOf(shortLabels[index])
+                ? shortLabels[index]
+                : buildLabel(settlement)),
         score: settlement.score,
         population: settlement.population_2021
     }));
@@ -94,6 +103,26 @@ const listNeighbourhoods= async (payload)=>{
     return {success:true,neighbourhoods:neighbourhoods,point:point};
 }
 
+//the place a point is in, for the property form's map pin: the ELSTAT community whose boundary holds it, that
+//community's settlement with the closest point, and the settlement's neighbourhood closest to the pin within
+//NEIGHBOURHOOD_RADIUS. Same shape as a searchLocations entry, so the form handles it like a picked place; null
+//when the point is in no community (the sea, or a coast ELSTAT draws further in). The caller checks lat/lon
+const placeAt= async (payload)=>{
+    const {database,lat,lon}=payload;
+    const areas= await locationRepository.communityAreasAround(database,lat,lon);
+    const area= areas.find(candidate=>pointInPolygons(lon,lat,candidate.polygons));
+    if(!area) return null;
+
+    const settlement= await locationRepository.nearestSettlementInCommunity(database,area.community_code,lat,lon);
+    if(!settlement) return null;
+    const neighbourhood= await locationRepository.nearestNeighbourhood(database,settlement.location_id,lat,lon,NEIGHBOURHOOD_RADIUS);
+    if(neighbourhood){
+        settlement.neighbourhood_id=neighbourhood.neighbourhood_id;
+        settlement.neighbourhood_name=neighbourhood.name;
+    }
+    return describePlace(settlement,buildLabel(settlement));
+}
+
 const listRegionalUnits= async (payload)=>{
     const regionalUnits= await locationRepository.listRegionalUnits(payload.database);
     return {success:true,regionalUnits:regionalUnits};
@@ -104,4 +133,4 @@ const listRegions= async (payload)=>{
     return {success:true,regions:regions};
 }
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt}

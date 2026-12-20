@@ -117,4 +117,61 @@ const searchAreas= async (database,query,words,limit)=>{
     return rows;
 }
 
-export {searchAreas,searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions,getSettlementPoint}
+//metres per degree of latitude; a degree of longitude is this times cos(latitude)
+const METRES_PER_DEGREE=111195;
+
+//the communities whose box holds the point, with their polygons for the service to test; usually one, a few near
+//a boundary. A point in the sea or off ELSTAT's coastline is in none
+const communityAreasAround= async (database,lat,lon)=>{
+    const sql = `SELECT community_code, polygons
+                 FROM community_areas
+                 WHERE $1 BETWEEN min_lat AND max_lat
+                   AND $2 BETWEEN min_lon AND max_lon`;
+    const {rows} = await database.query(sql,[lat,lon]);
+    return rows;
+}
+
+//of a community's settlements (ELSTAT code starting with the community's), the one whose point is closest, with
+//what buildLabel() and the property form need, like searchPlaces; null if it has none with a point
+const nearestSettlementInCommunity= async (database,communityCode,lat,lon)=>{
+    const sql = `SELECT l.location_id, l.short_name, l.qualifier, l.community,
+                        l.municipality_id, l.regional_unit_id, l.region_id,
+                        m.short_name AS municipality_name,
+                        ru.short_name AS regional_unit_name,
+                        r.short_name AS region_name,
+                        EXISTS (SELECT 1 FROM locations d
+                                WHERE d.parent_id = l.parent_id AND d.short_name = l.short_name
+                                  AND d.location_id <> l.location_id) AS ambiguous
+                 FROM locations l
+                 JOIN locations m ON m.location_id = l.municipality_id
+                 JOIN locations ru ON ru.location_id = l.regional_unit_id
+                 JOIN locations r ON r.location_id = l.region_id
+                 WHERE l.level = 'settlement'
+                   AND l.elstat_code LIKE $1 || '%'
+                   AND l.lat IS NOT NULL
+                 ORDER BY ((l.lon - $3) * $4) ^ 2 + (l.lat - $2) ^ 2
+                 LIMIT 1`;
+    const {rows} = await database.query(sql,[communityCode,lat,lon,Math.cos(lat*Math.PI/180)]);
+    return rows[0] ?? null;
+}
+
+//the settlement's neighbourhood whose point is closest, if within maxMetres; null otherwise. Neighbourhoods are
+//points, not areas, so it's a guess the broker confirms
+const nearestNeighbourhood= async (database,locationId,lat,lon,maxMetres)=>{
+    const sql = `SELECT neighbourhood_id, name
+                 FROM (
+                     SELECT neighbourhood_id, name,
+                            sqrt(((lon - $3) * $4) ^ 2 + ((lat - $2) * $5) ^ 2) AS distance
+                     FROM neighbourhoods
+                     WHERE location_id = $1
+                 ) measured
+                 WHERE distance <= $6
+                 ORDER BY distance
+                 LIMIT 1`;
+    const {rows} = await database.query(sql,[locationId,lat,lon,
+        METRES_PER_DEGREE*Math.cos(lat*Math.PI/180),METRES_PER_DEGREE,maxMetres]);
+    return rows[0] ?? null;
+}
+
+export {searchAreas,searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions,getSettlementPoint,
+    communityAreasAround,nearestSettlementInCommunity,nearestNeighbourhood}

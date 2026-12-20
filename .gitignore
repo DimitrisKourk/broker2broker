@@ -38,3 +38,5 @@ db/data/osm/
 db/data/elstat/
 # the map's tile file and the pmtiles tool that cuts it (see db/data/README.md)
 db/data/tiles/
+# reverse-geocoding data built from the OSM extract (large; see db/data/README.md)
+db/data/addresses/

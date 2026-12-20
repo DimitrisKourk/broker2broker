@@ -115,14 +115,15 @@ settlement), for review before committing. How it builds the file:
 
 `greek-settlement-points.csv` gives each settlement in `greek-locations.csv` a point (lat/lon), for maps: ELSTAT's
 2021 settlements file (above), joined by ELSTAT code. It's written by the same `node scripts/build-neighbourhoods.js`
-run and loaded by `npm run db:neighbourhoods` into `locations.lat`/`lon`, which stay null for settlements not in the file.
+run and loaded by `npm run db:neighbourhoods` into `locations.lat`/`lon` (and the code into `locations.elstat_code`),
+which stay null for settlements not in the file.
 
 | column            | notes                                                                 |
 |-------------------|-----------------------------------------------------------------------|
 | `location_id`     | the settlement (`OTA-SET-…`)                                          |
 | `settlement`, `municipality` | readable names for reviewing the file by eye                |
 | `lat`, `lon`      | ELSTAT's point, reprojected to WGS 84                                 |
-| `elstat_code`     | the code it was joined by                                             |
+| `elstat_code`     | the code it was joined by; its first 8 digits are the community, which ties the settlement to its boundary in `community_areas` |
 
 All but 2 of the 13,586 settlements have one. ELSTAT's file has a broken code for Πάνδροσο ("Φ"), mapped by name in
 the script's `ELSTAT_CODE_FIXES`; Μεγάλο Λιβάδι and Πλάκα, two uninhabited islets of Λέρος newer than the file, have
@@ -154,6 +155,38 @@ show "© OpenStreetMap contributors" with a link to https://www.openstreetmap.or
 ELSTAT credit, including on any map showing the neighbourhoods. `greek-neighbourhoods.csv` is a derived database,
 so if it's ever published as data (not just shown in the app), it must be offered under the ODbL too. The
 settlement points are ELSTAT's alone.
+
+# Address data (reverse geocoding)
+
+The property form suggests a street address from the pin a broker places on the map
+(`GET /api/geocoding/reverse`). With the default `GEOCODER_PROVIDER=osm-local` the suggestion comes from three
+tables built from the same Geofabrik extract:
+
+| table             | rows (Dec 2026) | from                                                              |
+|-------------------|-----------------|-------------------------------------------------------------------|
+| `streets`         | ~212k           | named roads (`highway` residential, tertiary, pedestrian, service, …; no motorways, paths or tracks), keyed by OSM way id, `name:el` else `name` |
+| `street_segments` | ~2.9M           | each street cut into straight pieces of at most 100 m, found by their middle |
+| `address_points`  | ~170k           | `addr:housenumber` nodes and buildings (a building at the mean of its corners), with `addr:street`, else `addr:place` |
+| `community_areas` | 6,138           | ELSTAT's 2021 community boundaries (`LAU2021.shp`), simplified to 5 m, with a bounding box each |
+
+Build the CSVs into the git-ignored `db/data/addresses/` (~160 MB) with `node scripts/build-addresses.js` (needs
+GDAL's `ogr2ogr`; takes ~4 min) and `node scripts/build-community-areas.js` (a few seconds), then load them with
+`npm run db:addresses` (~20 s), which replaces the tables whole. Production needs the same two steps, or a copy of the tables; no PostGIS needed.
+
+The lookup takes the named streets within 50 m of the pin, and a house number within 25 m if it's on one of
+those streets (a building's number beats the closest road, which on a corner can be the side street); else the
+nearest street alone. OSM in Greece names most streets in towns but has few house numbers, so the broker usually
+adds the number. To switch to a paid provider, add a file under `src/BackEnd/Modules/geocoding/providers/` and
+set `GEOCODER_PROVIDER`; these tables are then unused.
+
+The same lookup also names the place the pin is in, whatever the address provider, as a listing needs our own
+location ids: the community whose boundary holds the pin (a box query, then a point-in-polygon test in Node),
+that community's settlement with the closest point (`locations.elstat_code` starts with the community code), and
+the settlement's neighbourhood with the closest point within 1 km. The settlement fixes the municipality,
+regional unit and region; the neighbourhood is only a guess, as neighbourhoods are points. A pin in the sea, or on
+a coast ELSTAT draws further inland, is in no community.
+
+Same OSM and ELSTAT attribution as above. The suggested address is saved with the property as the broker edits it.
 
 # Map tiles
 

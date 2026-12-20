@@ -6,6 +6,7 @@
 -- An upsert that moves a used neighbourhood to another settlement fails the load (properties_neighbourhood_fk).
 -- Also sets each settlement's point (locations.lat/lon, from ELSTAT's settlements file) from
 -- db/data/greek-settlement-points.csv, which the same build script writes, and clears it on settlements no longer in that file.
+-- Each settlement's ELSTAT code (locations.elstat_code) comes from the same file.
 -- Then refreshes the properties' search points (properties.search_lat/lon), which fall back on these points.
 -- Run from the project root, as the app role:
 --   npm run db:neighbourhoods
@@ -75,20 +76,20 @@ CREATE TEMP TABLE settlement_points_staging (
     municipality text,
     lat          numeric,
     lon          numeric,
-    elstat_code  text   -- for review: the ELSTAT code it was joined by
+    elstat_code  text   -- the ELSTAT code it was joined by, which also ties it to its community
 ) ON COMMIT DROP;
 
 \copy settlement_points_staging FROM 'db/data/greek-settlement-points.csv' WITH (FORMAT csv, HEADER true)
 
 UPDATE locations l
-SET lat = s.lat, lon = s.lon
+SET lat = s.lat, lon = s.lon, elstat_code = s.elstat_code
 FROM settlement_points_staging s
 WHERE l.location_id = s.location_id
-  AND (l.lat, l.lon) IS DISTINCT FROM (s.lat, s.lon);
+  AND (l.lat, l.lon, l.elstat_code) IS DISTINCT FROM (s.lat, s.lon, s.elstat_code);
 
 UPDATE locations
-SET lat = NULL, lon = NULL
-WHERE lat IS NOT NULL
+SET lat = NULL, lon = NULL, elstat_code = NULL
+WHERE (lat IS NOT NULL OR elstat_code IS NOT NULL)
   AND location_id NOT IN (SELECT location_id FROM settlement_points_staging);
 
 -- a property without a shown pin is searched by its neighbourhood's or settlement's point, so carry a moved point over

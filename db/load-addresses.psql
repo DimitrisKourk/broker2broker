@@ -1,0 +1,34 @@
+-- Loads the reverse-geocoding data built by scripts/build-addresses.js and scripts/build-community-areas.js
+-- (db/data/addresses/*.csv) into the streets, street_segments, address_points and community_areas tables.
+-- Replaces them whole: nothing else references them, and OSM ids change as streets are redrawn.
+-- Safe to re-run after rebuilding the CSVs. Takes about 20 seconds.
+-- Run from the project root, as the app role:
+--   npm run db:addresses
+
+\set ON_ERROR_STOP on
+
+BEGIN;
+
+TRUNCATE streets, street_segments, address_points, community_areas;
+
+-- the indexes are rebuilt once at the end, rather than updated row by row
+DROP INDEX street_segments_mid_idx;
+DROP INDEX address_points_point_idx;
+ALTER TABLE street_segments DROP CONSTRAINT street_segments_street_id_fk;
+
+\copy streets (street_id, name) FROM 'db/data/addresses/streets.csv' WITH (FORMAT csv, HEADER true)
+\copy street_segments (street_id, lat1, lon1, lat2, lon2) FROM 'db/data/addresses/street-segments.csv' WITH (FORMAT csv, HEADER true)
+\copy address_points (street, housenumber, lat, lon) FROM 'db/data/addresses/address-points.csv' WITH (FORMAT csv, HEADER true)
+\copy community_areas FROM 'db/data/addresses/community-areas.csv' WITH (FORMAT csv, HEADER true)
+
+ALTER TABLE street_segments ADD CONSTRAINT street_segments_street_id_fk
+    FOREIGN KEY (street_id) REFERENCES streets (street_id) ON DELETE CASCADE;
+CREATE INDEX street_segments_mid_idx ON street_segments (mid_lat, mid_lon);
+CREATE INDEX address_points_point_idx ON address_points (lat, lon);
+
+COMMIT;
+
+ANALYZE streets;
+ANALYZE street_segments;
+ANALYZE address_points;
+ANALYZE community_areas;

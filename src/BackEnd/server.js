@@ -22,6 +22,7 @@ import {connection} from './dbconfig.js';
 import userRouter from './Modules/user/user.routes.js';
 import propertyRouter from './Modules/property/property.routes.js';
 import locationRouter from './Modules/location/location.routes.js';
+import geocodingRouter from './Modules/geocoding/geocoding.routes.js';
 
 import passport from 'passport';
 import session from 'express-session';
@@ -78,6 +79,7 @@ app.get('/map-tiles/greece.pmtiles',isActiveMember,(req,res)=>{
 app.use("/api/user",userRouter({db:connection,redisStore:redisStore}));
 app.use("/api/property",propertyRouter({db:connection}));
 app.use("/api/location",locationRouter({db:connection}));
+app.use("/api/geocoding",geocodingRouter({db:connection}));
 
 
 

@@ -1,5 +1,5 @@
 import OsmCredit from "../../OsmCredit/OsmCredit";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next"
 import Select from 'react-select';
 import { selectStyles } from "../../../utils/selectStyles";
@@ -12,6 +12,26 @@ import LazyMapView from "../../MapView/LazyMapView"
 import { formatPin } from "../../../utils/pin";
 import { apiFetch } from "../../../utils/apiClient";
 import "../StepsStyles/Step3.css"
+
+//the property with a place from the picker or the pin's lookup set: a place that is a neighbourhood sets both; a
+//neighbourhood belongs to one settlement, so another settlement clears it, while the same one keeps it
+const withLocation=(property,location)=>{
+    const sameLocation=location.location_id===property.location_id;
+    let neighbourhood={neighbourhood_id:null,neighborhood:""};
+    if(location.neighbourhood_id){
+        neighbourhood={neighbourhood_id:location.neighbourhood_id,neighborhood:location.neighbourhood_name};
+    }
+    else if(sameLocation){
+        neighbourhood={neighbourhood_id:property.neighbourhood_id,neighborhood:property.neighborhood};
+    }
+    return {...property,
+        location_id:location.location_id,
+        region:location.region_name,
+        regional_unit:location.regional_unit_name,
+        municipality:location.municipality_name,
+        city:location.settlement_name,
+        ...neighbourhood};
+}
 
 //the map's view before a place is picked, and how close it comes to each kind of point
 const GREECE={lat:38.4,lon:24.2};
@@ -28,6 +48,15 @@ const PropertyStepFormStep3 = () => {
     //the settlement's own point, sent with its neighbourhoods; the map centres on it
     const [settlementPoint,setSettlementPoint]=useState(null);
     const locationId=context.property.location_id;
+    //what the lookup (GET /api/geocoding/reverse) found at the last pin set by hand: the address, offered when the
+    //field already has one, and the place (settlement, maybe neighbourhood) it's in. lookupRef numbers the
+    //lookups, so a slow answer for an earlier pin is dropped; propertyRef is the latest property, for the answer
+    //to compare with, as the pin set since the lookup started isn't in that render's context.property
+    const [addressSuggestion,setAddressSuggestion]=useState(null);
+    const [placeSuggestion,setPlaceSuggestion]=useState(null);
+    const lookupRef=useRef(0);
+    const propertyRef=useRef(context.property);
+    propertyRef.current=context.property;
 
     useEffect(()=>{
         setNeighbourhoodsFailed(false);
@@ -61,23 +90,8 @@ const PropertyStepFormStep3 = () => {
     },[locationId]);
     
     
-    //a picked neighbourhood sets both; a neighbourhood belongs to one settlement, so picking another settlement clears it
     const handleLocationSelect=(location)=>{
-        const sameLocation=location.location_id===context.property.location_id;
-        let neighbourhood={neighbourhood_id:null,neighborhood:""};
-        if(location.neighbourhood_id){
-            neighbourhood={neighbourhood_id:location.neighbourhood_id,neighborhood:location.neighbourhood_name};
-        }
-        else if(sameLocation){
-            neighbourhood={neighbourhood_id:context.property.neighbourhood_id,neighborhood:context.property.neighborhood};
-        }
-        context.setProperty({...context.property,
-            location_id:location.location_id,
-            region:location.region_name,
-            regional_unit:location.regional_unit_name,
-            municipality:location.municipality_name,
-            city:location.settlement_name,
-            ...neighbourhood});
+        context.setProperty(withLocation(context.property,location));
     }
     //the names set here are only for showing the pick; the server fills the stored names from the ids
     const handleNeighbourhoodChange=(option)=>{
@@ -88,14 +102,44 @@ const PropertyStepFormStep3 = () => {
         const handleAddressChange=(event)=>{
         context.setProperty({...context.property,property_address:event.target.value});
     }
+    //looks up what's at a pin set by hand. The place it's in always replaces the picked one (the pin is the more
+    //exact of the two), keeping a picked neighbourhood only when the pin is in the same settlement and no
+    //neighbourhood is near it. The address fills only an empty field; otherwise it's offered under it (rendered
+    //below), so nothing typed is overwritten. Nothing found, or a failed lookup, changes nothing
+    const suggestFromPin=(lat,lon)=>{
+        const lookup=++lookupRef.current;
+        setAddressSuggestion(null);
+        setPlaceSuggestion(null);
+        apiFetch(`/api/geocoding/reverse?lat=${lat}&lon=${lon}`)
+            .then(res=>{
+                if(lookup!==lookupRef.current || !res.success) return;
+                const address=res.address?.label ?? null;
+                const place=res.place ?? null;
+                setAddressSuggestion(address);
+                setPlaceSuggestion(place);
+                let property=propertyRef.current;
+                if(place) property=withLocation(property,place);
+                if(address && !property.property_address?.trim()) property={...property,property_address:address};
+                if(property!==propertyRef.current) context.setProperty(property);
+            })
+            .catch(e=>console.log(e));
+    }
     //the map is the only way to set the pin: a click or a drag, kept to the 6 decimals the server stores
     const handleMapPin=(lat,lon)=>{
         const round=n=>Math.round(n*1e6)/1e6;
         context.setProperty({...context.property,pin_lat:round(lat),pin_lon:round(lon)});
+        suggestFromPin(round(lat),round(lon));
     }
-    //back to the default point; also hidden again, so a pin set later doesn't start out shown
+    //back to the default point; also hidden again, so a pin set later doesn't start out shown. The default point
+    //isn't the property's own, so no address is offered for it
     const handleRemovePin=()=>{
+        lookupRef.current++;
+        setAddressSuggestion(null);
+        setPlaceSuggestion(null);
         context.setProperty({...context.property,pin_lat:null,pin_lon:null,pin_visibility:"hidden"});
+    }
+    const handleUseSuggestion=()=>{
+        context.setProperty({...context.property,property_address:addressSuggestion});
     }
     const handlePinVisibilityChange=(event)=>{
         context.setProperty({...context.property,pin_visibility:event.target.checked ? "exact" : "hidden"});
@@ -141,6 +185,10 @@ const PropertyStepFormStep3 = () => {
            context.property.municipality && `Δ. ${context.property.municipality}`].filter(Boolean).join(" · ")
         : "";
 
+    //says the place came from the pin, until the broker picks another by hand
+    const placeFromPin=placeSuggestion && placeSuggestion.location_id===locationId
+        && (!placeSuggestion.neighbourhood_id || placeSuggestion.neighbourhood_id===context.property.neighbourhood_id);
+
     const neighbourhoodOptions=[{value:null,label:t('propertyForm.noNeighbourhood')},...neighbourhoods.map(n=>({value:n.neighbourhood_id,label:n.name}))];
     const neighbourhoodValue=context.property.neighbourhood_id
         ? neighbourhoodOptions.find(option=>option.value===context.property.neighbourhood_id) ?? null
@@ -157,6 +205,8 @@ const PropertyStepFormStep3 = () => {
                 <div className="form-column">
                     <LocationPicker label={t('propertyForm.searchPlace')} inputId="settlement" value={pickerValue} onSelect={handleLocationSelect}/>
                     <p className="PropertyStepFormStep3-current-location">{currentLocation || t('propertyForm.noLocation')}</p>
+                    {placeFromPin &&
+                        <p className="PropertyStepFormStep3-place-note" role="status">{t('propertyForm.pinPlaceSet')}</p>}
                     <div className="form-field">
                         <label htmlFor="neighbourhood">{t('property.fields.neighbourhood_id')}</label>
                         <Select inputId="neighbourhood" {...neighbourhoodMenu}
@@ -173,6 +223,10 @@ const PropertyStepFormStep3 = () => {
                     <OsmCredit className="PropertyStepFormStep3-osm-credit"/>
                     {/* maxLength matches the column widths the service checks */}
                     <TextInputComponent mode="text" label={t('property.fields.property_address')} inputId="address" maxLength={60} value={context.property.property_address} onChange={handleAddressChange}/>
+                    {addressSuggestion && (context.property.property_address===addressSuggestion
+                        ? <p className="PropertyStepFormStep3-address-note">{t('propertyForm.addressFromPin')}</p>
+                        : <button type="button" className="PropertyStepFormStep3-suggestion PropertyStepFormStep3-address-suggestion" onClick={handleUseSuggestion}>
+                              {t('propertyForm.addressSuggest',{address:addressSuggestion})}</button>)}
                     {validPin &&
                         <ToggleSwitch label={t('propertyForm.pinShow')} isChecked={context.property.pin_visibility==="exact"} onToggle={handlePinVisibilityChange}/>}
                 </div>
