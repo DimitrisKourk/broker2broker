@@ -263,10 +263,10 @@ CREATE TABLE properties (
     -- the place points change
     search_lat            numeric(8,6),
     search_lon            numeric(9,6),
-    -- normalized "everything about where it is" for fuzzy, accent-insensitive address search
+    -- normalized place names (neighbourhood up to regional unit) for fuzzy, accent-insensitive location search.
+    -- property_address stays out: it's hidden from other brokers, and matching on it would let a search reveal it
     search_address        text GENERATED ALWAYS AS (
         normalize_text(
-            coalesce(property_address, '') || ' ' ||
             coalesce(neighborhood, '')     || ' ' ||
             coalesce(city, '')             || ' ' ||
             coalesce(municipality, '')     || ' ' ||

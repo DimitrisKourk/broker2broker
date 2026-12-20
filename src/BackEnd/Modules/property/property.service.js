@@ -354,9 +354,11 @@ const getPropertyDetails=async(payload)=>{
     if(result.success===false){
         return result;
     }
-    //the search point is internal: radius search reads it in SQL
+    //the search point and search text are internal: search reads them in SQL. search_address is normalized
+    //place names only, but it's dropped for everyone so a column added to it later can't leak through here
     delete result.property.search_lat;
     delete result.property.search_lon;
+    delete result.property.search_address;
     if(result.property.user_id===viewer.id || viewer.isAdmin){
         return result;
     }
