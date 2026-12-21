@@ -1,143 +1,143 @@
-
-/* a fixed strip just tall enough for the dots (25px, scaled up 1.3x when active),
-   with the same gap above it (under the title) and below it (over the step's panel) */
- .step-slider-container {
-	 width: 100%;
-	 height: 2.25rem;
-	 margin: var(--space-3) 0;
+/* the step bar: a row of dots joined by a line, each dot with its label under it. The line is drawn in halves by
+   each step (left half to its dot, right half from it), so it stays joined even when a long Greek label makes its
+   column wider than the rest; the halves up to the current step are filled with the accent */
+.step-slider-container {
+    --step-dot: 1.75rem;
+    --step-line: 2px;
+    width: 100%;
+    margin: var(--space-3) 0;
+    padding: var(--space-2) var(--space-1);
+    container-type: inline-size;
 }
 
- .step-slider-container .step-slider {
-	 display: flex;
-	 flex-direction: row;
-	 align-content: stretch;
-	 position: relative;
-	 width: 100%;
-	 height: 100%;
-	 user-select: none;
+.step-slider {
+    display: grid;
+    /* equal columns while there's room; a column grows past its share only if its label needs it */
+    grid-template-columns: repeat(9, minmax(min-content, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
- .step-slider-container .step-slider::before {
-	 content: " ";
-	 position: absolute;
-	 height: 2px;
-	 width: calc(100% * (8 / 9));
-	 top: 50%;
-	 left: 50%;
-	 transform: translate(-50%, -50%);
-	 background: #000;
+
+.step-slider-item {
+    position: relative;
+    display: flex;
+    justify-content: center;
 }
- .step-slider-container .step-slider input, .step-slider-container .step-slider label {
-	 box-sizing: border-box;
-	 flex: 1;
-	 user-select: none;
-	 cursor: pointer;
+/* the two half-lines, level with the dot's centre */
+.step-slider-item::before,
+.step-slider-item::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--space-1) + var(--step-dot) / 2 - var(--step-line) / 2);
+    width: 50%;
+    height: var(--step-line);
+    background-color: var(--color-border-strong);
 }
- .step-slider-container .step-slider label {
-	 display: inline-block;
-	 position: relative;
-	 width: 20%;
-	 height: 100%;
-	 user-select: none;
+.step-slider-item::before { left: 0; }
+.step-slider-item::after { right: 0; }
+.step-slider-item:first-child::before,
+.step-slider-item:last-child::after {
+    display: none;
 }
- .step-slider-container .step-slider label::before {
-	 position: absolute;
-	 left: 50%;
-	 padding-top: 10px;
-	 transform: translate(-50%, 45px);
-	 font-size: 14px;
-	 letter-spacing: 0.4px;
-	 font-weight: 400;
-	 white-space: nowrap;
-	 opacity: 0.85;
-	 transition: all 0.15s ease-in-out;
+/* filled up to the current dot: both halves of a passed step, the left half of the current one */
+.step-slider-item.passed::before,
+.step-slider-item.passed::after,
+.step-slider-item.current::before {
+    background-color: var(--color-accent);
 }
- .step-slider-container .step-slider label::after {
-	 content: attr(form-step);
-	 /* the step number centred both ways in its circle */
-	 display: flex;
-	 align-items: center;
-	 justify-content: center;
-	 font-size: small;
-	 line-height: 1;
-	 position: absolute;
-	 left: 50%;
-	 top: 50%;
-	 transform: translate(-50%, -50%);
-	 width: 20px;
-	 height: 20px;
-	 outline: 2px solid #ffffff;
-	 background: #000000;
-	 border-radius: 50%;
-	 pointer-events: none;
-	 user-select: none;
-	 z-index: 2;
-	 cursor: pointer;
-	 transition: all 0.15s ease-in-out;
+
+.step-slider-button {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    width: 100%;
+    padding: var(--space-1) var(--space-1);
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    cursor: pointer;
 }
- .step-slider-container .step-slider label:hover::after {
-	 transform: translate(-50%, -50%) scale(1.3);
+.step-slider-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
 }
- .step-slider-container .step-slider input {
-	 display: none;
+
+.step-slider-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--step-dot);
+    height: var(--step-dot);
+    border: var(--step-line) solid var(--color-border-strong);
+    border-radius: 50%;
+    background-color: var(--color-bg);
+    font-size: var(--font-size-sm);
+    line-height: 1;
+    transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out, transform 0.15s ease-in-out;
 }
- .step-slider-container .step-slider input:checked + label::before {
-	 font-weight: 800;
-	 opacity: 1;
+.step-slider-label {
+    font-size: var(--font-size-sm);
+    line-height: 1.2;
+    white-space: nowrap;
 }
- .step-slider-container .step-slider input:checked + label::after {
-	 border-width: 2px;
-	 transform: translate(-50%, -50%) scale(1.3);
-     background: #f67d00;
+
+.step-slider-button:hover {
+    color: var(--color-text);
 }
- .step-slider-container .step-slider input:checked ~ .step-pos {
-	 opacity: 1;
+.step-slider-button:hover .step-slider-dot {
+    border-color: var(--color-accent);
 }
-/* the ball sits on the checked step's dot: 9 equal columns, so step n's centre is (2n - 1) / 18 of the width */
- .step-slider-container .step-slider input:checked:nth-child(1) ~ .step-pos {
-	 left: calc(100% * 1 / 18);
+
+.passed .step-slider-dot {
+    border-color: var(--color-accent);
 }
- .step-slider-container .step-slider input:checked:nth-child(3) ~ .step-pos {
-	 left: calc(100% * 3 / 18);
+.current .step-slider-button {
+    color: var(--color-text);
 }
- .step-slider-container .step-slider input:checked:nth-child(5) ~ .step-pos {
-	 left: calc(100% * 5 / 18);
+.current .step-slider-dot {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-weight: 700;
+    transform: scale(1.15);
 }
- .step-slider-container .step-slider input:checked:nth-child(7) ~ .step-pos {
-	 left: calc(100% * 7 / 18);
+.current .step-slider-label {
+    font-weight: 700;
 }
- .step-slider-container .step-slider input:checked:nth-child(9) ~ .step-pos {
-	 left: calc(100% * 9 / 18);
+
+/* compact: wide enough for the dots but not the labels, so the labels go and the current one is shown below */
+.step-slider-current {
+    display: none;
+    margin: var(--space-1) 0 0;
+    text-align: center;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
 }
- .step-slider-container .step-slider input:checked:nth-child(11) ~ .step-pos {
-	 left: calc(100% * 11 / 18);
+@container (max-width: 44rem) {
+    .step-slider {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+    }
+    .step-slider-label {
+        display: none;
+    }
+    .step-slider-current {
+        display: block;
+    }
 }
- .step-slider-container .step-slider input:checked:nth-child(13) ~ .step-pos {
-	 left: calc(100% * 13 / 18);
+@container (max-width: 20rem) {
+    .step-slider {
+        --step-dot: 1.5rem;
+    }
 }
- .step-slider-container .step-slider input:checked:nth-child(15) ~ .step-pos {
-	 left: calc(100% * 15 / 18);
-}
- .step-slider-container .step-slider input:checked:nth-child(17) ~ .step-pos {
-	 left: calc(100% * 17 / 18);
-}
- .step-slider-container .step-slider .step-pos {
-	 display: block;
-	 position: absolute;
-	 top: 50%;
-	 width: 25px;
-	 height: 25px;
-	 background-color:#f67d00 ;
-	 border-radius: 50%;
-	 transition: all 0.15s ease-in-out;
-	 transform: translate(-50%, -50%);
-	 opacity: 0;
-	 z-index: 1;
-}
- .step-slider-container:valid .step-slider input + label::before {
-	 transform: translate(-50%, 45px) scale(0.9);
-	 transition: all 0.15s linear;
-}
- .step-slider-container:valid .step-slider input:checked + label::before {
-	 transform: translate(-50%, 45px) scale(1.1);
-	 transition: all 0.15s linear;
+
+@media (prefers-reduced-motion: reduce) {
+    .step-slider-dot {
+        transition: none;
+    }
 }

@@ -254,6 +254,20 @@
         "title": "Ειδοποιήσεις"
     },
     "propertyForm": {
+        "stepsNav": "Βήματα φόρμας",
+        "stepName": "Βήμα {{n}}: {{label}}",
+        "stepOf": "Βήμα {{n}} από {{total}} · {{label}}",
+        "steps": {
+            "listing": "Διάθεση",
+            "type": "Τύπος",
+            "location": "Τοποθεσία",
+            "size": "Εμβαδόν",
+            "energy": "Ενέργεια",
+            "features": "Χαρακτηριστικά",
+            "photos": "Φωτογραφίες",
+            "price": "Τιμή",
+            "review": "Έλεγχος"
+        },
         "prevStep": "Προηγούμενο βήμα",
         "nextStep": "Επόμενο βήμα",
         "uploadProperty": "Καταχώριση ακινήτου",

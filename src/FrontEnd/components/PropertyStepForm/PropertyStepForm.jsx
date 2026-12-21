@@ -47,7 +47,8 @@ const  PropertyStepForm=({type,propertyId})=> {
     <div className='PropertyStepForm'>
       {type==='upload'?<div className='form-title'>{t('propertyForm.newProperty')}</div >
       :<div className='form-title'>{t('propertyForm.updateProperty')}</div >}
-      <StepFormNavigationSlider step={context?.step}/>
+      {/* gone once the property is submitted (step 10) */}
+      {context?.step!==10 && <StepFormNavigationSlider step={context?.step}/>}
       {/* the arrows hold the far left and right; the step's panel takes the height left under the slider */}
       <div className='property-form-body'>
       <div className='upload-property-form-button prev'>

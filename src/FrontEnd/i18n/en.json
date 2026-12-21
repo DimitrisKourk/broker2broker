@@ -254,6 +254,20 @@
         "title": "Notifications"
     },
     "propertyForm": {
+        "stepsNav": "Form steps",
+        "stepName": "Step {{n}}: {{label}}",
+        "stepOf": "Step {{n}} of {{total}} · {{label}}",
+        "steps": {
+            "listing": "Listing",
+            "type": "Type",
+            "location": "Location",
+            "size": "Size",
+            "energy": "Energy",
+            "features": "Features",
+            "photos": "Photos",
+            "price": "Price",
+            "review": "Review"
+        },
         "prevStep": "Previous step",
         "nextStep": "Next step",
         "uploadProperty": "Upload Property",
