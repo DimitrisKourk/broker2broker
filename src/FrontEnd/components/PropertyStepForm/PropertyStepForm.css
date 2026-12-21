@@ -31,6 +31,25 @@
 }
 /* the two arrow columns share the space either side of the panel equally, so the panel stays centred
    and the arrows sit at the form's far left and right */
+/* a new step's panel slides in from the side the form moved towards: each step is its own component, so the panel
+   mounts afresh on every change and the animation plays once */
+.property-form-body[data-step-direction="forward"] > :not(.upload-property-form-button){
+    animation: step-panel-in-forward 0.22s ease-out;
+}
+.property-form-body[data-step-direction="back"] > :not(.upload-property-form-button){
+    animation: step-panel-in-back 0.22s ease-out;
+}
+@keyframes step-panel-in-forward{
+    from{ opacity: 0; transform: translateX(var(--motion-slide)); }
+}
+@keyframes step-panel-in-back{
+    from{ opacity: 0; transform: translateX(calc(-1 * var(--motion-slide))); }
+}
+@media (prefers-reduced-motion: reduce){
+    .property-form-body > *{
+        animation: none !important;
+    }
+}
 .upload-property-form-button{
     flex: 1 1 0;
     display: flex;

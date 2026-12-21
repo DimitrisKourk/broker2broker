@@ -12,11 +12,18 @@ import PropertyStepFormStep8 from './Steps/PropertyStepFormStep8';
 import PropertyStepFormStep9 from './Steps/PropertyStepFormStep9';
 
 import StepFormNavigationSlider from "../StepFormNavigationSlider/StepFormNavigationSlider";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const  PropertyStepForm=({type,propertyId})=> {
   const context=UsePropertyStepForm(); 
   const { t } = useTranslation();
+  //which way the last step change went, so the new step's panel slides in from that side (none on first render).
+  //Kept as state updated during render (React's pattern for deriving from a previous value), not in an effect,
+  //so the new panel mounts with the right direction already set
+  const [stepMove,setStepMove]=useState({step:context?.step,direction:'none'});
+  if(stepMove.step!==context?.step){
+    setStepMove({step:context?.step,direction:context?.step>stepMove.step ? 'forward' : 'back'});
+  }
   useEffect(()=>{
     if(type==='update') context.getPropertyDetails(propertyId);
     //context isn't memoized by PropertyStepFormProvider (a new object every render), so adding it
@@ -50,7 +57,7 @@ const  PropertyStepForm=({type,propertyId})=> {
       {/* gone once the property is submitted (step 10) */}
       {context?.step!==10 && <StepFormNavigationSlider step={context?.step}/>}
       {/* the arrows hold the far left and right; the step's panel takes the height left under the slider */}
-      <div className='property-form-body'>
+      <div className='property-form-body' data-step-direction={stepMove.direction}>
       <div className='upload-property-form-button prev'>
           {(context?.step!==1 && context?.step!==10) ? <button type="button" className='step-arrow' onClick={()=>context.prevStep()} aria-label={t('propertyForm.prevStep')}><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fillRule="evenodd" d="M9.224 1.553a.5.5 0 0 1 .223.67L6.56 8l2.888 5.776a.5.5 0 1 1-.894.448l-3-6a.5.5 0 0 1 0-.448l3-6a.5.5 0 0 1 .67-.223"/></svg></button>: null}
         </div>

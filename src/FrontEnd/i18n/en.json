@@ -258,15 +258,15 @@
         "stepName": "Step {{n}}: {{label}}",
         "stepOf": "Step {{n}} of {{total}} · {{label}}",
         "steps": {
-            "listing": "Listing",
+            "listing": "Listed for",
             "type": "Type",
             "location": "Location",
-            "size": "Size",
-            "energy": "Energy",
-            "features": "Features",
+            "primary": "Primary characteristics",
+            "secondary": "Secondary characteristics",
+            "heating": "Heating",
             "photos": "Photos",
-            "price": "Price",
-            "review": "Review"
+            "price": "Price & visibility",
+            "overview": "Overview"
         },
         "prevStep": "Previous step",
         "nextStep": "Next step",

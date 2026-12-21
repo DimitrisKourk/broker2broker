@@ -39,6 +39,9 @@
   --radius-md: 10px;
   --radius-lg: 1.5rem;
 
+  /* how far a panel travels as it slides in (the property form's steps) */
+  --motion-slide: 3rem;
+
   /* a surface lifted above its neighbours (menus, the featured plan card) */
   --shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.35);
 

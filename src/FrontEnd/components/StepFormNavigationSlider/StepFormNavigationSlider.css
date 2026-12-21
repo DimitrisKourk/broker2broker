@@ -1,5 +1,5 @@
 /* the step bar: a row of dots joined by a line, each dot with its label under it. The line is drawn in halves by
-   each step (left half to its dot, right half from it), so it stays joined even when a long Greek label makes its
+   each step (left half to its dot, right half from it), so it stays joined even when a long Greek word makes its
    column wider than the rest; the halves up to the current step are filled with the accent */
 .step-slider-container {
     --step-dot: 1.75rem;
@@ -12,7 +12,7 @@
 
 .step-slider {
     display: grid;
-    /* equal columns while there's room; a column grows past its share only if its label needs it */
+    /* equal columns while there's room; a column grows past its share only if its label's longest word needs it */
     grid-template-columns: repeat(9, minmax(min-content, 1fr));
     margin: 0;
     padding: 0;
@@ -32,7 +32,13 @@
     top: calc(var(--space-1) + var(--step-dot) / 2 - var(--step-line) / 2);
     width: 50%;
     height: var(--step-line);
+    /* the accent fill is a background layer grown from the left over the muted line, so a step change sweeps it
+       along instead of switching colour */
     background-color: var(--color-border-strong);
+    background-image: linear-gradient(var(--color-accent), var(--color-accent));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    transition: background-size 0.15s ease-in-out;
 }
 .step-slider-item::before { left: 0; }
 .step-slider-item::after { right: 0; }
@@ -44,7 +50,13 @@
 .step-slider-item.passed::before,
 .step-slider-item.passed::after,
 .step-slider-item.current::before {
-    background-color: var(--color-accent);
+    background-size: 100% 100%;
+}
+/* one step forward fills the previous step's right half, then the new step's left half; one step back empties
+   them in the opposite order. A transition takes the delay of the state it moves into, so both waits sit on .current */
+.step-slider-item.current::before,
+.step-slider-item.current::after {
+    transition-delay: 0.15s;
 }
 
 .step-slider-button {
@@ -84,7 +96,8 @@
 .step-slider-label {
     font-size: var(--font-size-sm);
     line-height: 1.2;
-    white-space: nowrap;
+    /* two-word labels wrap at the space, never inside a word, so a column is as wide as its longest word */
+    text-align: center;
 }
 
 .step-slider-button:hover {
@@ -119,7 +132,7 @@
     font-size: var(--font-size-sm);
     color: var(--color-text);
 }
-@container (max-width: 44rem) {
+@container (max-width: 50rem) {
     .step-slider {
         grid-template-columns: repeat(9, minmax(0, 1fr));
     }
@@ -137,7 +150,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .step-slider-dot {
+    .step-slider-dot,
+    .step-slider-item::before,
+    .step-slider-item::after {
         transition: none;
     }
 }
