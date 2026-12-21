@@ -12,6 +12,19 @@
     position: absolute;
     inset: 0;
 }
+/* invisible over the box's land-coloured background until the first complete frame, then faded in */
+.map-view .map-view-canvas {
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+}
+.map-view.map-view-drawn .map-view-canvas {
+    opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    .map-view .map-view-canvas {
+        transition: none;
+    }
+}
 .map-view-picker .maplibregl-canvas-container.maplibregl-interactive {
     cursor: crosshair;
 }

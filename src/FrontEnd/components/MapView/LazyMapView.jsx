@@ -1,8 +1,9 @@
 import { lazy, Suspense } from "react";
 import "./MapView.css";
+import { loadMapView } from "./loadMapView";
 
 //MapLibre is big and only a few screens show a map, so it loads on first use
-const MapView=lazy(()=>import("./MapView"));
+const MapView=lazy(loadMapView);
 
 export default function LazyMapView(props) {
     return (

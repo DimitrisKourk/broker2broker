@@ -61,6 +61,8 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     const areaRef=useRef(approxArea);
     const langRef=useRef(lang);
     const [failed,setFailed]=useState(false);
+    //hidden until the first complete frame, then faded in, so the map doesn't build up in visible jumps
+    const [drawn,setDrawn]=useState(false);
     const picker=Boolean(onPinChange);
 
     useEffect(()=>{
@@ -97,6 +99,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         map.touchZoomRotate.disableRotation();
         map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
         map.on("style.load",()=>drawArea(map,areaRef.current));
+        map.once("load",()=>setDrawn(true));
         map.on("click",(event)=>{
             if(!onPinChangeRef.current) return;
             const point={lat:event.lngLat.lat,lon:event.lngLat.lng};
@@ -169,7 +172,8 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     },[approxArea?.lat,approxArea?.lon,approxArea?.radius]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
-        <div className={className ? `map-view ${className}` : "map-view"}>
+        //shown on failure too, so a map that can't finish loading isn't left hidden behind the message
+        <div className={`map-view${drawn || failed ? " map-view-drawn" : ""}${className ? ` ${className}` : ""}`}>
             <div ref={containerRef} className={picker ? "map-view-canvas map-view-picker" : "map-view-canvas"} role="region" aria-label={label}/>
             {failed && <p className="map-view-failed" role="status">{t('map.unavailable')}</p>}
         </div>

@@ -13,6 +13,7 @@ import PropertyStepFormStep9 from './Steps/PropertyStepFormStep9';
 
 import StepFormNavigationSlider from "../StepFormNavigationSlider/StepFormNavigationSlider";
 import { useEffect, useState } from "react";
+import { loadMapView } from "../MapView/loadMapView";
 
 const  PropertyStepForm=({type,propertyId})=> {
   const context=UsePropertyStepForm(); 
@@ -24,6 +25,10 @@ const  PropertyStepForm=({type,propertyId})=> {
   if(stepMove.step!==context?.step){
     setStepMove({step:context?.step,direction:context?.step>stepMove.step ? 'forward' : 'back'});
   }
+  //step 3 has a map: fetch its library now, so it's ready before the broker gets there
+  useEffect(()=>{
+    loadMapView().catch(()=>{});//nothing to do on failure here: step 3 makes the same import and handles it there
+  },[]);
   useEffect(()=>{
     if(type==='update') context.getPropertyDetails(propertyId);
     //context isn't memoized by PropertyStepFormProvider (a new object every render), so adding it
