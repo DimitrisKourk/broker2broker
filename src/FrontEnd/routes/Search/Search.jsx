@@ -9,6 +9,7 @@ import PropertyLayoutToggle, { usePropertyLayout } from "../../components/Proper
 import SearchFilters from "./SearchFilters";
 import OsmCredit from "../../components/OsmCredit/OsmCredit";
 import SearchZoneNote from "./SearchZoneNote";
+import SearchMap from "./SearchMap";
 import { FILTER_PARAMS, filterChips, parsePlace, placeParam } from "./filterParams";
 import { apiFetch } from "../../utils/apiClient";
 import { usePendingValue } from "../../utils/usePendingValue";
@@ -30,6 +31,8 @@ function Search() {
     const sort=SORTS.includes(params.get("sort")) ? params.get("sort") : "newest";
     const text=params.get("q") ?? "";
     const places=params.getAll("loc").map(parsePlace);
+    //view=map shows the results on a map instead of the list
+    const view=params.get("view")==="map" ? "map" : "list";
     //admin mode (admin=1, admins only): the server drops the visibility rules, Private aside for role 10.
     //Off, an admin searches like any broker. A non-admin with admin=1 in the URL just doesn't send it
     const auth=useAuth();
@@ -42,6 +45,7 @@ function Search() {
     const [shownPlaces,setShownPlaces]=usePendingValue(places);
     const [shownSort,setShownSort]=usePendingValue(sort);
     const [shownAdminMode,setShownAdminMode]=usePendingValue(adminMode);
+    const [shownView,setShownView]=usePendingValue(view);
 
     const [properties,setProperties]=useState([]);
     const [total,setTotal]=useState(0);
@@ -71,10 +75,21 @@ function Search() {
         const query=new URLSearchParams(params);
         query.set("listing",listing);
         if(!adminMode) query.delete("admin");
+        //the page's own setting, not a filter
+        query.delete("view");
         if(offset) query.set("offset",offset);
         return "/api/property/search?"+query.toString();
     }
     const queryKey=params.toString();
+    //the map's filters: the list's, without the places, order and view (each circle keeps its own count)
+    const mapQuery=(()=>{
+        const query=new URLSearchParams(params);
+        query.set("listing",listing);
+        if(!adminMode) query.delete("admin");
+        for(const key of ["loc","sort","view"]) query.delete(key);
+        query.sort();
+        return query.toString();
+    })();
 
     //the results scroll in their own box (see Search.css); a new search starts back at the top of it
     const resultsList=useRef(null);
@@ -236,8 +251,18 @@ function Search() {
                                     }}/>
                                 {t('search.admin.toggle')}
                             </label>}
-                        <PropertyLayoutToggle layout={layout} onChange={setLayout}/>
-                        <label className="search-sort">
+                        <fieldset className="property-layout-toggle search-view-toggle">
+                            <legend className="visually-hidden">{t('map.search.viewLabel')}</legend>
+                            {["list","map"].map(option=>
+                                <label key={option} className="property-layout-option">
+                                    <input type="radio" name="search-view" value={option} className="visually-hidden"
+                                        checked={shownView===option}
+                                        onChange={()=>{ setShownView(option); update({view:option==="map" ? "map" : null}); }}/>
+                                    {t(option==="map" ? 'map.search.viewMap' : 'map.search.viewList')}
+                                </label>)}
+                        </fieldset>
+                        {view==="list" && <PropertyLayoutToggle layout={layout} onChange={setLayout}/>}
+                        {view==="list" && <label className="search-sort">
                             {t('search.sort.label')}
                             <select value={shownSort} onChange={(event)=>{
                                 setShownSort(event.target.value);
@@ -245,7 +270,7 @@ function Search() {
                             }}>
                                 {SORTS.map(value=><option key={value} value={value}>{t(`search.sort.${value}`)}</option>)}
                             </select>
-                        </label>
+                        </label>}
                     </div>
                 </div>
 
@@ -266,6 +291,9 @@ function Search() {
                     ? <p className="search-zone-note">{t(auth.user.role===ROLES.SUPER_ADMIN ? 'search.admin.noteSuper' : 'search.admin.note')}</p>
                     : <SearchZoneNote zone={zone}/>}
 
+                {view==="map" && <SearchMap query={mapQuery}/>}
+
+                {view==="list" &&
                 <div ref={resultsList} aria-busy={status==="loading" || refreshing}
                     className={refreshing ? "search-results-list is-refreshing" : "search-results-list"}>
                 {status==="loading" &&
@@ -307,7 +335,7 @@ function Search() {
                     {/* the cards show OpenStreetMap neighbourhood names */}
                     <OsmCredit className="search-osm-credit"/>
                 </>}
-                </div>
+                </div>}
             </section>
             </div>
         </main>

@@ -383,3 +383,11 @@
     padding-bottom: var(--space-2);
     text-align: center;
 }
+
+/* List | Map: the layout toggle's segmented look, with words instead of icons */
+.search-view-toggle .property-layout-option {
+    width: auto;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}

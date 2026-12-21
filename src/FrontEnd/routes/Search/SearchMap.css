@@ -1,0 +1,304 @@
+/* ---- the search map: fills the results column under the header ---- */
+.search-map {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 420px;
+}
+.search-map .search-map-view {
+    --map-height: max(420px, calc(100dvh - 18rem));
+}
+@media (min-width: 900px) {
+    /* the page fits the window there (Search.css), so the map takes what's left of the column */
+    .search-map {
+        flex: 1;
+        min-height: 0;
+    }
+    .search-map .search-map-view {
+        --map-height: 100%;
+        flex: 1;
+        min-height: 420px;
+    }
+}
+
+/* MapLibre positions each slot; the slot itself takes no clicks outside its button */
+.search-map .map-view-marker-slot {
+    pointer-events: none;
+}
+.search-map .map-view-marker-slot > * {
+    pointer-events: auto;
+}
+
+/* ---- count circles (areas and settlements) ---- */
+.search-map-circle {
+    --size: 32px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: var(--size);
+    height: var(--size);
+    padding: 0 var(--space-1);
+    border: 2px solid var(--color-accent);
+    border-radius: 999px;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease-out, background-color 0.12s;
+}
+.search-map-circle:hover {
+    background-color: var(--color-bg-elevated-2);
+    transform: scale(1.08);
+}
+.search-map-circle:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+}
+/* outside the viewer's plan: grey, a lock, and on regions what an upgrade would add */
+.search-map-circle.locked {
+    --size: 28px;
+    border-color: var(--color-border-strong);
+    border-style: dashed;
+    background-color: var(--color-bg-elevated);
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+.search-map-circle.locked:hover {
+    color: var(--color-text);
+}
+.search-map-upgrade {
+    font-size: 0.75rem;
+}
+/* an open region with some of its units outside the plan: the extra those would add, beside the count */
+.search-map-badge {
+    position: absolute;
+    left: calc(100% + var(--space-1));
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px var(--space-1);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: 999px;
+    background-color: var(--color-bg-elevated);
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* the name under its circle: shown where it fits (SearchMap places them after each move), else on hover/focus */
+.search-map-name {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+}
+/* the other spots SearchMap may give a name (gaps as NAME_GAP / NAME_SIDE_GAP there) */
+.search-map-circle.name-above .search-map-name {
+    top: auto;
+    bottom: calc(100% + 2px);
+}
+.search-map-circle.name-right .search-map-name {
+    top: 50%;
+    left: calc(100% + 4px);
+    transform: translateY(-50%);
+}
+.search-map-circle.name-left .search-map-name {
+    top: 50%;
+    left: auto;
+    right: calc(100% + 4px);
+    transform: translateY(-50%);
+}
+.search-map-circle.named .search-map-name,
+.search-map-circle:hover .search-map-name,
+.search-map-circle:focus-visible .search-map-name {
+    opacity: 1;
+}
+.search-map-circle.locked .search-map-name {
+    color: var(--color-text-muted);
+}
+
+/* ---- listing points (zoom 14+) ----
+   exact: solid, the broker shared the spot; otherwise a ring at the neighbourhood's or settlement's point */
+.search-map-point {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border: 3px solid var(--color-accent);
+    border-radius: 999px;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.search-map-point.exact {
+    min-width: 24px;
+    height: 24px;
+    border-color: var(--color-text);
+    background-color: var(--color-accent);
+    /* navy on orange: white on it is under 3:1, too faint for a small number */
+    color: var(--color-bg);
+}
+.search-map-point:hover,
+.search-map-point.is-selected {
+    transform: scale(1.15);
+}
+.search-map-point.is-selected {
+    box-shadow: 0 0 0 3px var(--color-text);
+}
+.search-map-point:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search-map-circle {
+        transition: none;
+    }
+    .search-map-circle:hover,
+    .search-map-point:hover,
+    .search-map-point.is-selected {
+        transform: none;
+    }
+}
+
+/* ---- loading / error / "zoom in" line, top left ---- */
+.search-map-status {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: 2;
+    max-width: calc(100% - 6rem);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+}
+.search-map-status button {
+    margin-left: var(--space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-hover);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* ---- the panel for a clicked point or locked area, docked at the bottom of the map ---- */
+.search-map-panel {
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-5);
+    z-index: 3;
+    max-height: 60%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-elevated);
+    color: var(--color-text);
+}
+@media (min-width: 600px) {
+    .search-map-panel {
+        right: auto;
+        width: 22rem;
+    }
+}
+.search-map-panel p {
+    margin: 0 0 var(--space-2);
+}
+.search-map-panel a {
+    color: var(--color-accent-hover);
+}
+.search-map-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-1);
+}
+.search-map-panel-header h3 {
+    margin: 0;
+    font-size: var(--font-size-base);
+}
+.search-map-panel-header h3:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+.search-map-panel-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+}
+.search-map-panel-close:hover {
+    border-color: var(--color-accent);
+}
+.search-map-panel-close:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+.search-map-panel-sub {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+.search-map-listings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+}
+.search-map-listing {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg-elevated-2);
+}
+.search-map-listing-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.search-map-listing-type,
+.search-map-listing-facts {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+.search-map-listing-price {
+    font-weight: 700;
+}

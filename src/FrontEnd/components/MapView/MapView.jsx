@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import maplibregl from "maplibre-gl";
 import { Protocol, PMTiles, FetchSource } from "pmtiles";
 import { useTranslation } from "react-i18next";
@@ -45,11 +46,23 @@ const drawArea=(map,area)=>{
 
 const samePoint=(a,b)=>a && b && a.lat===b.lat && a.lon===b.lon;
 
+//the visible box as [west,south,east,north] and the zoom, for onViewChange
+const viewOf=(map)=>{
+    const bounds=map.getBounds();
+    return {bounds:[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()],zoom:map.getZoom()};
+}
+
 //center/zoom: where to look; the map flies there whenever they change (except to a pin the map just placed itself).
 //pin: {lat,lon} or null; pinDefault: the pin is a stand-in (drawn faded) until one is placed by hand.
 //onPinChange(lat,lon): when given, the map is a picker (a click or a drag sets the pin).
-//approxArea: {lat,lon,radius} in metres, drawn as a soft circle. label: the map's accessible name
-export default function MapView({center, zoom, pin=null, pinDefault=false, onPinChange, approxArea=null, label, className}) {
+//approxArea: {lat,lon,radius} in metres, drawn as a soft circle. label: the map's accessible name.
+//markers: [{id,lat,lon,zIndex}], each drawn by renderMarker(marker) as ordinary React content (a button, so it can be
+//focused and named) pinned to its point; the map only places them. onViewChange({bounds,zoom}): after the map
+//settles, bounds as [west,south,east,north]. fit: {bounds,minZoom,maxZoom,key}: the map moves to show the box,
+//between those zooms, whenever key changes. cooperative: false lets the wheel and one finger move a map that is the
+//page's main content, rather than one inside a scrolling form
+export default function MapView({center, zoom, pin=null, pinDefault=false, onPinChange, approxArea=null, label, className,
+                                 markers=null, renderMarker, onViewChange, fit=null, cooperative=true}) {
     const { t, i18n } = useTranslation();
     const lang=i18n.resolvedLanguage==="en" ? "en" : "el";
     const containerRef=useRef(null);
@@ -58,6 +71,9 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     //the pin the map placed itself, so the parent echoing it back as the new center doesn't make the map jump
     const placedRef=useRef(null);
     const onPinChangeRef=useRef(onPinChange);
+    const onViewChangeRef=useRef(onViewChange);
+    //marker id → {element, marker}: the element is made on first render (the portal needs it), the map marker after
+    const markerItems=useRef(new Map());
     const areaRef=useRef(approxArea);
     const langRef=useRef(lang);
     const [failed,setFailed]=useState(false);
@@ -67,6 +83,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
 
     useEffect(()=>{
         onPinChangeRef.current=onPinChange;
+        onViewChangeRef.current=onViewChange;
         areaRef.current=approxArea;
     });
 
@@ -84,7 +101,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
             pitchWithRotate:false,
             touchPitch:false,
             //the map sits inside scrolling forms and modals: the wheel and one finger keep scrolling the page
-            cooperativeGestures:true,
+            cooperativeGestures:cooperative,
             //OSM's credit stays in view, never folded behind an info button
             attributionControl:{compact:false},
             locale:{
@@ -99,7 +116,15 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         map.touchZoomRotate.disableRotation();
         map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
         map.on("style.load",()=>drawArea(map,areaRef.current));
-        map.once("load",()=>setDrawn(true));
+        //moves before the first load (the opening fit) aren't reported; map.loaded() can't tell that apart, as it is
+        //false whenever tiles are still coming, which is most moveends after a zoom
+        let ready=false;
+        map.once("load",()=>{
+            ready=true;
+            setDrawn(true);
+            onViewChangeRef.current?.(viewOf(map));
+        });
+        map.on("moveend",()=>{ if(ready) onViewChangeRef.current?.(viewOf(map)); });
         map.on("click",(event)=>{
             if(!onPinChangeRef.current) return;
             const point={lat:event.lngLat.lat,lon:event.lngLat.lng};
@@ -112,10 +137,12 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
             console.log(event.error);
         });
         mapRef.current=map;
+        const items=markerItems.current;
         return ()=>{
             map.remove();
             mapRef.current=null;
             markerRef.current=null;
+            items.forEach(item=>{ item.marker=null; });
         };
         //built once from the first props; the effects below follow later changes
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -171,11 +198,53 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         if(map?.isStyleLoaded()) drawArea(map,approxArea);
     },[approxArea?.lat,approxArea?.lon,approxArea?.radius]); // eslint-disable-line react-hooks/exhaustive-deps
 
+    //the markers: placed on the map once their elements exist, moved, and taken off when they leave the list
+    useEffect(()=>{
+        const map=mapRef.current;
+        if(!map) return;
+        const ids=new Set((markers ?? []).map(item=>item.id));
+        for(const [id,item] of markerItems.current){
+            if(!ids.has(id)){
+                item.marker?.remove();
+                markerItems.current.delete(id);
+            }
+        }
+        for(const point of markers ?? []){
+            const item=markerItems.current.get(point.id);
+            if(!item) continue;
+            if(!item.marker) item.marker=new maplibregl.Marker({element:item.element}).setLngLat([point.lon,point.lat]).addTo(map);
+            else item.marker.setLngLat([point.lon,point.lat]);
+            item.element.style.zIndex=point.zIndex ?? "";
+        }
+    });
+
+    useEffect(()=>{
+        const map=mapRef.current;
+        if(!map || !fit?.bounds) return;
+        const [west,south,east,north]=fit.bounds;
+        const camera=map.cameraForBounds([[west,south],[east,north]],{padding:48,maxZoom:fit.maxZoom ?? 18});
+        if(!camera) return;
+        map.flyTo({center:camera.center,zoom:Math.max(camera.zoom,fit.minZoom ?? 0),duration:800});
+    },[fit?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    //an element per marker for the portals below, made while rendering so the content can go in on the first pass
+    const elementFor=(id)=>{
+        let item=markerItems.current.get(id);
+        if(!item){
+            const element=document.createElement("div");
+            element.className="map-view-marker-slot";
+            item={element,marker:null};
+            markerItems.current.set(id,item);
+        }
+        return item.element;
+    }
+
     return (
         //shown on failure too, so a map that can't finish loading isn't left hidden behind the message
         <div className={`map-view${drawn || failed ? " map-view-drawn" : ""}${className ? ` ${className}` : ""}`}>
             <div ref={containerRef} className={picker ? "map-view-canvas map-view-picker" : "map-view-canvas"} role="region" aria-label={label}/>
             {failed && <p className="map-view-failed" role="status">{t('map.unavailable')}</p>}
+            {markers && renderMarker && markers.map(point=>createPortal(renderMarker(point),elementFor(point.id),point.id))}
         </div>
     )
 }

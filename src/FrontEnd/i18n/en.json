@@ -787,6 +787,34 @@
         "exact": "Exact location, shared by the broker",
         "exactHidden": "Exact location: only you see it",
         "exactApproximate": "Exact location: only you see it. Other brokers see the circle.",
-        "approximate": "Approximate area: the broker hasn't shared the exact location"
+        "approximate": "Approximate area: the broker hasn't shared the exact location",
+        "search": {
+            "title": "Listings on the map",
+            "viewLabel": "Show results as",
+            "viewList": "List",
+            "viewMap": "Map",
+            "areaLabel_one": "{{name}}: {{count}} listing. Zoom in",
+            "areaLabel_other": "{{name}}: {{count}} listings. Zoom in",
+            "areaUpgradeLabel_one": "{{name}}: {{count}} listing, {{more}} more with a plan upgrade. Zoom in",
+            "areaUpgradeLabel_other": "{{name}}: {{count}} listings, {{more}} more with a plan upgrade. Zoom in",
+            "lockedLabel": "{{name}}: outside your plan",
+            "lockedCountLabel_one": "{{name}}: outside your plan, {{count}} listing with an upgrade",
+            "lockedCountLabel_other": "{{name}}: outside your plan, {{count}} listings with an upgrade",
+            "pointLabel_one": "{{place}}: {{count}} listing",
+            "pointLabel_other": "{{place}}: {{count}} listings",
+            "exactLabel_one": "{{count}} listing at its exact location",
+            "exactLabel_other": "{{count}} listings at this exact location",
+            "exactTitle": "Exact location",
+            "listingsHere_one": "{{count}} listing here",
+            "listingsHere_other": "{{count}} listings here",
+            "more_one": "and {{count}} more here",
+            "more_other": "and {{count}} more here",
+            "lockedText": "This area is outside your plan.",
+            "lockedCount_one": "With an upgrade you'd see {{count}} listing that matches your search here.",
+            "lockedCount_other": "With an upgrade you'd see {{count}} listings that match your search here.",
+            "close": "Close",
+            "error": "The map's counts couldn't load.",
+            "truncated": "Too many results to show here. Zoom in to see them all."
+        }
     }
 }
