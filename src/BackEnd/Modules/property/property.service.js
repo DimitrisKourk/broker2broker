@@ -629,4 +629,39 @@ const searchAreas=async(payload)=>{
     })};
 }
 
-export {searchProperties,searchAreas,createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+//GET /api/property/search/points: the map once zoomed in. bbox=minLon,minLat,maxLon,maxLat is the map's view and
+//takes the place of a picked place as what bounds the scan, so it can't be wider than SEARCH_BBOX_MAX_* (a town, or a
+//city's middle, on a large screen: about zoom 11). The other parameters are the list's filters (loc, sort and offset
+//accepted but not counted, as for the areas)
+const SEARCH_BBOX_MAX_LON=1.6;
+const SEARCH_BBOX_MAX_LAT=1.0;
+//a little beyond Greece's box (19–30, 34–42), as the map's bounds are
+const SEARCH_BBOX_LIMITS=[17,33,32,43];
+const SEARCH_POINTS_LIMIT=1000;
+
+const validateBbox= (value)=>{
+    const invalid=(reason)=>new ValidationError("Invalid bbox", {bbox:reason});
+    if(value===undefined || value==="") throw invalid("Give the map's view as minLon,minLat,maxLon,maxLat");
+    if(typeof value!=="string") throw invalid("Give it once");
+    const parts=value.split(",");
+    if(parts.length!==4 || parts.some(part=>!/^-?\d{1,3}(\.\d{1,8})?$/.test(part))){
+        throw invalid("Four numbers: minLon,minLat,maxLon,maxLat");
+    }
+    const [minLon,minLat,maxLon,maxLat]=parts.map(Number);
+    const [lonLow,latLow,lonHigh,latHigh]=SEARCH_BBOX_LIMITS;
+    if(minLon>=maxLon || minLat>=maxLat) throw invalid("Each min below its max");
+    if(minLon<lonLow || maxLon>lonHigh || minLat<latLow || maxLat>latHigh) throw invalid("Inside Greece");
+    if(maxLon-minLon>SEARCH_BBOX_MAX_LON || maxLat-minLat>SEARCH_BBOX_MAX_LAT) throw invalid("Zoom in");
+    return [minLon,minLat,maxLon,maxLat];
+}
+
+const searchPoints=async(payload)=>{
+    const {bbox,...query}=payload.query;
+    const box=validateBbox(bbox);
+    const filters=validateSearchQuery(query,{requirePlace:false});
+    const viewer=await searchViewer(payload,filters);
+    const result=await propertyRepository.searchPoints(payload.database,filters,viewer,box,SEARCH_POINTS_LIMIT);
+    return {success:true,...result};
+}
+
+export {searchProperties,searchAreas,searchPoints,createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

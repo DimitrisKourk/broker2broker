@@ -454,4 +454,64 @@ const countLockedSearchAreas= async (database,filters,viewer)=>{
     return rows;
 }
 
-export {searchProperties,getSearchAreas,countSearchAreas,countLockedSearchAreas,canAccessProperty,getLocationNames,createProperty,createPropertyImageReferences,syncHeroImage,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+//the map's view once zoomed in, for the listings in a box: per settlement (its point, a count), and per search
+//point (properties.search_lat/search_lon, where the map draws listings). A search point is the pin only when the
+//broker shows it ('exact'), else the neighbourhood's or the settlement's point, so this never gives a hidden or
+//approximate pin away. Area points are named after their place, so the map can say where the listings are; up to
+//SEARCH_POINT_LISTINGS of each point's newest listings come along for its popup. limit caps each list (the map
+//says "zoom in" when it's reached)
+const SEARCH_POINT_LISTINGS=10;
+const searchPoints= async (database,filters,viewer,bbox,limit)=>{
+    const values=viewerParams(viewer);
+    const param=(value)=>{ values.push(value); return `$${values.length}`; };
+    const conditions=searchConditions(filters,param);
+    const [minLon,minLat,maxLon,maxLat]=bbox.map(param);
+    const limitParam=param(limit+1);
+
+    const settlementsSql = `SELECT l.location_id AS id,l.short_name AS name,l.lat::float8 AS lat,l.lon::float8 AS lon,count(*)::int AS count
+                 FROM properties p
+                 JOIN locations l ON l.location_id = p.location_id
+                 WHERE ${conditions.join("\n                   AND ")}
+                   AND l.lat BETWEEN ${minLat} AND ${maxLat} AND l.lon BETWEEN ${minLon} AND ${maxLon}
+                 GROUP BY l.location_id
+                 ORDER BY count(*) DESC, l.location_id
+                 LIMIT ${limitParam}`;
+
+    //one marker per point: exact (the listing's own pin) or not. A generated "Κέντρο" shares its settlement's point,
+//so one point can hold listings of both: place_id/neighbourhood_name name the neighbourhood when all its listings
+//are in it, else the settlement (place_id, settlement_name) when they share one, else nothing
+    const pointsSql = `WITH listed AS (
+                     SELECT p.property_id,p.property_type,p.rental,p.price,p.square_meters,p.beds,p.hero_image,p.upload_date,
+                            p.search_lat,p.search_lon,
+                            (p.pin_visibility = 'exact' AND p.pin_lat IS NOT NULL) AS exact,
+                            p.location_id,l.short_name AS settlement_name,n.neighbourhood_id,n.name AS neighbourhood_name
+                     FROM properties p
+                     JOIN locations l ON l.location_id = p.location_id
+                     LEFT JOIN neighbourhoods n ON n.neighbourhood_id = p.neighbourhood_id
+                     WHERE ${conditions.join("\n                       AND ")}
+                       AND p.search_lat BETWEEN ${minLat} AND ${maxLat} AND p.search_lon BETWEEN ${minLon} AND ${maxLon}
+                 )
+                 SELECT search_lat::float8 AS lat,search_lon::float8 AS lon,exact,
+                        CASE WHEN exact THEN NULL
+                             WHEN count(DISTINCT coalesce(neighbourhood_id,location_id)) = 1 THEN min(coalesce(neighbourhood_id,location_id))
+                             WHEN count(DISTINCT location_id) = 1 THEN min(location_id) END AS place_id,
+                        CASE WHEN NOT exact AND count(DISTINCT coalesce(neighbourhood_id,location_id)) = 1 THEN min(neighbourhood_name) END AS neighbourhood_name,
+                        CASE WHEN count(DISTINCT location_id) = 1 THEN min(settlement_name) END AS settlement_name,
+                        count(*)::int AS count,
+                        (array_agg(json_build_object('property_id',property_id,'property_type',property_type,'rental',rental,
+                                                     'price',price,'square_meters',square_meters,'beds',beds,'hero_image',hero_image)
+                                   ORDER BY upload_date DESC, property_id DESC))[1:${SEARCH_POINT_LISTINGS}] AS listings
+                 FROM listed
+                 GROUP BY search_lat,search_lon,exact
+                 ORDER BY count(*) DESC, search_lat, search_lon
+                 LIMIT ${limitParam}`;
+
+    const [settlements,points]=await Promise.all([database.query(settlementsSql,values),database.query(pointsSql,values)]);
+    return {
+        settlements:settlements.rows.slice(0,limit),
+        points:points.rows.slice(0,limit),
+        truncated:settlements.rows.length>limit || points.rows.length>limit
+    };
+}
+
+export {searchProperties,searchPoints,getSearchAreas,countSearchAreas,countLockedSearchAreas,canAccessProperty,getLocationNames,createProperty,createPropertyImageReferences,syncHeroImage,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
