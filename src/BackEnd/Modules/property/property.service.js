@@ -274,7 +274,7 @@ const validatePriceAndListing= (propertyData)=>{
 
 //Greece's bounding box, mirrored by properties_pin_check in db/schema.sql and src/FrontEnd/utils/pin.js
 const PIN_LAT_MIN=34, PIN_LAT_MAX=42, PIN_LON_MIN=19, PIN_LON_MAX=30;
-const PIN_VISIBILITIES=["hidden","exact"];
+const PIN_VISIBILITIES=["hidden","approximate","exact"];
 
 //a coordinate as a number or as the digits stored ("37.975565", which the edit form loads); left out, null or "" is null
 const coordinate= (value)=>{
@@ -284,7 +284,7 @@ const coordinate= (value)=>{
 }
 
 //the pin is optional, but both coordinates or neither, inside Greece, kept to the 6 decimals the columns store (~10 cm).
-//pin_visibility defaults to hidden: only the owner and admins see the pin until the broker chooses to show it
+//pin_visibility defaults to hidden: only the owner and admins see the pin until the broker chooses to show it, or a circle near it
 const validatePin= (propertyData)=>{
     const lat=coordinate(propertyData.pin_lat);
     const lon=coordinate(propertyData.pin_lon);
@@ -299,7 +299,7 @@ const validatePin= (propertyData)=>{
     }
     const pin_visibility=propertyData.pin_visibility ?? "hidden";
     if(!PIN_VISIBILITIES.includes(pin_visibility)){
-        throw new ValidationError("Invalid pin visibility", {pin_visibility:"Must be hidden or exact"});
+        throw new ValidationError("Invalid pin visibility", {pin_visibility:"Must be hidden, approximate or exact"});
     }
     const round=value=>value===null ? null : Math.round(value*1e6)/1e6;
     return {...propertyData,pin_lat:round(lat),pin_lon:round(lon),pin_visibility};
@@ -361,6 +361,10 @@ const getPropertyDetails=async(payload)=>{
     delete result.property.search_lat;
     delete result.property.search_lon;
     delete result.property.search_address;
+    //the approximate circle's offset: with it and the circle (area_lat/area_lon), anyone could work out the pin
+    delete result.property.offset_bearing;
+    delete result.property.offset_shift;
+    delete result.property.offset_radius;
     if(result.property.user_id===viewer.id || viewer.isAdmin){
         return result;
     }
@@ -371,7 +375,7 @@ const getPropertyDetails=async(payload)=>{
     delete result.property.property_owner_name;
     delete result.property.property_owner_phone;
     delete result.property.property_address;
-    //a pin is shown only when its broker chose to
+    //a pin is shown only when its broker chose to; 'approximate' gets only the circle (area_lat/area_lon/area_radius)
     if(result.property.pin_visibility!=="exact"){
         delete result.property.pin_lat;
         delete result.property.pin_lon;

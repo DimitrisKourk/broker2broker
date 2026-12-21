@@ -21,6 +21,9 @@ const FIELD_STEPS={
     price:8, visibility:8, property_owner_name:8, property_owner_phone:8, description:8,
 };
 
+//who sees a set pin, by pin_visibility
+const PIN_SUMMARY={hidden:'propertyForm.pinHidden',approximate:'propertyForm.pinApproximate',exact:'propertyForm.pinShown'};
+
 const PropertyStepFormStep9 = ({type}) => {
     const context=UsePropertyStepForm();
     const { t } = useTranslation();
@@ -41,7 +44,7 @@ const PropertyStepFormStep9 = ({type}) => {
     const hasPin=property.pin_lat!==null && property.pin_lat!==undefined && property.pin_lat!=="";
     //without one, the smallest place picked stands in (as on step 3's map)
     let pinSummary=t('common.notDefined');
-    if(hasPin) pinSummary=`${t('propertyForm.pinSet')} · ${t(property.pin_visibility==="exact" ? 'propertyForm.pinShown' : 'propertyForm.pinHidden')}`;
+    if(hasPin) pinSummary=`${t('propertyForm.pinSet')} · ${t(PIN_SUMMARY[property.pin_visibility] ?? PIN_SUMMARY.hidden)}`;
     else if(property.neighbourhood_id && property.neighborhood) pinSummary=t('propertyForm.pinDefaultNeighbourhood',{name:property.neighborhood});
     else if(property.location_id && property.city) pinSummary=t('propertyForm.pinDefaultSettlement',{name:property.city});
 

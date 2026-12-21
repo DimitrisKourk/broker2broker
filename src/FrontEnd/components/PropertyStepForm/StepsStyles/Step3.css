@@ -59,6 +59,12 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
 }
+/* under who sees the pin, when it's the approximate circle */
+.PropertyStepFormStep3-pin-visibility-note{
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
 .PropertyStepFormStep3-osm-credit{
     text-align: right;
 }

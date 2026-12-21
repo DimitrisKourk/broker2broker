@@ -303,14 +303,28 @@ CREATE TABLE properties (
     CONSTRAINT properties_neighbourhood_needs_location_check CHECK (neighbourhood_id IS NULL OR location_id IS NOT NULL),
     CONSTRAINT properties_neighbourhood_fk FOREIGN KEY (neighbourhood_id, location_id)
         REFERENCES neighbourhoods (neighbourhood_id, location_id),
-    -- the broker's optional pin, and whether brokers who can see the listing see it too ('exact') or only its
-    -- owner and admins do ('hidden'; the API strips it). Inside Greece's bounding box, as the API checks
+    -- the broker's optional pin, and what brokers who can see the listing get of it: the pin ('exact'), a circle
+    -- around a point near it ('approximate', see offset_* below), or nothing ('hidden'; then the details map
+    -- circles the neighbourhood's or settlement's point). The API strips the pin from everyone but its owner and
+    -- admins unless it's 'exact'. Inside Greece's bounding box, as the API checks
     pin_lat               numeric(8,6),
     pin_lon               numeric(9,6),
-    pin_visibility        varchar(8) NOT NULL DEFAULT 'hidden' CONSTRAINT properties_pin_visibility_check
-                              CHECK (pin_visibility IN ('hidden', 'exact')),
+    pin_visibility        varchar(11) NOT NULL DEFAULT 'hidden' CONSTRAINT properties_pin_visibility_check
+                              CHECK (pin_visibility IN ('hidden', 'approximate', 'exact')),
     CONSTRAINT properties_pin_check CHECK ((pin_lat IS NULL) = (pin_lon IS NULL)
         AND (pin_lat IS NULL OR (pin_lat BETWEEN 34 AND 42 AND pin_lon BETWEEN 19 AND 30))),
+    -- the 'approximate' circle: centred offset_shift × offset_radius metres from the pin towards offset_bearing
+    -- (degrees from north), offset_radius metres wide, so the pin is always inside it. Rolled once per property by
+    -- the defaults and never again, not when the pin moves either (the circle then moves with it): every new roll
+    -- would be one more sample a viewer could average back to the pin. offset_radius is set on every write from the
+    -- settlement (property_area_radius()) and the direction is rolled again only when it changes, since one offset
+    -- at two radii would give the pin away. Internal: the API sends only the circle (property_area() in the details
+    -- query), never these
+    offset_bearing        real NOT NULL DEFAULT random() * 360,
+    offset_shift          real NOT NULL DEFAULT 0.3 + random() * 0.5
+                              CONSTRAINT properties_offset_shift_check CHECK (offset_shift BETWEEN 0.3 AND 0.8),
+    offset_radius         smallint NOT NULL DEFAULT 500
+                              CONSTRAINT properties_offset_radius_check CHECK (offset_radius IN (500, 1500)),
     -- where searches by distance place it: the pin when it's shown, else its neighbourhood's point, else its
     -- settlement's (null for the few settlements without one), so a hidden pin never shows through.
     -- property_search_point() computes it; the API sets it on every write and db/load-neighbourhoods.psql when
@@ -348,6 +362,35 @@ AS $$
     FROM (SELECT 1) one
     LEFT JOIN locations l ON l.location_id = p_location_id
     LEFT JOIN neighbourhoods n ON n.neighbourhood_id = p_neighbourhood_id AND n.location_id = p_location_id
+$$;
+
+-- how wide a property's 'approximate' circle is (properties.offset_radius): 500 m in a settlement of 2,000 people
+-- or more (ELSTAT's urban threshold), 1.5 km in a smaller one or one without a population, where 500 m around a
+-- pin may hold only that property
+CREATE FUNCTION property_area_radius(p_location_id varchar)
+    RETURNS smallint
+    LANGUAGE sql STABLE PARALLEL SAFE
+AS $$
+    SELECT CASE WHEN (SELECT population_2021 FROM locations WHERE location_id = p_location_id) >= 2000
+                THEN 500 ELSE 1500 END::smallint
+$$;
+
+-- the circle the details map draws for brokers who don't see the pin: around a point near the pin when the broker
+-- chose 'approximate' (see properties.offset_*), else 500 m around the neighbourhood's point, else the settlement's
+-- (null for the few settlements without one). 111,320 m is a degree of latitude; Greece is small enough for the
+-- flat approximation the map draws with too
+CREATE FUNCTION property_area(p properties, OUT lat numeric, OUT lon numeric, OUT radius smallint)
+    LANGUAGE sql STABLE PARALLEL SAFE
+AS $$
+    SELECT CASE WHEN fuzzed THEN round((p.pin_lat + north / 111320.0)::numeric, 6) ELSE coalesce(n.lat, l.lat) END,
+           CASE WHEN fuzzed THEN round((p.pin_lon + east / (111320.0 * cos(radians(p.pin_lat::float8))))::numeric, 6)
+                ELSE coalesce(n.lon, l.lon) END,
+           CASE WHEN fuzzed THEN p.offset_radius ELSE 500::smallint END
+    FROM (SELECT p.pin_visibility = 'approximate' AND p.pin_lat IS NOT NULL AS fuzzed,
+                 p.offset_shift * p.offset_radius * cos(radians(p.offset_bearing)) AS north,
+                 p.offset_shift * p.offset_radius * sin(radians(p.offset_bearing)) AS east) o
+    LEFT JOIN locations l ON l.location_id = p.location_id
+    LEFT JOIN neighbourhoods n ON n.neighbourhood_id = p.neighbourhood_id AND n.location_id = p.location_id
 $$;
 
 CREATE TABLE propertyimages (

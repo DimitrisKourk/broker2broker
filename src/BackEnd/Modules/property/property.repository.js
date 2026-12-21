@@ -37,13 +37,13 @@ const propertyExists= async (database,propertyId)=>{
 
 const getPropertyDetails= async (database,propertyId,viewer)=>{
     //the uploader's username and business name feed the details modal's profile link
-    //area_lat/area_lon: the neighbourhood's point, else the settlement's. Public place data, so unlike the pin it's
-    //sent to every viewer; the details map draws an approximate area around it when no pin is shown
+    //area_lat/area_lon/area_radius: the circle the details map draws when the pin isn't shown, from property_area()
+    //(db/schema.sql): near the pin when the broker chose 'approximate', else around the neighbourhood's or settlement's
+    //point. It never gives the pin away, so it's sent to every viewer; the offset_* it's made from are not (the service drops them)
     const sql = `SELECT p.*,u.username AS uploader_username,u.business_name AS uploader_business_name,
-                        coalesce(n.lat,l.lat) AS area_lat, coalesce(n.lon,l.lon) AS area_lon
+                        a.lat AS area_lat, a.lon AS area_lon, a.radius AS area_radius
                  FROM properties p JOIN users u ON u.user_id=p.user_id
-                 LEFT JOIN neighbourhoods n ON n.neighbourhood_id=p.neighbourhood_id
-                 LEFT JOIN locations l ON l.location_id=p.location_id
+                 CROSS JOIN LATERAL property_area(p) a
                  WHERE p.property_id= $1`;
     let values=[parseInt(propertyId)];
     const {rows} = await database.query(sql,values);
@@ -142,9 +142,11 @@ const createProperty=async(database,propertyData,userId)=>{
 
         console.log(values);
         console.log("length:",values.length);
-        const sql=  'INSERT INTO properties(property_type,rental,construction_date,kaek,country,region,regional_unit,municipality,city,neighborhood,property_address,last_update,upload_date,square_meters,price,floor,elevator,beds,baths,parking_space,property_state,balcony,balcony_square_meters,property_orientation,heating_type,heating_means,energy_class,description,visibility,user_id,property_owner_name,property_owner_phone,location_id,neighbourhood_id,pin_lat,pin_lon,pin_visibility,search_lat,search_lon) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW(),$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,'+
+        const sql=  'INSERT INTO properties(property_type,rental,construction_date,kaek,country,region,regional_unit,municipality,city,neighborhood,property_address,last_update,upload_date,square_meters,price,floor,elevator,beds,baths,parking_space,property_state,balcony,balcony_square_meters,property_orientation,heating_type,heating_means,energy_class,description,visibility,user_id,property_owner_name,property_owner_phone,location_id,neighbourhood_id,pin_lat,pin_lon,pin_visibility,search_lat,search_lon,offset_radius) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),NOW(),$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,'+
             //the search point follows from the place and the pin (see properties.search_lat in db/schema.sql)
-            '(SELECT lat FROM property_search_point($31,$32,$33,$34,$35)),(SELECT lon FROM property_search_point($31,$32,$33,$34,$35))) RETURNING property_id';
+            '(SELECT lat FROM property_search_point($31,$32,$33,$34,$35)),(SELECT lon FROM property_search_point($31,$32,$33,$34,$35)),'+
+            //the approximate circle's offset is rolled by the column defaults; its size follows the settlement
+            'property_area_radius($31)) RETURNING property_id';
         const result=await database.query(sql,values);
         if(result.rowCount){
             return {success:true,propertyId:result.rows[0].property_id,message:"Property data uploaded successfully"};
@@ -224,7 +226,14 @@ const updateProperty=async(database,propertyData,userId)=>{
         if('property_id' in propertyData)(values.push(propertyData.property_id));
         values.push(userId)
         const sql=  'UPDATE properties SET property_type=$1,rental=$2,construction_date=$3,kaek=$4,country=$5,region=$6,regional_unit=$7,municipality=$8,city=$9,neighborhood=$10,property_address=$11,last_update=NOW(),square_meters=$12,price=$13,floor=$14,elevator=$15,beds=$16,baths=$17,parking_space=$18,property_state=$19,balcony=$20,balcony_square_meters=$21,property_orientation=$22,heating_type=$23,heating_means=$24,energy_class=$25,description=$26,visibility=$27,property_owner_name=$28,property_owner_phone=$29,location_id=$30,neighbourhood_id=$31,pin_lat=$32,pin_lon=$33,pin_visibility=$34,'+
-            '(search_lat,search_lon)=(SELECT lat,lon FROM property_search_point($30,$31,$32,$33,$34)) WHERE property_id=$35 AND user_id=$36';
+            '(search_lat,search_lon)=(SELECT lat,lon FROM property_search_point($30,$31,$32,$33,$34)),'+
+            //the approximate circle keeps its offset, also when the pin moves; only a new size (another settlement)
+            //rolls a new direction, as the same one at two sizes would point at the pin (see properties.offset_* in
+            //db/schema.sql). On the right of SET, the offset_* columns are still the stored values
+            'offset_radius=property_area_radius($30),'+
+            'offset_bearing=CASE WHEN offset_radius=property_area_radius($30) THEN offset_bearing ELSE random()*360 END,'+
+            'offset_shift=CASE WHEN offset_radius=property_area_radius($30) THEN offset_shift ELSE 0.3+random()*0.5 END '+
+            'WHERE property_id=$35 AND user_id=$36';
         console.log(values);
 
         const result=await database.query(sql,values);

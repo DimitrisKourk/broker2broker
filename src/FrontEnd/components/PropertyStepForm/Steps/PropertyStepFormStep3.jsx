@@ -7,7 +7,6 @@ import { useSlidingMenu } from "../../../utils/useSlidingMenu";
 import {UsePropertyStepForm} from "../../PropertyStepFormContext/PropertyStepFormContext";
 import TextInputComponent from "../../TextInputComponent/TextInputComponent"
 import LocationPicker from "../../LocationPicker/LocationPicker"
-import ToggleSwitch from "../../ToggleSwitch/ToggleSwitch"
 import LazyMapView from "../../MapView/LazyMapView"
 import { formatPin } from "../../../utils/pin";
 import { apiFetch } from "../../../utils/apiClient";
@@ -44,6 +43,7 @@ const ZOOM={greece:5.3,settlement:14,neighbourhood:15,pin:16};
 const PropertyStepFormStep3 = () => {
     const context=UsePropertyStepForm();
     const neighbourhoodMenu=useSlidingMenu();
+    const pinVisibilityMenu=useSlidingMenu();
     const { t } = useTranslation();
     const [neighbourhoods,setNeighbourhoods]=useState([]);
     const [loadingNeighbourhoods,setLoadingNeighbourhoods]=useState(false);
@@ -150,8 +150,8 @@ const PropertyStepFormStep3 = () => {
     const handleRemovePin=()=>{
         context.setProperty(withoutPin(context.property));
     }
-    const handlePinVisibilityChange=(event)=>{
-        context.setProperty({...context.property,pin_visibility:event.target.checked ? "exact" : "hidden"});
+    const handlePinVisibilityChange=(option)=>{
+        context.setProperty({...context.property,pin_visibility:option.value});
     }
 
 
@@ -198,6 +198,15 @@ const PropertyStepFormStep3 = () => {
     const placeFromPin=placeSuggestion && placeSuggestion.location_id===locationId
         && (!placeSuggestion.neighbourhood_id || placeSuggestion.neighbourhood_id===context.property.neighbourhood_id);
 
+    //what brokers who can see the listing get of the pin: nothing (the details map circles the place instead), a
+    //circle near it (offset once by the server, see properties.offset_* in db/schema.sql), or the pin itself
+    const pinVisibilityOptions=[
+        {value:"hidden",label:t('propertyForm.pinVisibilityHidden')},
+        {value:"approximate",label:t('propertyForm.pinVisibilityApproximate')},
+        {value:"exact",label:t('propertyForm.pinVisibilityExact')},
+    ];
+    const pinVisibilityValue=pinVisibilityOptions.find(option=>option.value===context.property.pin_visibility) ?? pinVisibilityOptions[0];
+
     const neighbourhoodOptions=[{value:null,label:t('propertyForm.noNeighbourhood')},...neighbourhoods.map(n=>({value:n.neighbourhood_id,label:n.name}))];
     const neighbourhoodValue=context.property.neighbourhood_id
         ? neighbourhoodOptions.find(option=>option.value===context.property.neighbourhood_id) ?? null
@@ -207,7 +216,7 @@ const PropertyStepFormStep3 = () => {
     else if(neighbourhoodsFailed) neighbourhoodPlaceholder=t('propertyForm.neighbourhoodsFailed');
     else if(!loadingNeighbourhoods && !neighbourhoods.length) neighbourhoodPlaceholder=t('propertyForm.noNeighbourhoods');
 
-    //fields and the pin's Show switch on the left; the hint, the map, Remove pin and the coordinates (or the default) on the right; stacked in that order on a narrow panel
+    //fields and who sees the pin on the left; the hint, the map, Remove pin and the coordinates (or the default) on the right; stacked in that order on a narrow panel
     return (
         <div className='PropertyStepFormStep3 form-fields form-columns'>
             <div className="form-columns-grid">
@@ -235,7 +244,19 @@ const PropertyStepFormStep3 = () => {
                     {addressSuggestion && context.property.property_address===addressSuggestion &&
                         <p className="PropertyStepFormStep3-address-note">{t('propertyForm.addressFromPin')}</p>}
                     {validPin &&
-                        <ToggleSwitch label={t('propertyForm.pinShow')} isChecked={context.property.pin_visibility==="exact"} onToggle={handlePinVisibilityChange}/>}
+                        <div className="form-field">
+                            <label htmlFor="pin-visibility">{t('propertyForm.pinVisibility')}</label>
+                            <Select inputId="pin-visibility" {...pinVisibilityMenu}
+                                    options={pinVisibilityOptions}
+                                    value={pinVisibilityValue}
+                                    isSearchable={false}
+                                    onChange={handlePinVisibilityChange}
+                                    styles={selectStyles}
+                                    menuPortalTarget={document.body}
+                            />
+                            {context.property.pin_visibility==="approximate" &&
+                                <p className="PropertyStepFormStep3-pin-visibility-note">{t('propertyForm.pinApproximateNote')}</p>}
+                        </div>}
                 </div>
                 <div className="form-column PropertyStepFormStep3-map-column">
                     <p className="PropertyStepFormStep3-pin-hint">{t('propertyForm.pinHint')}</p>

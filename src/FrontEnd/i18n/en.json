@@ -288,8 +288,13 @@
         "pinReset": "Back to the default location",
         "pinDefaultNeighbourhood": "Default location: {{name}} (neighbourhood)",
         "pinDefaultSettlement": "Default location: {{name}} (settlement)",
-        "pinShow": "Show the exact location to brokers who can see the listing",
+        "pinVisibility": "What other brokers see on the map",
+        "pinVisibilityHidden": "Only the area (neighbourhood or settlement)",
+        "pinVisibilityApproximate": "A circle near the pin, not the exact spot",
+        "pinVisibilityExact": "The exact location",
+        "pinApproximateNote": "The pin is always inside the circle. The circle has a 500 m radius, or 1.5 km for a settlement of under 2,000 people, and stays in the same place relative to the pin.",
         "pinShown": "shown to brokers who can see the listing",
+        "pinApproximate": "brokers who can see the listing see a circle near it",
         "pinHidden": "only you see it",
         "pinSet": "Set",
         "addressFromPin": "Filled in from the map pin: check it, and add the number if it's missing.",
@@ -781,6 +786,7 @@
         "detailsTitle": "Location",
         "exact": "Exact location, shared by the broker",
         "exactHidden": "Exact location: only you see it",
+        "exactApproximate": "Exact location: only you see it. Other brokers see the circle.",
         "approximate": "Approximate area: the broker hasn't shared the exact location"
     }
 }
