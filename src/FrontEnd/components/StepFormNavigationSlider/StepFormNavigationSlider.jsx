@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { UsePropertyStepForm } from '../PropertyStepFormContext/PropertyStepFormContext'
 
 //the label key of each step, in order (propertyForm.steps.<key>)
-const STEPS=['listing','type','location','size','energy','features','photos','price','review'];
+const STEPS=['listing','type','location','size','features','energy','photos','price','review'];
 
 //the step bar over the form: one button per step, labelled under its dot. When the form is too narrow for
 //all nine labels (container query in the CSS) only the dots show, with the current step's label on a line below

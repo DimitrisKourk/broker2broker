@@ -15,8 +15,8 @@ const FIELD_STEPS={
     property_type:2,
     location_id:3, neighbourhood_id:3, property_address:3, pin_lat:3, pin_visibility:3,
     square_meters:4, beds:4, baths:4, floor:4, elevator:4,
-    heating_type:5, heating_means:5, energy_class:5,
-    construction_date:6, property_state:6, parking_space:6, balcony:6, balcony_square_meters:6, property_orientation:6,
+    heating_type:6, heating_means:6, energy_class:6,
+    construction_date:5, property_state:5, parking_space:5, balcony:5, balcony_square_meters:5, property_orientation:5,
     files:7,
     price:8, visibility:8, property_owner_name:8, property_owner_phone:8, description:8,
 };
