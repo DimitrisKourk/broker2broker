@@ -1,37 +1,17 @@
 import { useState,useContext, createContext } from "react";
-import { apiFetch } from "../../utils/apiClient";
 const PropertyCardGridContext = createContext(null);
 
+//tells every property list that properties were added or changed. Each list still fetches its own data;
+//it re-fetches whenever `version` moves (put `version` in its effect's deps)
 const PropertyCardGridProvider = ({ children }) => {
-    const [propertiesList, setPropertiesList]=useState([]);
-    //const [pageNumber,setPageNumber]=useState(1)//use later for pagination
-
-    const getProperties=()=>{
-        apiFetch('/api/property/get-user-properties')
-            .then(res => {
-                if(res.success===true){
-                    setPropertiesList(res.properties);
-                }
-                else console.log("something is wrong")
-            })
-            .catch(e => {
-                console.log(e)
-            })
-    };
-    
-   /* const nextPage = () => {
-        setPageNumber(pageNumber + 1);
-    };
-    const prevPage = () => {
-        setPageNumber(pageNumber-1);
-    };*/
+    const [version, setVersion]=useState(0);
+    const propertiesChanged=()=>setVersion(current=>current+1);
 
     return (
-        <PropertyCardGridContext.Provider value={{propertiesList,getProperties}}>
+        <PropertyCardGridContext.Provider value={{version,propertiesChanged}}>
             {children}
         </PropertyCardGridContext.Provider>
     );
-
 }
 
 export default PropertyCardGridProvider;

@@ -1,10 +1,13 @@
 import { useEffect,useState } from "react";
 import PropertyCardGrid from "../../../components/PropertyCardGrid/PropertyCardGrid";
 import { apiFetch } from "../../../utils/apiClient";
+import { UsePropertyCardGrid } from "../../../components/PropertyCardGridContext/PropertyCardGridContext";
 function AssociatesProperties() {
 
     const [properties, setProperties]=useState([]);
     const [loading, setLoading]=useState(true);
+    //loading only covers the first fetch: a refresh after a property is saved swaps the cards in place
+    const {version}=UsePropertyCardGrid();
       const [pageNumber,setPageNumber]=useState(1)//use later for pagination
 
       useEffect(()=>{
@@ -19,7 +22,7 @@ function AssociatesProperties() {
                     console.log(e)
                 })
                 .finally(() => setLoading(false))
-        },[])
+        },[version])
 
   return (
     <>

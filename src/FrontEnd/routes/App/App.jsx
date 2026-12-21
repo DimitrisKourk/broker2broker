@@ -7,6 +7,7 @@ import UserLogin from "../UserLogin/UserLogin";
 import NavBarLandingPage from '../../components/NavBarLandingPage/NavBarLandingPage.jsx';
 import Pricing from "../Pricing/Pricing.jsx";
 import AuthProvider from "../../components/AuthContext/AuthContext";
+import PropertyCardGridProvider from "../../components/PropertyCardGridContext/PropertyCardGridContext";
 import PrivateRoute from "../../components/PrivateRoute/PrivateRoute";
 import Home from "../Home/Home";
 import Search from "../Search/Search";
@@ -38,7 +39,9 @@ import NotFound from '../NotFound/NotFound.jsx';
 function App() {
     return <BrowserRouter>
         <AuthProvider>
-            <CustomRouter/>
+            <PropertyCardGridProvider>
+                <CustomRouter/>
+            </PropertyCardGridProvider>
         </AuthProvider>
      </BrowserRouter>;
 }

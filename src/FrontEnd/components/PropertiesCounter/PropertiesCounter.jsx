@@ -2,6 +2,7 @@ import { apiFetch } from '../../utils/apiClient';
 import { useTranslation } from 'react-i18next';
 import './PropertiesCounter.css'
 import {useState,useEffect } from 'react'
+import { UsePropertyCardGrid } from '../PropertyCardGridContext/PropertyCardGridContext';
 
 
 function PropertiesCounter({userId,totalCounter,forSaleCounter,rentalsCounter}) {
@@ -9,6 +10,8 @@ function PropertiesCounter({userId,totalCounter,forSaleCounter,rentalsCounter}) 
     const [forSale,setForSale]=useState();
     const [rentals,setRentals]=useState();
     const { t } = useTranslation();
+    //re-counts after a property is saved
+    const {version}=UsePropertyCardGrid();
 
     useEffect(()=>{
     apiFetch('/api/property/get-properties-count/'+userId)
@@ -23,7 +26,7 @@ function PropertiesCounter({userId,totalCounter,forSaleCounter,rentalsCounter}) 
         .catch(e => {
             console.log(e)
         })
-    },[userId])
+    },[userId,version])
   return (
     <div className="properties-counters">
         {totalCounter && <div>{t('counters.total', {count: totalProperties})}</div>}

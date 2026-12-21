@@ -2,6 +2,7 @@ import { useState,useEffect,useRef,useContext, createContext } from "react";
 import i18n from "../../i18n";
 import { apiFetch } from "../../utils/apiClient";
 import { filterNewImages, IMAGE_MAX_COUNT } from "../../utils/propertyImages";
+import { UsePropertyCardGrid } from "../PropertyCardGridContext/PropertyCardGridContext";
 const PropertyStepFormContext = createContext(null);
 
 //only the new-property form keeps a draft, so a reload doesn't lose it. An edit always loads from the server
@@ -65,9 +66,17 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
     const formpages=10;
 
     const [modalOpen, setModalOpen] = useState(false);
-    
+    //set by a successful submit; the property lists refresh when the modal closes, not while it's open: a refresh
+    //can drop the edited card (it holds this form) and the modal with it
+    const savedSinceOpen=useRef(false);
+    const {propertiesChanged}=UsePropertyCardGrid();
+
     const handleModalClose = () => {
         setModalOpen(false);
+        if(savedSinceOpen.current){
+            savedSinceOpen.current=false;
+            propertiesChanged();
+        }
     };
     const handleModalOpen = () => {
         setModalOpen(true);
@@ -203,6 +212,7 @@ const PropertyStepFormProvider = ({ children, mode="upload" }) => {
     };
 
     const finishSubmit=()=>{
+        savedSinceOpen.current=true;
         if(keepsDraft) clearDraft();
         setCreatedPropertyId(null);
         setImages([]);

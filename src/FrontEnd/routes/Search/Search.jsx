@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import NavBarHome from "../../components/NavBarHome/NavBarHome";
 import PropertySearchBar from "../../components/PropertySearchBar/PropertySearchBar";
 import PropertyCard from "../../components/PropertyCard/PropertyCard";
+import { UsePropertyCardGrid } from "../../components/PropertyCardGridContext/PropertyCardGridContext";
 import PropertyLayoutToggle, { usePropertyLayout } from "../../components/PropertyLayoutToggle/PropertyLayoutToggle";
 import SearchFilters from "./SearchFilters";
 import OsmCredit from "../../components/OsmCredit/OsmCredit";
@@ -78,7 +79,8 @@ function Search() {
     //the results scroll in their own box (see Search.css); a new search starts back at the top of it
     const resultsList=useRef(null);
 
-    const runSearch=()=>{
+    //keepScroll: a refresh after a property is saved re-runs the same search without jumping back to the top
+    const runSearch=(keepScroll=false)=>{
         const requestId=++latestRequest.current;
         //a "load more" still on its way belongs to the old search and will be dropped
         setLoadingMore(false);
@@ -111,7 +113,7 @@ function Search() {
                 setProperties(res.properties);
                 setTotal(res.total);
                 setStatus("ready");
-                resultsList.current?.scrollTo({top:0});
+                if(keepScroll!==true) resultsList.current?.scrollTo({top:0});
             })
             .catch(e=>{
                 if(requestId!==latestRequest.current) return;
@@ -124,6 +126,17 @@ function Search() {
     //runSearch reads params, which queryKey stands for
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(runSearch,[queryKey]);
+
+    //a property saved from the navbar or a card's edit form: the same search again, results kept on screen
+    const {version}=UsePropertyCardGrid();
+    const seenVersion=useRef(version);
+    useEffect(()=>{
+        if(version===seenVersion.current) return;
+        seenVersion.current=version;
+        runSearch(true);
+        //runSearch reads params, which are unchanged here
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    },[version]);
     useEffect(()=>()=>clearTimeout(refreshTimer.current),[]);
 
     const loadMore=()=>{

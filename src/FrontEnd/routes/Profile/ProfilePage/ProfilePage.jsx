@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect,useRef } from "react";
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../../../components/AuthContext/AuthContext"
 import { useProfile } from "../../../components/UserProfileContext/UserProfileContext";
@@ -9,6 +9,7 @@ import "./ProfilePage.css"
 import PropertiesCounter from "../../../components/PropertiesCounter/PropertiesCounter";
 import PropertyCardGrid from "../../../components/PropertyCardGrid/PropertyCardGrid";
 import ProfilePicture from "../../../components/ProfilePicture/ProfilePicture";
+import { UsePropertyCardGrid } from "../../../components/PropertyCardGridContext/PropertyCardGridContext";
 function MyProfilePage() {
     const auth=useAuth();
     const { t } = useTranslation();
@@ -50,6 +51,19 @@ function ProfilePage() {
         //here would refetch in a loop once getUserData() sets state - only re-run on user change
         // eslint-disable-next-line react-hooks/exhaustive-deps
     },[user])
+
+    //after a property is saved, re-fetch the list in place (no loading state, so the cards don't blank);
+    //the first render is left to the fetch above
+    const {version}=UsePropertyCardGrid();
+    const seenVersion=useRef(version);
+    const profileUserId=context.user.user_id;
+    useEffect(()=>{
+        if(version===seenVersion.current) return;
+        seenVersion.current=version;
+        if(profileUserId) context.getUserProperties(profileUserId);
+        //context left out for the same reason as above
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    },[version])
 
   return (
     <div className="profile-page">

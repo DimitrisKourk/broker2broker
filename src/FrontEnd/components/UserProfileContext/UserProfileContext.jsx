@@ -168,7 +168,7 @@ const UserProfileProvider = ({ children }) => {
     }
 
     return (
-        <UserProfileContext.Provider value={{user,associationStatus,getUserData,getAssociationStatus,sendAssociationRequest,cancelAssociationRequest,declineAssociationRequest,acceptAssociationRequest,deleteAssociation,modalOpen,handleModalClose,handleModalOpen,updateUserData,updateProfilePicture,properties,propertiesLoading}}>
+        <UserProfileContext.Provider value={{user,associationStatus,getUserData,getAssociationStatus,sendAssociationRequest,cancelAssociationRequest,declineAssociationRequest,acceptAssociationRequest,deleteAssociation,modalOpen,handleModalClose,handleModalOpen,updateUserData,updateProfilePicture,properties,propertiesLoading,getUserProperties}}>
             {children}
         </UserProfileContext.Provider>
     );
