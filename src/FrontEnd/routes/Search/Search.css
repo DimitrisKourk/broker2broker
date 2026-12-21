@@ -332,10 +332,180 @@
     }
 }
 
-/* the panel's own buttons only show when it is a panel */
+/* the panel's own buttons only show when it is a panel, the fold buttons only when it is a column */
 .search-filters-toggle,
-.search-filters-close {
+.search-filters-close,
+.search-filters-fold,
+.search-filters-unfold {
     display: none;
+}
+
+/* ---- wide screens: the filters column folds left to a narrow rail ----
+   the column wrapper carries the card look, so the fold strip down its right edge sits inside the same border;
+   below 900px the wrapper is display: contents and the aside is the panel as before */
+.search-filters-column {
+    display: contents;
+}
+@media (min-width: 900px) {
+    .search-filters-column {
+        display: flex;
+        flex: none;
+        /* always the full height of the page area, so the folded rail runs top to bottom even when the filters are
+           short; stretched open as well, so folding doesn't snap the column's height mid-animation */
+        align-self: stretch;
+        max-height: 100%;
+        background-color: var(--color-bg-elevated);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        /* the fold's timing, shared by everything that moves: a gentle ease-in-out (easeInOutCubic), so it starts and lands softly */
+        --fold-time: 380ms;
+        --fold-ease: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    /* a width, not a flex-basis: the wrapper sizes itself to its children's widths, and with only a basis it would
+       take the filters' max-content width (the amenity chips side by side) and leave a gap before the strip */
+    .search-filters-column .search-filters {
+        flex: none;
+        width: 280px;
+        min-height: 0;
+        background: none;
+        border: 0;
+        border-radius: var(--radius-md) 0 0 var(--radius-md);
+        position: relative;
+        /* the filters slide out past the left edge while the column narrows: clip them, never scroll sideways */
+        overflow-x: hidden;
+        transition: width var(--fold-time) var(--fold-ease), padding var(--fold-time) var(--fold-ease);
+    }
+    /* folding and unfolding slide the filters left out of the column and back in, fading as they go. They keep their
+       open width (280px less the padding) while they move, so they slide instead of rewrapping in the narrowing column;
+       back to 100% only once the unfold has finished. Hidden (and out of the tab order) only once the fold has finished */
+    .search-filters-column .search-filters-body {
+        width: 100%;
+        transition: transform var(--fold-time) var(--fold-ease), opacity var(--fold-time) var(--fold-ease), visibility 0s, width 0s var(--fold-time);
+    }
+    .search-filters-column.folded .search-filters-body {
+        width: calc(280px - 2 * var(--space-4));
+        transform: translateX(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: transform var(--fold-time) var(--fold-ease), opacity var(--fold-time) var(--fold-ease), visibility 0s var(--fold-time), width 0s;
+    }
+
+    /* the strip: in the flow it's 16px wide; on hover its face widens to the left, over the column's edge */
+    .search-filters-fold {
+        position: relative;
+        display: block;
+        flex: none;
+        width: 16px;
+        padding: 0;
+        background: none;
+        border: 0;
+        color: var(--color-text-muted);
+        cursor: pointer;
+        transition: width var(--fold-time) var(--fold-ease), opacity var(--fold-time) var(--fold-ease), visibility 0s;
+    }
+    /* folded, the strip narrows to nothing alongside the column */
+    .search-filters-column.folded .search-filters-fold {
+        width: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition: width var(--fold-time) var(--fold-ease), opacity var(--fold-time) var(--fold-ease), visibility 0s var(--fold-time);
+    }
+    .search-filters-fold::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 100%;
+        background-color: var(--color-bg-elevated-2);
+        border-left: 1px solid var(--color-border);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        transition: width 150ms ease, background-color 150ms ease;
+    }
+    .search-filters-fold svg {
+        position: absolute;
+        top: 50%;
+        right: 0;
+        width: 16px;
+        transform: translateY(-50%);
+        transition: right 150ms ease, color 150ms ease;
+    }
+    .search-filters-fold:hover::before,
+    .search-filters-fold:focus-visible::before {
+        width: 28px;
+        border-left-color: var(--color-border-strong);
+    }
+    .search-filters-fold:hover svg,
+    .search-filters-fold:focus-visible svg {
+        right: 6px;
+        color: var(--color-accent);
+    }
+    .search-filters-fold:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: -2px;
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+
+    /* folded: only the rail's button is left, the label running top to bottom under the arrow.
+       It covers the rail rather than sitting in the flow, so the filters sliding out under it don't get pushed
+       down; it fades in as they leave and goes at once on unfold */
+    .search-filters-column.folded .search-filters {
+        width: 32px;
+        padding: var(--space-2) var(--space-1);
+        overflow: hidden;
+    }
+    .search-filters-unfold {
+        position: absolute;
+        /* the whole rail, top to bottom, is the button; arrow and label stay at its top */
+        inset: var(--space-2) var(--space-1);
+        z-index: 1;
+        opacity: 1;
+        transition: opacity 200ms var(--fold-ease) 200ms, visibility 0s;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 44px;
+        padding: var(--space-2) 0;
+        background: none;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--color-text-muted);
+        font: inherit;
+        cursor: pointer;
+    }
+    .search-filters-column:not(.folded) .search-filters-unfold {
+        opacity: 0;
+        visibility: hidden;
+        transition: none;
+    }
+    .search-filters-unfold:hover {
+        border-color: var(--color-border-strong);
+        color: var(--color-text);
+    }
+    .search-filters-unfold:hover svg {
+        color: var(--color-accent);
+    }
+    .search-filters-unfold:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+    .search-filters-unfold-label {
+        writing-mode: vertical-rl;
+        white-space: nowrap;
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+    }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+    .search-filters-column .search-filters,
+    .search-filters-column .search-filters-body,
+    .search-filters-column.folded .search-filters-body,
+    .search-filters-fold,
+    .search-filters-column.folded .search-filters-fold,
+    .search-filters-unfold,
+    .search-filters-fold::before,
+    .search-filters-fold svg {
+        transition: none;
+    }
 }
 
 @media (max-width: 899px) {

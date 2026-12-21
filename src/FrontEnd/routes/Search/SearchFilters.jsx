@@ -139,7 +139,7 @@ function SearchFilters({params,update,onClear,hasFilters}) {
     const listing=params.get("listing")==="rent" ? "rent" : "sale";
 
     return (
-        <div className="search-filters-body">
+        <div id="search-filters-body" className="search-filters-body">
             <div className="search-filters-header">
                 <h2>{t('search.filters.title')}</h2>
                 {hasFilters && <button type="button" className="search-link-button" onClick={onClear}>{t('search.filters.clearAll')}</button>}

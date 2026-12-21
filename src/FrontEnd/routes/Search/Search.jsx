@@ -61,6 +61,10 @@ function Search() {
     const [filtersOpen,setFiltersOpen]=useState(false);
     const filtersButton=useRef(null);
     const filtersClose=useRef(null);
+    //wide screens: the filters column can fold away to a narrow rail, giving the results its width; open by default
+    const [filtersFolded,setFiltersFolded]=useState(false);
+    const foldButton=useRef(null);
+    const unfoldButton=useRef(null);
     //the viewer's access zone, for the line under the result count; null until loaded, and left null on failure
     const [zone,setZone]=useState(null);
 
@@ -204,6 +208,11 @@ function Search() {
     useEffect(()=>{
         if(filtersOpen) filtersClose.current?.focus();
     },[filtersOpen]);
+    //focus moves to the button that undoes the fold, which is the only one left showing
+    const foldFilters=(folded)=>{
+        setFiltersFolded(folded);
+        requestAnimationFrame(()=>(folded ? unfoldButton : foldButton).current?.focus());
+    }
     const closeFilters=()=>{
         setFiltersOpen(false);
         filtersButton.current?.focus();
@@ -216,14 +225,30 @@ function Search() {
             <h1 className="visually-hidden">{t('search.title')}</h1>
 
             <div className="search-body">
+            {/* wide screens: the column with the fold strip down its right edge; below that, display: contents */}
+            <div className={filtersFolded ? "search-filters-column folded" : "search-filters-column"}>
             <aside id="search-filters" aria-label={t('search.filters.title')}
                 className={filtersOpen ? "search-filters open" : "search-filters"}
                 onKeyDown={(event)=>{ if(event.key==="Escape" && filtersOpen) closeFilters(); }}>
                 <button type="button" ref={filtersClose} className="search-filters-close" onClick={closeFilters}>
                     {t('search.filters.done')}
                 </button>
+                <button type="button" ref={unfoldButton} className="search-filters-unfold" onClick={()=>foldFilters(false)}
+                    aria-controls="search-filters-body" aria-expanded="false" title={t('search.filters.unfold')}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
+                    <span className="search-filters-unfold-label">
+                        {chips.length ? t('search.filters.showCount',{count:chips.length}) : t('search.filters.title')}
+                    </span>
+                </button>
                 <SearchFilters params={params} update={update} onClear={clearFilters} hasFilters={chips.length>0}/>
             </aside>
+            {/* stays mounted so it can narrow away with the column; folded, CSS hides it (visibility) once the fold is done */}
+            <button type="button" ref={foldButton} className="search-filters-fold" onClick={()=>foldFilters(true)}
+                aria-label={t('search.filters.fold')} title={t('search.filters.fold')}
+                aria-controls="search-filters-body" aria-expanded="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
+            </button>
+            </div>
 
             <section className="search-results" aria-label={t('search.results')}>
                 <button type="button" ref={filtersButton} className="search-filters-toggle search-button-secondary"

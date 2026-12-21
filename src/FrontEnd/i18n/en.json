@@ -716,6 +716,8 @@
             "showCount": "Filters ({{count}})",
             "done": "Show results",
             "clearAll": "Clear all",
+            "fold": "Hide filters",
+            "unfold": "Show filters",
             "type": "Property type",
             "anyType": "Any type",
             "noMoreTypes": "No more types",
