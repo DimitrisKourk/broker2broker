@@ -10,7 +10,6 @@ import { formatArea } from "../../utils/area";
 function PropertyDetailsTop() {
     const context=UsePropertyDetails();
     const { t } = useTranslation();
-    const imageAPI= import.meta.env.VITE_IMAGE_API_URL;
   return (
     <div className="property-details-top-wrapper">
         <PropertyDetailsImageSlider/>

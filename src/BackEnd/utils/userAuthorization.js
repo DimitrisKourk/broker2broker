@@ -9,7 +9,7 @@ const isAuthenticated = (req,res,next) => {
             res.status(401).json({message:"User is NOT logged in",isAuthenticated:false});
         }
     }
-    catch(e){
+    catch{
         res.status(401).json({message:"Error during Authorization",isAuthenticated:false});
     }
 }
@@ -32,7 +32,7 @@ const isActiveMember = (req,res,next) => {
             res.status(401).json({message:"User is NOT logged in",isAuthenticated:false});
         }
     }
-    catch(e){
+    catch{
         res.status(401).json({message:"Error during Authorization",isAuthenticated:false});
     }
 }

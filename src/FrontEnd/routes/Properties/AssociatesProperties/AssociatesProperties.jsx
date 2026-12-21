@@ -8,7 +8,7 @@ function AssociatesProperties() {
     const [loading, setLoading]=useState(true);
     //loading only covers the first fetch: a refresh after a property is saved swaps the cards in place
     const {version}=UsePropertyCardGrid();
-      const [pageNumber,setPageNumber]=useState(1)//use later for pagination
+      //const [pageNumber,setPageNumber]=useState(1)//use later for pagination
 
       useEffect(()=>{
           apiFetch('/api/property/get-associates-properties')

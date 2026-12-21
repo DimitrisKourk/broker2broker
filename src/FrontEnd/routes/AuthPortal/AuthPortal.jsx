@@ -1,11 +1,8 @@
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../../components/AuthContext/AuthContext';
-import { useEffect } from 'react';
 import './AuthPortal.css'
 
 function AuthPortal() {
-    const auth=useAuth()
     const { t } = useTranslation()
     const nagivate=useNavigate();
     const handleRedirectLogin=()=>{

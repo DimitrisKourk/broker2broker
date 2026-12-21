@@ -8,7 +8,6 @@ import ProfilePicture from "../ProfilePicture/ProfilePicture";
 function NavBarProperties() {
         const auth=useAuth();
         const { t } = useTranslation();
-        const profileImage=import.meta.env.VITE_PROFILE_IMAGE_API_URL;
         return (
             <div className="properties-nav-container">
                 <nav className="properties-nav">

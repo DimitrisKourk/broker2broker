@@ -16,7 +16,7 @@ const isAdmin = (req,res,next) => {
         }
 
     }
-    catch(e){
+    catch{
         res.status(401).json({message:"Error during admin Authorization",isAdmin:false,isAuthenticated:false});
     }
 }

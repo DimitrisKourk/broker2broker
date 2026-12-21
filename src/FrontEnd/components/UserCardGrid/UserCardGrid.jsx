@@ -10,7 +10,7 @@ function UserCardGrid({users,cardsPerRow}) {
       <h3>{t('users.found', {count: usersNumber})}</h3>
       
       <div className="user-card-grid">
-        {usersNumber>0 ? users.map((userData,index)=>(<UserCard key={userData.user_id} user={userData} cardsPerRow={cardsPerRow}/>)):<div>{t('users.noneFound')}</div>}
+        {usersNumber>0 ? users.map((userData)=>(<UserCard key={userData.user_id} user={userData} cardsPerRow={cardsPerRow}/>)):<div>{t('users.noneFound')}</div>}
       </div>
     </div>
   )

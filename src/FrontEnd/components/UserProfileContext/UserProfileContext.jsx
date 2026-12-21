@@ -1,4 +1,4 @@
-import { useState,useEffect,useContext, createContext } from "react";
+import { useState,useContext, createContext } from "react";
 import { apiFetch } from "../../utils/apiClient";
 import { useNavigate } from "react-router";
 const UserProfileContext = createContext(null);
@@ -177,6 +177,7 @@ const UserProfileProvider = ({ children }) => {
 
 export default UserProfileProvider;
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useProfile=()=> {
     return useContext(UserProfileContext);
 }

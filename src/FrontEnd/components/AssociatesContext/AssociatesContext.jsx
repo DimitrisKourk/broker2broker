@@ -55,6 +55,7 @@ const AssociatesProvider = ({ children }) => {
 
 export default AssociatesProvider;
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAssociates=()=> {
     return useContext(AssociatesContext);
 }

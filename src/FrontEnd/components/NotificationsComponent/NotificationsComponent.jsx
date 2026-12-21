@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import './NotificationsComponent.css'
 function NotificationsComponent() {
-    const [notificationCount,setNotificationCount]=useState(1);
+    const [notificationCount]=useState(1);
     const [open,setOpen]=useState(false);
     const { t } = useTranslation();
     useEffect(()=>{
