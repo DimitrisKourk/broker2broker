@@ -332,25 +332,15 @@ const SEARCH_ORDER={
     ppm:"NULLIF(p.price,0)::numeric / NULLIF(p.square_meters,0) ASC NULLS LAST"
 };
 
-//filters come validated from the property service (validateSearchQuery). Each one adds a fixed condition with
-//its own placeholder, numbered after the viewer's $1..$5. The viewer's own listings are left out (My Properties
-//has them); Private ones only come through VISIBLE_TO_VIEWER's admin level, which the service zeroes outside
-//admin mode. Admin mode also returns each listing's visibility. A price or area range leaves out listings
-//without one (stored as 0)
-const searchProperties= async (database,filters,viewer)=>{
-    const values=viewerParams(viewer);
-    const param=(value)=>{ values.push(value); return `$${values.length}`; };
+//the search filters other than the picked places, shared by the list and the map's counts so the two always
+//agree. Filters come validated from the property service (validateSearchQuery); each one adds a fixed condition
+//with its own placeholder from param(), numbered after the viewer's $1..$5. The viewer's own listings are left out
+//(My Properties has them); Private ones only come through VISIBLE_TO_VIEWER's admin level, which the service zeroes
+//outside admin mode. A price or area range leaves out listings without one (stored as 0)
+const searchConditions= (filters,param)=>{
     const conditions=["p.user_id <> $1",VISIBLE_TO_VIEWER];
 
     if(filters.listing!==null) conditions.push(`coalesce(p.rental,0) = ${param(filters.listing==="rent" ? 1 : 0)}`);
-
-    const {settlements,neighbourhoods,municipalities,regionalUnits}=filters.locations;
-    const places=[];
-    if(settlements.length) places.push(`p.location_id = ANY(${param(settlements)}::varchar[])`);
-    if(neighbourhoods.length) places.push(`p.neighbourhood_id = ANY(${param(neighbourhoods)}::varchar[])`);
-    if(municipalities.length) places.push(`l.municipality_id = ANY(${param(municipalities)}::varchar[])`);
-    if(regionalUnits.length) places.push(`l.regional_unit_id = ANY(${param(regionalUnits)}::varchar[])`);
-    if(places.length) conditions.push(`(${places.join(" OR ")})`);
 
     for(const word of filters.words){
         conditions.push(`p.search_address LIKE '%' || normalize_text(${param(word)}) || '%'`);
@@ -370,6 +360,22 @@ const searchProperties= async (database,filters,viewer)=>{
     if(filters.state!==null) conditions.push(`p.property_state = ${param(filters.state)}`);
     if(filters.energyClasses.length) conditions.push(`p.energy_class = ANY(${param(filters.energyClasses)}::varchar[])`);
     if(filters.associatesOnly) conditions.push("EXISTS (SELECT 1 FROM associates a WHERE a.user_id = $1 AND a.friend_id = p.user_id)");
+    return conditions;
+}
+
+//the result list: the filters, narrowed to the picked places. Admin mode also returns each listing's visibility
+const searchProperties= async (database,filters,viewer)=>{
+    const values=viewerParams(viewer);
+    const param=(value)=>{ values.push(value); return `$${values.length}`; };
+    const conditions=searchConditions(filters,param);
+
+    const {settlements,neighbourhoods,municipalities,regionalUnits}=filters.locations;
+    const places=[];
+    if(settlements.length) places.push(`p.location_id = ANY(${param(settlements)}::varchar[])`);
+    if(neighbourhoods.length) places.push(`p.neighbourhood_id = ANY(${param(neighbourhoods)}::varchar[])`);
+    if(municipalities.length) places.push(`l.municipality_id = ANY(${param(municipalities)}::varchar[])`);
+    if(regionalUnits.length) places.push(`l.regional_unit_id = ANY(${param(regionalUnits)}::varchar[])`);
+    if(places.length) conditions.push(`(${places.join(" OR ")})`);
 
     const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,
                         p.neighborhood,p.city,p.municipality,u.username AS uploader_username,u.business_name AS uploader_business_name,p.user_id,
@@ -388,4 +394,64 @@ const searchProperties= async (database,filters,viewer)=>{
     return {success:true,total,properties:rows.map(row=>{ delete row.total; return row; })};
 }
 
-export {searchProperties,canAccessProperty,getLocationNames,createProperty,createPropertyImageReferences,syncHeroImage,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+//the map's areas, without counts: every region, regional unit and municipality, with the point its circle sits on
+//(its most populated settlement's, which is always on land, unlike an average of its settlements) and the box
+//around its settlements' points (what the map fits to when the circle is clicked). One pass over the settlements:
+//each grouping set keeps one of the three ids, so the first one that isn't null is the unit's. A unit without
+//any settlement point has null point and box. Named in the nominative for the map ("Αττική", not the official
+//genitive "Αττικής"), short_name where the names file has none
+const getSearchAreas= async (database)=>{
+    const sql = `WITH geo AS (
+                     SELECT coalesce(municipality_id,regional_unit_id,region_id) AS id,
+                            (array_agg(lat ORDER BY population_2021 DESC NULLS LAST, location_id))[1]::float8 AS lat,
+                            (array_agg(lon ORDER BY population_2021 DESC NULLS LAST, location_id))[1]::float8 AS lon,
+                            min(lat)::float8 AS min_lat, max(lat)::float8 AS max_lat,
+                            min(lon)::float8 AS min_lon, max(lon)::float8 AS max_lon
+                     FROM locations
+                     WHERE level = 'settlement' AND lat IS NOT NULL
+                     GROUP BY GROUPING SETS ((region_id),(regional_unit_id),(municipality_id))
+                 )
+                 SELECT l.location_id AS id,l.level,coalesce(l.nominative_name,l.short_name) AS name,l.regional_unit_id,l.region_id,
+                        g.lat,g.lon,g.min_lat,g.max_lat,g.min_lon,g.max_lon
+                 FROM locations l
+                 LEFT JOIN geo g ON g.id = l.location_id
+                 WHERE l.level IN ('region','regional_unit','municipality')
+                 ORDER BY l.location_id`;
+    const {rows} = await database.query(sql);
+    return rows;
+}
+
+//how many listings matching the filters the viewer can see, per region, regional unit and municipality (the map's
+//circles). Same conditions as the list, but not narrowed to the picked places, so every circle keeps its count
+const countSearchAreas= async (database,filters,viewer)=>{
+    const values=viewerParams(viewer);
+    const param=(value)=>{ values.push(value); return `$${values.length}`; };
+    const conditions=searchConditions(filters,param);
+    const sql = `SELECT coalesce(l.municipality_id,l.regional_unit_id,l.region_id) AS id, count(*)::int AS count
+                 FROM properties p
+                 JOIN locations l ON l.location_id = p.location_id
+                 WHERE ${conditions.join("\n                   AND ")}
+                 GROUP BY GROUPING SETS ((l.region_id),(l.regional_unit_id),(l.municipality_id))`;
+    const {rows} = await database.query(sql,values);
+    return rows;
+}
+
+//the upgrade nudge on the map: per region, how many matching listings the viewer would see in its regional units
+//outside their zone if their plan covered them. It's VISIBLE_TO_VIEWER for the same viewer with the zone gate
+//opened ($3 = true), so it promises exactly what unlocking would show (no Region listings of brokers based there,
+//only Public ones and their associates'), and never counts Private ones (admin level 0). $4 still holds the
+//viewer's own units, which are left out: those are already in the circle's own count
+const countLockedSearchAreas= async (database,filters,viewer)=>{
+    const values=viewerParams({...viewer,adminLevel:0,zone:{...viewer.zone,all:true}});
+    const param=(value)=>{ values.push(value); return `$${values.length}`; };
+    const conditions=[...searchConditions(filters,param),"NOT (l.regional_unit_id = ANY($4::varchar[]))"];
+    const sql = `SELECT l.region_id AS id, count(*)::int AS count
+                 FROM properties p
+                 JOIN locations l ON l.location_id = p.location_id
+                 WHERE ${conditions.join("\n                   AND ")}
+                 GROUP BY l.region_id`;
+    const {rows} = await database.query(sql,values);
+    return rows;
+}
+
+export {searchProperties,getSearchAreas,countSearchAreas,countLockedSearchAreas,canAccessProperty,getLocationNames,createProperty,createPropertyImageReferences,syncHeroImage,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

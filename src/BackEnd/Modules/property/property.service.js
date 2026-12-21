@@ -488,7 +488,8 @@ const searchRange= (query,minKey,maxKey)=>{
     return [min,max];
 }
 
-const validateSearchQuery= (query)=>{
+//requirePlace: false for the map's counts, which cover the whole zone (see searchAreas)
+const validateSearchQuery= (query,{requirePlace=true}={})=>{
     const unknown=Object.keys(query).filter(key=>!SEARCH_PARAMS.includes(key));
     if(unknown.length){
         throw new ValidationError("Unknown search parameter", Object.fromEntries(unknown.map(key=>[key,"Not a search parameter"])));
@@ -500,7 +501,7 @@ const validateSearchQuery= (query)=>{
     const locs=asList(query.loc);
     //a search is always narrowed to picked places, so no query has to look through a whole access zone;
     //free text (q) only narrows further, it doesn't count, since one short word can match nearly every address
-    if(locs.length===0){
+    if(requirePlace && locs.length===0){
         throw new ValidationError("Missing loc", {loc:"Pick at least one place"});
     }
     if(locs.length>SEARCH_MAX_LOCATIONS){
@@ -563,13 +564,69 @@ const searchProperties=async(payload)=>{
     if(filters.offset%SEARCH_PAGE_SIZE!==0){
         throw new ValidationError("Invalid offset", {offset:`A multiple of ${SEARCH_PAGE_SIZE}`});
     }
+    const viewer=await searchViewer(payload,filters);
+    return await propertyRepository.searchProperties(payload.database,filters,viewer);
+}
+
+//the viewer for a search: admin mode is for admins only; outside it an admin searches like any broker with
+//their zone, in it by their admin level
+const searchViewer= async (payload,filters)=>{
     const viewer=await buildViewer(payload.database,payload.requestor);
     if(filters.adminMode && !viewer.isAdmin){
         throw new ForbiddenError("Admin mode is for admins only");
     }
-    //outside admin mode an admin searches like any broker with their zone; in it, by their admin level
     if(!filters.adminMode) viewer.adminLevel=0;
-    return await propertyRepository.searchProperties(payload.database,filters,viewer);
+    return viewer;
 }
 
-export {searchProperties,createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+//the areas' names, points and boxes come from the locations data alone, the same for every viewer and filter, so
+//they're read once per process: reloading the locations (npm run db:locations / db:neighbourhoods) needs an API
+//restart to show here. A failed read isn't kept, so the next request tries again
+let searchAreasCache=null;
+const cachedSearchAreas= (database)=>{
+    if(!searchAreasCache){
+        searchAreasCache=propertyRepository.getSearchAreas(database).catch(e=>{ searchAreasCache=null; throw e; });
+    }
+    return searchAreasCache;
+}
+
+const box= (area)=>area.min_lon===null ? null : [area.min_lon,area.min_lat,area.max_lon,area.max_lat];
+
+//GET /api/property/search/areas: the map's circles, for the same query string as the list. Every region, regional
+//unit and municipality comes back with its point, its box and how many matching listings the viewer can see there.
+//Picked places (loc), sort and offset are accepted but don't count: each circle keeps its own number whatever the
+//list shows. A unit outside the viewer's zone is locked, without a count, except a region: it gets lockedCount,
+//what an upgrade would add there (the upgrade nudge), also when only some of its regional units are outside the zone
+const searchAreas=async(payload)=>{
+    const filters=validateSearchQuery(payload.query,{requirePlace:false});
+    const viewer=await searchViewer(payload,filters);
+    const {zone}=viewer;
+    const [areas,counts,lockedCounts]=await Promise.all([
+        cachedSearchAreas(payload.database),
+        propertyRepository.countSearchAreas(payload.database,filters,viewer),
+        zone.all ? [] : propertyRepository.countLockedSearchAreas(payload.database,filters,viewer)
+    ]);
+    const countOf=new Map(counts.map(row=>[row.id,row.count]));
+    const lockedCountOf=new Map(lockedCounts.map(row=>[row.id,row.count]));
+    const unitLocked=(unitId)=>!zone.all && !zone.unitIds.includes(unitId);
+    //a region is locked only when none of its regional units is in the zone
+    const openRegions=new Set(areas.filter(area=>area.level==="regional_unit" && !unitLocked(area.id)).map(area=>area.region_id));
+
+    return {success:true,all:zone.all,areas:areas.map(area=>{
+        const locked=area.level==="region" ? !openRegions.has(area.id) : unitLocked(area.regional_unit_id ?? area.id);
+        const result={
+            id:area.id,
+            level:area.level,
+            name:area.name,
+            parentId:area.level==="municipality" ? area.regional_unit_id : area.level==="regional_unit" ? area.region_id : null,
+            point:area.lat===null ? null : {lat:area.lat,lon:area.lon},
+            bounds:box(area),
+            locked,
+            count:locked ? null : (countOf.get(area.id) ?? 0)
+        };
+        if(area.level==="region" && !zone.all) result.lockedCount=lockedCountOf.get(area.id) ?? 0;
+        return result;
+    })};
+}
+
+export {searchProperties,searchAreas,createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

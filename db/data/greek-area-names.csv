@@ -1,0 +1,422 @@
+id,level,short_name,nominative_name
+OTA-REG-00001,region,Ανατολικής Μακεδονίας και Θράκης,Ανατολική Μακεδονία και Θράκη
+OTA-REG-00002,region,Κεντρικής Μακεδονίας,Κεντρική Μακεδονία
+OTA-REG-00003,region,Δυτικής Μακεδονίας,Δυτική Μακεδονία
+OTA-REG-00004,region,Ηπείρου,Ήπειρος
+OTA-REG-00005,region,Θεσσαλίας,Θεσσαλία
+OTA-REG-00006,region,Στερεάς Ελλάδας,Στερεά Ελλάδα
+OTA-REG-00007,region,Ιονίων Νήσων,Ιόνια Νησιά
+OTA-REG-00008,region,Δυτικής Ελλάδας,Δυτική Ελλάδα
+OTA-REG-00009,region,Πελοποννήσου,Πελοπόννησος
+OTA-REG-00010,region,Αττικής,Αττική
+OTA-REG-00011,region,Βορείου Αιγαίου,Βόρειο Αιγαίο
+OTA-REG-00012,region,Νοτίου Αιγαίου,Νότιο Αιγαίο
+OTA-REG-00013,region,Κρήτης,Κρήτη
+OTA-RU-00001,regional_unit,Ροδόπης,Ροδόπη
+OTA-RU-00002,regional_unit,Δράμας,Δράμα
+OTA-RU-00003,regional_unit,Έβρου,Έβρος
+OTA-RU-00004,regional_unit,Θάσου,Θάσος
+OTA-RU-00005,regional_unit,Καβάλας,Καβάλα
+OTA-RU-00006,regional_unit,Ξάνθης,Ξάνθη
+OTA-RU-00007,regional_unit,Θεσσαλονίκης,Θεσσαλονίκη
+OTA-RU-00008,regional_unit,Ημαθίας,Ημαθία
+OTA-RU-00009,regional_unit,Κιλκίς,Κιλκίς
+OTA-RU-00010,regional_unit,Πέλλας,Πέλλα
+OTA-RU-00011,regional_unit,Πιερίας,Πιερία
+OTA-RU-00012,regional_unit,Σερρών,Σέρρες
+OTA-RU-00013,regional_unit,Χαλκιδικής,Χαλκιδική
+OTA-RU-00014,regional_unit,Κοζάνης,Κοζάνη
+OTA-RU-00015,regional_unit,Γρεβενών,Γρεβενά
+OTA-RU-00016,regional_unit,Καστοριάς,Καστοριά
+OTA-RU-00017,regional_unit,Φλώρινας,Φλώρινα
+OTA-RU-00018,regional_unit,Ιωαννίνων,Ιωάννινα
+OTA-RU-00019,regional_unit,Άρτας,Άρτα
+OTA-RU-00020,regional_unit,Θεσπρωτίας,Θεσπρωτία
+OTA-RU-00021,regional_unit,Πρέβεζας,Πρέβεζα
+OTA-RU-00022,regional_unit,Λάρισας,Λάρισα
+OTA-RU-00023,regional_unit,Καρδίτσας,Καρδίτσα
+OTA-RU-00024,regional_unit,Μαγνησίας,Μαγνησία
+OTA-RU-00025,regional_unit,Σποράδων,Σποράδες
+OTA-RU-00026,regional_unit,Τρικάλων,Τρίκαλα
+OTA-RU-00027,regional_unit,Φθιώτιδας,Φθιώτιδα
+OTA-RU-00028,regional_unit,Βοιωτίας,Βοιωτία
+OTA-RU-00029,regional_unit,Ευβοίας,Εύβοια
+OTA-RU-00030,regional_unit,Ευρυτανίας,Ευρυτανία
+OTA-RU-00031,regional_unit,Φωκίδας,Φωκίδα
+OTA-RU-00032,regional_unit,Κερκύρας,Κέρκυρα
+OTA-RU-00033,regional_unit,Ζακύνθου,Ζάκυνθος
+OTA-RU-00034,regional_unit,Ιθάκης,Ιθάκη
+OTA-RU-00035,regional_unit,Κεφαλληνίας,Κεφαλονιά
+OTA-RU-00036,regional_unit,Λευκάδας,Λευκάδα
+OTA-RU-00037,regional_unit,Αχαΐας,Αχαΐα
+OTA-RU-00038,regional_unit,Αιτωλοακαρνανίας,Αιτωλοακαρνανία
+OTA-RU-00039,regional_unit,Ηλείας,Ηλεία
+OTA-RU-00040,regional_unit,Αρκαδίας,Αρκαδία
+OTA-RU-00041,regional_unit,Αργολίδας,Αργολίδα
+OTA-RU-00042,regional_unit,Κορινθίας,Κορινθία
+OTA-RU-00043,regional_unit,Λακωνίας,Λακωνία
+OTA-RU-00044,regional_unit,Μεσσηνίας,Μεσσηνία
+OTA-RU-00045,regional_unit,Κεντρικού Τομέα Αθηνών,Κεντρικός Τομέας Αθηνών
+OTA-RU-00046,regional_unit,Βορείου Τομέα Αθηνών,Βόρειος Τομέας Αθηνών
+OTA-RU-00047,regional_unit,Δυτικού Τομέα Αθηνών,Δυτικός Τομέας Αθηνών
+OTA-RU-00048,regional_unit,Νοτίου Τομέα Αθηνών,Νότιος Τομέας Αθηνών
+OTA-RU-00049,regional_unit,Ανατολικής Αττικής,Ανατολική Αττική
+OTA-RU-00050,regional_unit,Δυτικής Αττικής,Δυτική Αττική
+OTA-RU-00051,regional_unit,Πειραιώς,Πειραιάς
+OTA-RU-00052,regional_unit,Νήσων,Νήσοι
+OTA-RU-00053,regional_unit,Λέσβου,Λέσβος
+OTA-RU-00054,regional_unit,Ικαρίας,Ικαρία
+OTA-RU-00055,regional_unit,Λήμνου,Λήμνος
+OTA-RU-00056,regional_unit,Σάμου,Σάμος
+OTA-RU-00057,regional_unit,Χίου,Χίος
+OTA-RU-00058,regional_unit,Σύρου,Σύρος
+OTA-RU-00059,regional_unit,Άνδρου,Άνδρος
+OTA-RU-00060,regional_unit,Θήρας,Θήρα
+OTA-RU-00061,regional_unit,Καλύμνου,Κάλυμνος
+OTA-RU-00062,regional_unit,Καρπάθου - Ηρωικής Νήσου Κάσου,Κάρπαθος - Κάσος
+OTA-RU-00063,regional_unit,Κέας - Κύθνου,Κέα - Κύθνος
+OTA-RU-00064,regional_unit,Κω,Κως
+OTA-RU-00065,regional_unit,Μήλου,Μήλος
+OTA-RU-00066,regional_unit,Μυκόνου,Μύκονος
+OTA-RU-00067,regional_unit,Νάξου,Νάξος
+OTA-RU-00068,regional_unit,Πάρου,Πάρος
+OTA-RU-00069,regional_unit,Ρόδου,Ρόδος
+OTA-RU-00070,regional_unit,Τήνου,Τήνος
+OTA-RU-00071,regional_unit,Ηρακλείου,Ηράκλειο
+OTA-RU-00072,regional_unit,Λασιθίου,Λασίθι
+OTA-RU-00073,regional_unit,Ρεθύμνου,Ρέθυμνο
+OTA-RU-00074,regional_unit,Χανίων,Χανιά
+OTA-RU-00075,regional_unit,Άγιο Όρος,Άγιο Όρος
+OTA-MUN-00001,municipality,Κομοτηνής,Κομοτηνή
+OTA-MUN-00002,municipality,Αρριανών,Αρριανά
+OTA-MUN-00003,municipality,Ιάσμου,Ίασμος
+OTA-MUN-00004,municipality,Μαρωνείας - Σαπών,Μαρώνεια - Σάπες
+OTA-MUN-00005,municipality,Δράμας,Δράμα
+OTA-MUN-00006,municipality,Δοξάτου,Δοξάτο
+OTA-MUN-00007,municipality,Κάτω Νευροκοπίου,Κάτω Νευροκόπι
+OTA-MUN-00008,municipality,Παρανεστίου,Παρανέστιο
+OTA-MUN-00009,municipality,Προσοτσάνης,Προσοτσάνη
+OTA-MUN-00010,municipality,Αλεξανδρούπολης,Αλεξανδρούπολη
+OTA-MUN-00011,municipality,Διδυμοτείχου,Διδυμότειχο
+OTA-MUN-00012,municipality,Ορεστιάδας,Ορεστιάδα
+OTA-MUN-00013,municipality,Σαμοθράκης,Σαμοθράκη
+OTA-MUN-00014,municipality,Σουφλίου,Σουφλί
+OTA-MUN-00015,municipality,Θάσου,Θάσος
+OTA-MUN-00016,municipality,Καβάλας,Καβάλα
+OTA-MUN-00017,municipality,Νέστου,Νέστος
+OTA-MUN-00018,municipality,Παγγαίου,Παγγαίο
+OTA-MUN-00019,municipality,Ξάνθης,Ξάνθη
+OTA-MUN-00020,municipality,Αβδήρων,Άβδηρα
+OTA-MUN-00021,municipality,Μύκης,Μύκη
+OTA-MUN-00022,municipality,Τοπείρου,Τόπειρος
+OTA-MUN-00023,municipality,Θεσσαλονίκης,Θεσσαλονίκη
+OTA-MUN-00024,municipality,Αμπελοκήπων - Μενεμένης,Αμπελόκηποι - Μενεμένη
+OTA-MUN-00025,municipality,Βόλβης,Βόλβη
+OTA-MUN-00026,municipality,Δέλτα,Δέλτα
+OTA-MUN-00027,municipality,Θερμαϊκού,Θερμαϊκός
+OTA-MUN-00028,municipality,Θέρμης,Θέρμη
+OTA-MUN-00029,municipality,Καλαμαριάς,Καλαμαριά
+OTA-MUN-00030,municipality,Κορδελιού - Ευόσμου,Κορδελιό - Εύοσμος
+OTA-MUN-00031,municipality,Λαγκαδά,Λαγκαδάς
+OTA-MUN-00032,municipality,Νεάπολης - Συκεών,Νεάπολη - Συκιές
+OTA-MUN-00033,municipality,Παύλου Μελά,Παύλος Μελάς
+OTA-MUN-00034,municipality,Πυλαίας - Χορτιάτη,Πυλαία - Χορτιάτης
+OTA-MUN-00035,municipality,Χαλκηδόνος,Χαλκηδόνα
+OTA-MUN-00036,municipality,Ωραιοκάστρου,Ωραιόκαστρο
+OTA-MUN-00037,municipality,Βέροιας,Βέροια
+OTA-MUN-00038,municipality,Αλεξάνδρειας,Αλεξάνδρεια
+OTA-MUN-00039,municipality,Ηρωικής Πόλεως Νάουσας,Νάουσα
+OTA-MUN-00040,municipality,Κιλκίς,Κιλκίς
+OTA-MUN-00041,municipality,Παιονίας,Παιονία
+OTA-MUN-00042,municipality,Έδεσσας,Έδεσσα
+OTA-MUN-00043,municipality,Αλμωπίας,Αλμωπία
+OTA-MUN-00044,municipality,Πέλλας,Πέλλα
+OTA-MUN-00045,municipality,Σκύδρας,Σκύδρα
+OTA-MUN-00046,municipality,Κατερίνης,Κατερίνη
+OTA-MUN-00047,municipality,Δίου - Ολύμπου,Δίον - Όλυμπος
+OTA-MUN-00048,municipality,Πύδνας - Κολινδρού,Πύδνα - Κολινδρός
+OTA-MUN-00049,municipality,Σερρών,Σέρρες
+OTA-MUN-00050,municipality,Αμφίπολης,Αμφίπολη
+OTA-MUN-00051,municipality,Βισαλτίας,Βισαλτία
+OTA-MUN-00052,municipality,Εμμανουήλ Παππά,Εμμανουήλ Παππάς
+OTA-MUN-00053,municipality,Ηρακλείας,Ηράκλεια
+OTA-MUN-00054,municipality,Νέας Ζίχνης,Νέα Ζίχνη
+OTA-MUN-00055,municipality,Σιντικής,Σιντική
+OTA-MUN-00056,municipality,Πολυγύρου,Πολύγυρος
+OTA-MUN-00057,municipality,Αριστοτέλη,Αριστοτέλης
+OTA-MUN-00058,municipality,Κασσάνδρας,Κασσάνδρα
+OTA-MUN-00059,municipality,Νέας Προποντίδας,Νέα Προποντίδα
+OTA-MUN-00060,municipality,Σιθωνίας,Σιθωνία
+OTA-MUN-00061,municipality,Κοζάνης,Κοζάνη
+OTA-MUN-00328,municipality,Βελβεντού,Βελβεντός
+OTA-MUN-00062,municipality,Βοΐου,Βόιο
+OTA-MUN-00063,municipality,Εορδαίας,Εορδαία
+OTA-MUN-00327,municipality,Σερβίων,Σέρβια
+OTA-MUN-00065,municipality,Γρεβενών,Γρεβενά
+OTA-MUN-00066,municipality,Δεσκάτης,Δεσκάτη
+OTA-MUN-00067,municipality,Καστοριάς,Καστοριά
+OTA-MUN-00069,municipality,Άργους Ορεστικού,Άργος Ορεστικό
+OTA-MUN-00068,municipality,Νεστορίου,Νεστόριο
+OTA-MUN-00070,municipality,Φλώρινας,Φλώρινα
+OTA-MUN-00071,municipality,Αμυνταίου,Αμύνταιο
+OTA-MUN-00072,municipality,Πρεσπών,Πρέσπες
+OTA-MUN-00073,municipality,Ιωαννιτών,Ιωάννινα
+OTA-MUN-00074,municipality,Βορείων Τζουμέρκων,Βόρεια Τζουμέρκα
+OTA-MUN-00075,municipality,Δωδώνης,Δωδώνη
+OTA-MUN-00076,municipality,Ζαγορίου,Ζαγόρι
+OTA-MUN-00077,municipality,Ζίτσας,Ζίτσα
+OTA-MUN-00078,municipality,Κόνιτσας,Κόνιτσα
+OTA-MUN-00079,municipality,Μετσόβου,Μέτσοβο
+OTA-MUN-00080,municipality,Πωγωνίου,Πωγώνι
+OTA-MUN-00081,municipality,Αρταίων,Άρτα
+OTA-MUN-00082,municipality,Γεωργίου Καραϊσκάκη,Γεώργιος Καραϊσκάκης
+OTA-MUN-00083,municipality,Κεντρικών Τζουμέρκων,Κεντρικά Τζουμέρκα
+OTA-MUN-00084,municipality,Νικολάου Σκουφά,Νικόλαος Σκουφάς
+OTA-MUN-00085,municipality,Ηγουμενίτσας,Ηγουμενίτσα
+OTA-MUN-00086,municipality,Σουλίου,Σούλι
+OTA-MUN-00087,municipality,Φιλιατών,Φιλιάτες
+OTA-MUN-00088,municipality,Πρέβεζας,Πρέβεζα
+OTA-MUN-00089,municipality,Ζηρού,Ζηρός
+OTA-MUN-00090,municipality,Πάργας,Πάργα
+OTA-MUN-00091,municipality,Λαρισαίων,Λάρισα
+OTA-MUN-00092,municipality,Αγιάς,Αγιά
+OTA-MUN-00093,municipality,Ελασσόνας,Ελασσόνα
+OTA-MUN-00094,municipality,Κιλελέρ,Κιλελέρ
+OTA-MUN-00095,municipality,Τεμπών,Τέμπη
+OTA-MUN-00096,municipality,Τυρνάβου,Τύρναβος
+OTA-MUN-00097,municipality,Φαρσάλων,Φάρσαλα
+OTA-MUN-00098,municipality,Καρδίτσας,Καρδίτσα
+OTA-MUN-00099,municipality,Αργιθέας,Αργιθέα
+OTA-MUN-00100,municipality,Λίμνης Πλαστήρα,Λίμνη Πλαστήρα
+OTA-MUN-00101,municipality,Μουζακίου,Μουζάκι
+OTA-MUN-00102,municipality,Παλαμά,Παλαμάς
+OTA-MUN-00103,municipality,Σοφάδων,Σοφάδες
+OTA-MUN-00104,municipality,Βόλου,Βόλος
+OTA-MUN-00105,municipality,Αλμυρού,Αλμυρός
+OTA-MUN-00106,municipality,Ζαγοράς - Μουρεσίου,Ζαγορά - Μουρέσι
+OTA-MUN-00107,municipality,Νοτίου Πηλίου,Νότιο Πήλιο
+OTA-MUN-00108,municipality,Ρήγα Φεραίου,Ρήγας Φεραίος
+OTA-MUN-00109,municipality,Σκιάθου,Σκίαθος
+OTA-MUN-00110,municipality,Αλοννήσου,Αλόννησος
+OTA-MUN-00111,municipality,Σκοπέλου,Σκόπελος
+OTA-MUN-00112,municipality,Τρικκαίων,Τρίκαλα
+OTA-MUN-00113,municipality,Μετεώρων,Μετέωρα
+OTA-MUN-00114,municipality,Πύλης,Πύλη
+OTA-MUN-00115,municipality,Φαρκαδόνας,Φαρκαδόνα
+OTA-MUN-00116,municipality,Λαμιέων,Λαμία
+OTA-MUN-00117,municipality,Αμφίκλειας - Ελάτειας,Αμφίκλεια - Ελάτεια
+OTA-MUN-00118,municipality,Δομοκού,Δομοκός
+OTA-MUN-00121,municipality,Καμένων Βούρλων,Καμένα Βούρλα
+OTA-MUN-00119,municipality,Λοκρών,Λοκροί
+OTA-MUN-00120,municipality,Μακρακώμης,Μακρακώμη
+OTA-MUN-00122,municipality,Στυλίδος,Στυλίδα
+OTA-MUN-00123,municipality,Λεβαδέων,Λιβαδειά
+OTA-MUN-00124,municipality,Αλιάρτου - Θεσπιέων,Αλίαρτος - Θεσπιές
+OTA-MUN-00125,municipality,Διστόμου - Αράχοβας - Αντίκυρας,Δίστομο - Αράχοβα - Αντίκυρα
+OTA-MUN-00126,municipality,Θηβαίων,Θήβα
+OTA-MUN-00127,municipality,Ορχομενού,Ορχομενός
+OTA-MUN-00128,municipality,Τανάγρας,Τανάγρα
+OTA-MUN-00129,municipality,Χαλκιδέων,Χαλκίδα
+OTA-MUN-00130,municipality,Διρφύων - Μεσσαπίων,Δίρφυς - Μεσσάπια
+OTA-MUN-00131,municipality,Ερέτριας,Ερέτρια
+OTA-MUN-00132,municipality,Ιστιαίας - Αιδηψού,Ιστιαία - Αιδηψός
+OTA-MUN-00133,municipality,Καρύστου,Κάρυστος
+OTA-MUN-00134,municipality,Κύμης - Αλιβερίου,Κύμη - Αλιβέρι
+OTA-MUN-00135,municipality,Μαντουδίου - Λίμνης - Αγίας Άννας,Μαντούδι - Λίμνη - Αγία Άννα
+OTA-MUN-00136,municipality,Σκύρου,Σκύρος
+OTA-MUN-00137,municipality,Καρπενησίου,Καρπενήσι
+OTA-MUN-00138,municipality,Αγράφων,Άγραφα
+OTA-MUN-00139,municipality,Δελφών,Δελφοί
+OTA-MUN-00140,municipality,Δωρίδος,Δωρίδα
+OTA-MUN-00329,municipality,Κεντρικής Κέρκυρας και Διαποντίων Νήσων,Κεντρική Κέρκυρα και Διαπόντια Νησιά
+OTA-MUN-00330,municipality,Βόρειας Κέρκυρας,Βόρεια Κέρκυρα
+OTA-MUN-00331,municipality,Νότιας Κέρκυρας,Νότια Κέρκυρα
+OTA-MUN-00142,municipality,Παξών,Παξοί
+OTA-MUN-00143,municipality,Ζακύνθου,Ζάκυνθος
+OTA-MUN-00144,municipality,Ιθάκης,Ιθάκη
+OTA-MUN-00332,municipality,Αργοστολίου,Αργοστόλι
+OTA-MUN-00333,municipality,Ληξουρίου,Ληξούρι
+OTA-MUN-00334,municipality,Σάμης,Σάμη
+OTA-MUN-00146,municipality,Λευκάδας,Λευκάδα
+OTA-MUN-00147,municipality,Μεγανησίου,Μεγανήσι
+OTA-MUN-00148,municipality,Πατρέων,Πάτρα
+OTA-MUN-00149,municipality,Αιγιαλείας,Αιγιάλεια
+OTA-MUN-00150,municipality,Δυτικής Αχαΐας,Δυτική Αχαΐα
+OTA-MUN-00151,municipality,Ερυμάνθου,Ερύμανθος
+OTA-MUN-00152,municipality,Καλαβρύτων,Καλάβρυτα
+OTA-MUN-00153,municipality,Ιεράς Πόλης Μεσολογγίου,Μεσολόγγι
+OTA-MUN-00155,municipality,Αγρινίου,Αγρίνιο
+OTA-MUN-00154,municipality,Ακτίου - Βόνιτσας,Άκτιο - Βόνιτσα
+OTA-MUN-00156,municipality,Αμφιλοχίας,Αμφιλοχία
+OTA-MUN-00157,municipality,Θέρμου,Θέρμο
+OTA-MUN-00158,municipality,Ναυπακτίας,Ναυπακτία
+OTA-MUN-00159,municipality,Ξηρομέρου,Ξηρόμερο
+OTA-MUN-00160,municipality,Πύργου,Πύργος
+OTA-MUN-00162,municipality,Ανδραβίδας - Κυλλήνης,Ανδραβίδα - Κυλλήνη
+OTA-MUN-00163,municipality,Ανδρίτσαινας - Κρεστένων,Ανδρίτσαινα - Κρέστενα
+OTA-MUN-00164,municipality,Αρχαίας Ολυμπίας,Αρχαία Ολυμπία
+OTA-MUN-00165,municipality,Ζαχάρως,Ζαχάρω
+OTA-MUN-00161,municipality,Ήλιδας,Ήλιδα
+OTA-MUN-00166,municipality,Πηνειού,Πηνειός
+OTA-MUN-00167,municipality,Τρίπολης,Τρίπολη
+OTA-MUN-00168,municipality,Βόρειας Κυνουρίας,Βόρεια Κυνουρία
+OTA-MUN-00169,municipality,Γορτυνίας,Γορτυνία
+OTA-MUN-00170,municipality,Μεγαλόπολης,Μεγαλόπολη
+OTA-MUN-00171,municipality,Νότιας Κυνουρίας,Νότια Κυνουρία
+OTA-MUN-00172,municipality,Ναυπλιέων,Ναύπλιο
+OTA-MUN-00173,municipality,Άργους - Μυκηνών,Άργος - Μυκήνες
+OTA-MUN-00174,municipality,Επιδαύρου,Επίδαυρος
+OTA-MUN-00175,municipality,Ερμιονίδας,Ερμιονίδα
+OTA-MUN-00176,municipality,Κορινθίων,Κόρινθος
+OTA-MUN-00177,municipality,Βέλου - Βόχας,Βέλο - Βόχα
+OTA-MUN-00178,municipality,Λουτρακίου - Περαχώρας - Αγίων Θεοδώρων,Λουτράκι - Περαχώρα - Άγιοι Θεόδωροι
+OTA-MUN-00179,municipality,Νεμέας,Νεμέα
+OTA-MUN-00180,municipality,Ξυλοκάστρου - Ευρωστίνης,Ξυλόκαστρο - Ευρωστίνη
+OTA-MUN-00181,municipality,Σικυωνίων,Σικυώνα
+OTA-MUN-00182,municipality,Σπάρτης,Σπάρτη
+OTA-MUN-00183,municipality,Ανατολικής Μάνης,Ανατολική Μάνη
+OTA-MUN-00184,municipality,Ελαφονήσου,Ελαφόνησος
+OTA-MUN-00185,municipality,Ευρώτα,Ευρώτας
+OTA-MUN-00186,municipality,Μονεμβασίας,Μονεμβασιά
+OTA-MUN-00187,municipality,Καλαμάτας,Καλαμάτα
+OTA-MUN-00188,municipality,Δυτικής Μάνης,Δυτική Μάνη
+OTA-MUN-00189,municipality,Μεσσήνης,Μεσσήνη
+OTA-MUN-00190,municipality,Οιχαλίας,Οιχαλία
+OTA-MUN-00191,municipality,Πύλου - Νέστορος,Πύλος - Νέστορας
+OTA-MUN-00192,municipality,Τριφυλίας,Τριφυλία
+OTA-MUN-00193,municipality,Αθηναίων,Αθήνα
+OTA-MUN-00194,municipality,Βύρωνος,Βύρωνας
+OTA-MUN-00195,municipality,Γαλατσίου,Γαλάτσι
+OTA-MUN-00196,municipality,Δάφνης - Υμηττού,Δάφνη - Υμηττός
+OTA-MUN-00197,municipality,Ζωγράφου,Ζωγράφος
+OTA-MUN-00198,municipality,Ηλιουπόλεως,Ηλιούπολη
+OTA-MUN-00199,municipality,Καισαριανής,Καισαριανή
+OTA-MUN-00200,municipality,Νέας Φιλαδελφείας - Νέας Χαλκηδόνος,Νέα Φιλαδέλφεια - Νέα Χαλκηδόνα
+OTA-MUN-00201,municipality,Αμαρουσίου,Αμαρούσιο
+OTA-MUN-00202,municipality,Αγίας Παρασκευής,Αγία Παρασκευή
+OTA-MUN-00203,municipality,Βριλησσίων,Βριλήσσια
+OTA-MUN-00204,municipality,Ηρακλείου,Ηράκλειο
+OTA-MUN-00205,municipality,Κηφισιάς,Κηφισιά
+OTA-MUN-00206,municipality,Λυκόβρυσης - Πεύκης,Λυκόβρυση - Πεύκη
+OTA-MUN-00207,municipality,Μεταμορφώσεως,Μεταμόρφωση
+OTA-MUN-00208,municipality,Νέας Ιωνίας,Νέα Ιωνία
+OTA-MUN-00209,municipality,Παπάγου - Χολαργού,Παπάγου - Χολαργός
+OTA-MUN-00210,municipality,Πεντέλης,Πεντέλη
+OTA-MUN-00211,municipality,Φιλοθέης - Ψυχικού,Φιλοθέη - Ψυχικό
+OTA-MUN-00212,municipality,Χαλανδρίου,Χαλάνδρι
+OTA-MUN-00213,municipality,Περιστερίου,Περιστέρι
+OTA-MUN-00214,municipality,Αγίας Βαρβάρας,Αγία Βαρβάρα
+OTA-MUN-00215,municipality,Αγίων Αναργύρων - Καματερού,Άγιοι Ανάργυροι - Καματερό
+OTA-MUN-00216,municipality,Αιγάλεω,Αιγάλεω
+OTA-MUN-00217,municipality,Ιλίου,Ίλιον
+OTA-MUN-00218,municipality,Πετρουπόλεως,Πετρούπολη
+OTA-MUN-00219,municipality,Χαϊδαρίου,Χαϊδάρι
+OTA-MUN-00220,municipality,Καλλιθέας,Καλλιθέα
+OTA-MUN-00221,municipality,Αγίου Δημητρίου,Άγιος Δημήτριος
+OTA-MUN-00222,municipality,Αλίμου,Άλιμος
+OTA-MUN-00223,municipality,Γλυφάδας,Γλυφάδα
+OTA-MUN-00224,municipality,Ελληνικού - Αργυρούπολης,Ελληνικό - Αργυρούπολη
+OTA-MUN-00225,municipality,Μοσχάτου - Ταύρου,Μοσχάτο - Ταύρος
+OTA-MUN-00226,municipality,Νέας Σμύρνης,Νέα Σμύρνη
+OTA-MUN-00227,municipality,Παλαιού Φαλήρου,Παλαιό Φάληρο
+OTA-MUN-00228,municipality,Αχαρνών,Αχαρνές
+OTA-MUN-00229,municipality,Βάρης - Βούλας - Βουλιαγμένης,Βάρη - Βούλα - Βουλιαγμένη
+OTA-MUN-00230,municipality,Διονύσου,Διόνυσος
+OTA-MUN-00231,municipality,Κρωπίας,Κρωπία
+OTA-MUN-00232,municipality,Λαυρεωτικής,Λαυρεωτική
+OTA-MUN-00233,municipality,Μαραθώνος,Μαραθώνας
+OTA-MUN-00234,municipality,Μαρκοπούλου Μεσογαίας,Μαρκόπουλο Μεσογαίας
+OTA-MUN-00235,municipality,Παιανίας,Παιανία
+OTA-MUN-00236,municipality,Παλλήνης,Παλλήνη
+OTA-MUN-00237,municipality,Ραφήνας - Πικερμίου,Ραφήνα - Πικέρμι
+OTA-MUN-00238,municipality,Σαρωνικού,Σαρωνικός
+OTA-MUN-00239,municipality,Σπάτων - Αρτέμιδος,Σπάτα - Αρτέμιδα
+OTA-MUN-00240,municipality,Ωρωπού,Ωρωπός
+OTA-MUN-00241,municipality,Ελευσίνας,Ελευσίνα
+OTA-MUN-00242,municipality,Ασπροπύργου,Ασπρόπυργος
+OTA-MUN-00243,municipality,Μάνδρας - Ειδυλλίας,Μάνδρα - Ειδυλλία
+OTA-MUN-00244,municipality,Μεγαρέων,Μέγαρα
+OTA-MUN-00245,municipality,Φυλής,Φυλή
+OTA-MUN-00246,municipality,Πειραιώς,Πειραιάς
+OTA-MUN-00247,municipality,Κερατσινίου - Δραπετσώνας,Κερατσίνι - Δραπετσώνα
+OTA-MUN-00248,municipality,Κορυδαλλού,Κορυδαλλός
+OTA-MUN-00249,municipality,Νίκαιας - Αγίου Ιωάννη Ρέντη,Νίκαια - Άγιος Ιωάννης Ρέντης
+OTA-MUN-00250,municipality,Περάματος,Πέραμα
+OTA-MUN-00251,municipality,Σαλαμίνος,Σαλαμίνα
+OTA-MUN-00253,municipality,Αγκιστρίου,Αγκίστρι
+OTA-MUN-00254,municipality,Αίγινας,Αίγινα
+OTA-MUN-00255,municipality,Κυθήρων,Κύθηρα
+OTA-MUN-00256,municipality,Πόρου,Πόρος
+OTA-MUN-00257,municipality,Σπετσών,Σπέτσες
+OTA-MUN-00258,municipality,Τροιζηνίας - Μεθάνων,Τροιζηνία - Μέθανα
+OTA-MUN-00252,municipality,Ύδρας,Ύδρα
+OTA-MUN-00335,municipality,Μυτιλήνης,Μυτιλήνη
+OTA-MUN-00336,municipality,Δυτικής Λέσβου,Δυτική Λέσβος
+OTA-MUN-00260,municipality,Ικαρίας,Ικαρία
+OTA-MUN-00261,municipality,Φούρνων Κορσεών,Φούρνοι Κορσεών
+OTA-MUN-00262,municipality,Λήμνου,Λήμνος
+OTA-MUN-00263,municipality,Αγίου Ευστρατίου,Άγιος Ευστράτιος
+OTA-MUN-00337,municipality,Ανατολικής Σάμου,Ανατολική Σάμος
+OTA-MUN-00338,municipality,Δυτικής Σάμου,Δυτική Σάμος
+OTA-MUN-00265,municipality,Χίου,Χίος
+OTA-MUN-00267,municipality,Ηρωικής Νήσου Ψαρών,Ψαρά
+OTA-MUN-00266,municipality,Οινουσσών,Οινούσσες
+OTA-MUN-00268,municipality,Σύρου - Ερμούπολης,Σύρος - Ερμούπολη
+OTA-MUN-00269,municipality,Άνδρου,Άνδρος
+OTA-MUN-00270,municipality,Θήρας,Θήρα
+OTA-MUN-00271,municipality,Ανάφης,Ανάφη
+OTA-MUN-00272,municipality,Ιητών,Ίος
+OTA-MUN-00273,municipality,Σικίνου,Σίκινος
+OTA-MUN-00274,municipality,Φολεγάνδρου,Φολέγανδρος
+OTA-MUN-00275,municipality,Καλυμνίων,Κάλυμνος
+OTA-MUN-00276,municipality,Αγαθονησίου,Αγαθονήσι
+OTA-MUN-00277,municipality,Αστυπαλαίας,Αστυπάλαια
+OTA-MUN-00278,municipality,Λειψών,Λειψοί
+OTA-MUN-00279,municipality,Λέρου,Λέρος
+OTA-MUN-00280,municipality,Πάτμου,Πάτμος
+OTA-MUN-00281,municipality,Καρπάθου,Κάρπαθος
+OTA-MUN-00282,municipality,Ηρωικής Νήσου Κάσου,Κάσος
+OTA-MUN-00283,municipality,Κέας,Κέα
+OTA-MUN-00284,municipality,Κύθνου,Κύθνος
+OTA-MUN-00285,municipality,Κω,Κως
+OTA-MUN-00286,municipality,Νισύρου,Νίσυρος
+OTA-MUN-00287,municipality,Μήλου,Μήλος
+OTA-MUN-00288,municipality,Κιμώλου,Κίμωλος
+OTA-MUN-00289,municipality,Σερίφου,Σέριφος
+OTA-MUN-00290,municipality,Σίφνου,Σίφνος
+OTA-MUN-00291,municipality,Μυκόνου,Μύκονος
+OTA-MUN-00292,municipality,Αμοργού,Αμοργός
+OTA-MUN-00293,municipality,Νάξου και Μικρών Κυκλάδων,Νάξος και Μικρές Κυκλάδες
+OTA-MUN-00294,municipality,Πάρου,Πάρος
+OTA-MUN-00295,municipality,Αντιπάρου,Αντίπαρος
+OTA-MUN-00296,municipality,Ρόδου,Ρόδος
+OTA-MUN-00297,municipality,Μεγίστης,Μεγίστη
+OTA-MUN-00298,municipality,Σύμης,Σύμη
+OTA-MUN-00299,municipality,Τήλου,Τήλος
+OTA-MUN-00300,municipality,Χάλκης,Χάλκη
+OTA-MUN-00301,municipality,Τήνου,Τήνος
+OTA-MUN-00302,municipality,Ηρακλείου,Ηράκλειο
+OTA-MUN-00303,municipality,Αρχανών - Αστερουσίων,Αρχάνες - Αστερούσια
+OTA-MUN-00304,municipality,Βιάννου,Βιάννος
+OTA-MUN-00305,municipality,Γόρτυνας,Γόρτυνα
+OTA-MUN-00306,municipality,Μαλεβιζίου,Μαλεβίζι
+OTA-MUN-00307,municipality,Μινώα Πεδιάδας,Μινώα Πεδιάδας
+OTA-MUN-00308,municipality,Φαιστού,Φαιστός
+OTA-MUN-00309,municipality,Χερσονήσου,Χερσόνησος
+OTA-MUN-00310,municipality,Αγίου Νικολάου,Άγιος Νικόλαος
+OTA-MUN-00311,municipality,Ιεράπετρας,Ιεράπετρα
+OTA-MUN-00312,municipality,Οροπεδίου Λασιθίου,Οροπέδιο Λασιθίου
+OTA-MUN-00313,municipality,Σητείας,Σητεία
+OTA-MUN-00314,municipality,Ρεθύμνης,Ρέθυμνο
+OTA-MUN-00315,municipality,Αγίου Βασιλείου,Άγιος Βασίλειος
+OTA-MUN-00316,municipality,Αμαρίου,Αμάρι
+OTA-MUN-00317,municipality,Ανωγείων,Ανώγεια
+OTA-MUN-00318,municipality,Μυλοποτάμου,Μυλοπόταμος
+OTA-MUN-00319,municipality,Χανίων,Χανιά
+OTA-MUN-00320,municipality,Αποκορώνου,Αποκόρωνας
+OTA-MUN-00321,municipality,Γαύδου,Γαύδος
+OTA-MUN-00322,municipality,Καντάνου - Σελίνου,Κάντανος - Σέλινο
+OTA-MUN-00323,municipality,Κισσάμου,Κίσσαμος
+OTA-MUN-00324,municipality,Πλατανιά,Πλατανιάς
+OTA-MUN-00325,municipality,Σφακίων,Σφακιά
+OTA-MUN-00326,municipality,Άγιο Όρος,Άγιο Όρος

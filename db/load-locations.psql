@@ -48,6 +48,22 @@ ON CONFLICT (location_id) DO UPDATE SET
     region_id        = excluded.region_id,
     population_2021  = excluded.population_2021;
 
+-- the admin levels' names in the nominative, for map labels (hand-maintained, see db/data/README.md)
+CREATE TEMP TABLE area_names_staging (
+    location_id     text,
+    level           text,  -- level and short_name: for reading the CSV by eye, not loaded
+    short_name      text,
+    nominative_name text
+) ON COMMIT DROP;
+
+\copy area_names_staging FROM 'db/data/greek-area-names.csv' WITH (FORMAT csv, HEADER true)
+
+UPDATE locations l
+SET nominative_name = a.nominative_name
+FROM area_names_staging a
+WHERE a.location_id = l.location_id
+  AND l.nominative_name IS DISTINCT FROM a.nominative_name;
+
 -- properties cache their place names (see the properties table), so carry a renamed place over to its listings
 UPDATE properties p
 SET city = l.short_name, municipality = m.short_name, regional_unit = ru.short_name, region = r.short_name

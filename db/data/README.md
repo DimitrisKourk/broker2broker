@@ -21,6 +21,14 @@ sharing a name (e.g. 91 × "Άγιος Γεώργιος") can be told apart.
 | `seat_id`         | municipalities only: the settlement that is its seat (ELSTAT names it; of two same-name settlements, the larger). Used to build the neighbourhoods file, not loaded into the table |
 | `elstat_code`     | ELSTAT's code (a settlement's 10 digits start with its community's 8). Used to build the neighbourhoods and settlement-points files, not loaded into the table |
 
+`greek-area-names.csv` gives every region, regional unit and municipality its name in the nominative
+(`id`, `level`, `short_name`, `nominative_name`: "Αττικής" → "Αττική", "Χαλανδρίου" → "Χαλάνδρι"), which
+the property search map labels its circles with. It's kept by hand: a municipality named after its seat
+takes the seat's modern name, the rest (regions, regional units, "Δήμος Ζαγορίου" → "Ζαγόρι",
+"Δήμος Παύλου Μελά" → "Παύλος Μελάς") are written out. `npm run db:locations` loads it into
+`locations.nominative_name`. A new admin unit in `greek-locations.csv` needs a row here too, or its
+map label falls back to the genitive.
+
 Load it into the `locations` table (see `db/schema.sql`) with `npm run db:locations`, which upserts
 by id, so it's safe to re-run. Regenerate with `node scripts/build-locations.js` (it downloads the pinned
 [greek-ota v1.0.0](https://github.com/AchillesKal/greek-ota/releases/tag/v1.0.0) release,

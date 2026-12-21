@@ -285,4 +285,26 @@ const searchProperties=async (req,res)=>{
     }
 };
 
-export {searchProperties,uploadPropertyData,uploadPropertyImages,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updatePropertyData,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties};
+//the map's circles for the same filters (see propertyService.searchAreas); errors as for the list
+const searchAreas=async (req,res)=>{
+    try{
+        let payload={ database : res.locals.database,
+            requestor: req.user[0],
+            query: req.query
+        };
+        let result = await propertyService.searchAreas(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        if (e instanceof ForbiddenError) {
+            return res.status(403).json({success:false,message:e.message});
+        }
+        res.status(500).json({success:false,message:"Error counting properties by area"});
+        console.log(e)
+    }
+};
+
+export {searchProperties,searchAreas,uploadPropertyData,uploadPropertyImages,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updatePropertyData,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties};

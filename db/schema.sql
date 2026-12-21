@@ -24,6 +24,9 @@ CREATE TABLE locations (
                          CHECK (level IN ('region', 'regional_unit', 'municipality', 'settlement')),
     name             varchar(100) NOT NULL,  -- official name
     short_name       varchar(100) NOT NULL,  -- display name
+    -- regions, regional units and municipalities only: the name in the nominative ("Αττική", "Χαλάνδρι"), where
+    -- short_name is the official genitive ("Αττικής", "Χαλανδρίου"). For map labels; from db/data/greek-area-names.csv
+    nominative_name  varchar(100),
     name_latin       varchar(100),
     qualifier        varchar(100),           -- settlements only, e.g. 'νησίς' for an islet sharing a village's name
     community        varchar(100),           -- settlements only: tells apart same-name settlements in one municipality
@@ -49,6 +52,7 @@ CREATE TABLE locations (
     -- (users.home_location_id must be a regional unit, locationaccess.region_id a region,
     -- registrationrequests.proposed_location_id a settlement)
     CONSTRAINT locations_id_level_key UNIQUE (location_id, level),
+    CONSTRAINT locations_nominative_name_check CHECK (nominative_name IS NULL OR level <> 'settlement'),
     CONSTRAINT locations_point_check CHECK ((lat IS NULL) = (lon IS NULL) AND (lat IS NULL OR level = 'settlement')),
     CONSTRAINT locations_elstat_code_check CHECK (elstat_code IS NULL OR (level = 'settlement' AND elstat_code ~ '^[0-9]{10}$'))
 );
