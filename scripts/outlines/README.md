@@ -46,6 +46,16 @@ DATA=../../db/data/cadastre
 cd ../.. && npm run db:outlines
 ```
 
+That's for one area. A whole region runs in batches of neighbouring communities, each also seeing the land within 500 m
+around it, with two batches at once by default:
+
+```bash
+.venv/bin/python region.py $DATA/parcels/stereas_elladas/*.shp stereas_elladas
+```
+
+It runs steps 1 to 5 and leaves the region's results in `db/data/cadastre/out/<region>`, ready for step 6. Finished
+batches are skipped when it's run again, so an interrupted region carries on where it stopped.
+
 | step | does |
 |------|------|
 | 1 | reads the area's parcels; splits them into parcels, units and communities |
@@ -102,8 +112,7 @@ in. An exact pin gets none.
 - Large single properties at the edge (army camps) are left out, and scattered hamlets lose their isolated houses
 - Buildings are machine-detected, some from old images, so new houses may be missing
 - The cadastre only covers areas where it's already operating
-- An area is processed whole. A region needs running in overlapping batches, which isn't built yet: a settlement on a
-  batch's edge would be cut
+- A region is processed on its own, so a settlement that crosses into the next region is judged only by its own side
 
 ## Licences
 

@@ -68,6 +68,14 @@ def fill_streets(territory, shapes):
     return tiles
 
 
+def join_cells(cells):
+    """The union of Voronoi cells: the quick way for shapes that only touch, unless rounding made some overlap."""
+    try:
+        return shapely.coverage_union_all(cells)
+    except shapely.errors.GEOSException:
+        return union(cells)
+
+
 def split_gaps(territory, tiles):
     """The streets left between tiles, shared out to whichever tile is nearest (a Voronoi diagram of their edges)."""
     gap = territory.difference(shapely.union_all(tiles))
@@ -82,7 +90,7 @@ def split_gaps(territory, tiles):
     shapely.prepare(gap)
     in_gap = shapely.intersects(gap, cells)
     owner = points.tile.values
-    shared = [only_polygons(shapely.union_all([tile, union(cells[in_gap & (owner == i)]).intersection(gap)],
+    shared = [only_polygons(shapely.union_all([tile, join_cells(cells[in_gap & (owner == i)]).intersection(gap)],
                                               grid_size=.01)) for i, tile in enumerate(tiles)]
     shared = np.array(shared, dtype=object)
     return rebuild(edges(shared), shared)
@@ -90,13 +98,16 @@ def split_gaps(territory, tiles):
 
 def move_strips(keys, tiles):
     """Narrow strips go to the neighbour of the same kind that surrounds them. Changes tiles in place."""
+    strips = {}     # tile number -> the tile and its strips, found again only once the tile has changed
     for _ in range(3):
         moved = False
         for i, tile in enumerate(tiles):
             if tile.is_empty:
                 continue
-            core = tile.buffer(-STRIP, join_style="mitre").buffer(STRIP + .5, join_style="mitre")
-            for strip in shapely.get_parts(tile.difference(core)):
+            if i not in strips or strips[i][0] is not tile:
+                core = tile.buffer(-STRIP, join_style="mitre").buffer(STRIP + .5, join_style="mitre")
+                strips[i] = tile, shapely.get_parts(tile.difference(core))
+            for strip in strips[i][1]:
                 if strip.geom_type != "Polygon" or strip.area < 60 or strip.area > .5 * tiles[i].area:
                     continue
                 edge = strip.boundary.buffer(.05)

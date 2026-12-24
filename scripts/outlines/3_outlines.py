@@ -90,11 +90,15 @@ def clusters(shapes, mask):
 
 def touching(shapes, inside, candidates, distance):
     """The candidates near the plots inside, and how much of each one's edge is within the distance of them."""
-    near = shapely.union_all(shapely.buffer(shapes[inside], distance))
-    shapely.prepare(near)
-    candidates = candidates[shapely.intersects(near, shapes[candidates])]
+    reach = shapely.buffer(shapes[inside], distance)
+    candidate, other = STRtree(reach).query(shapes[candidates], predicate="intersects")
+    # each candidate against only the plots it's near: one shape of the whole town is far slower to cut with
+    order = np.argsort(candidate, kind="stable")
+    found, starts = np.unique(candidate[order], return_index=True)
+    near = np.array([shapely.union_all(reach[group]) for group in np.split(other[order], starts[1:])], dtype=object)
+    candidates = candidates[found]
     edges = shapely.boundary(shapely.simplify(shapes[candidates], .5))
-    share = shapely.length(shapely.intersection(edges, near)) / np.maximum(shapely.length(edges), 1)
+    share = shapely.length(shapely.intersection(edges, near[:len(found)])) / np.maximum(shapely.length(edges), 1)
     return candidates, share
 
 
@@ -160,8 +164,11 @@ def main():
     # a plot belongs to the settlement when most of it is inside the drawn outline
     area = shapely.union_all(outlines)
     shapely.prepare(area)
-    plots["inside"] = (shapely.contains(area, shapely.point_on_surface(shapes))
-                       & (shapely.area(shapely.intersection(shapes, area)) / plots.m2.values > .5))
+    plots["inside"] = shapely.contains(area, shapely.point_on_surface(shapes))
+    # only a plot the outline cuts through needs measuring
+    cut = np.flatnonzero(plots.inside.values & ~shapely.covers(area, shapes))
+    most = shapely.area(shapely.intersection(shapes[cut], area)) / plots.m2.values[cut] > .5
+    plots.loc[plots.index[cut[~most]], "inside"] = False
     plots[["KAEK", "buildings", "house", "inside", "geometry"]].to_file(f"{work}/parcels_classified.gpkg")
     print(f"{len(frame)} raw outlines, {frame.ha.sum():.0f} ha")
 

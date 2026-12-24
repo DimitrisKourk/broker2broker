@@ -51,8 +51,8 @@ reselling it even indirectly, without written permission. Whether that covers ou
 
 ## Next steps
 
-1. **Attica, then the other regions.** Each needs its parcel file from data.gov.gr. Step 1 takes a centre and radius or
-   a list of codes; a whole region needs overlapping batches, which isn't built. Pass every finished area to
+1. **Attica, then the other regions.** Each needs its parcel file from data.gov.gr. `region.py`
+   runs a whole region in batches; its results haven't been compared with Lamia's yet. Pass every finished area to
    `6_export.py`, because the tables are replaced whole. Check the thresholds on a real map: they were tuned on Lamia.
 2. **Property details map:** use the settlement's outline instead of the circle when a listing has no pin.
 3. **Later:** trim the edge strips, and review the 7 pieces (74 ha) in `unlinked_outlines.geojson`.
