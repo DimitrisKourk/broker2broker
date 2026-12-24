@@ -58,6 +58,25 @@ cd ../.. && npm run db:outlines
 The thresholds are named at the top of each script, with what they do. They were tuned against satellite images of
 Lamia; look at the result on a real map before trusting them somewhere new.
 
+## Area borders
+
+The borders of municipalities, regional units and regions, which the search map shows below zoom 11, are separate from
+the steps above: they cover the whole country and come from ELSTAT's 2021 communities alone. With `LAU2021.shp` in
+place (see `db/data/README.md`), from the project root:
+
+```bash
+scripts/outlines/.venv/bin/python scripts/outlines/area_borders.py   # about 10 seconds
+npm run db:borders
+```
+
+It merges the communities by our own `location_id`s and simplifies each level (50, 100 and 200 m) with neighbours
+keeping the same shared line. It reads the original file rather than the `community_areas` table, whose polygons were
+simplified one by one, so neighbours may not meet exactly. It stops without writing if an area is missing, a border is
+broken or the total area changes by more than 0.1%.
+
+ELSTAT leaves out a few islets and gives some to a neighbouring municipality, so 28 settlement points, nearly all
+uninhabited, fall outside their municipality's border.
+
 ## Results
 
 In `db/data/cadastre/out/<area>/`, all EPSG:4326:
@@ -71,7 +90,8 @@ map shows each sector as the cadastre has it.
 
 ## On the search map
 
-Hovering, focusing or tapping a circle draws its settlement's outline from zoom 11, and from zoom 14 the sector its
+Hovering, focusing or tapping a circle draws its area's border below zoom 11 (grey for an area outside the broker's
+plan), its settlement's outline from zoom 11, and from zoom 14 the sector its
 neighbourhood's point is in (`GET /api/location/:locationId/outline`, `GET /api/location/sector?lat=&lon=`). A listing
 with no neighbourhood gets its settlement's outline there too, since its point says nothing about which sector it's
 in. An exact pin gets none.
@@ -91,4 +111,4 @@ in. An exact pin gets none.
   Ν.Π.Δ.Δ. ΕΛΛΗΝΙΚΟ ΚΤΗΜΑΤΟΛΟΓΙΟ"). Altering the content, or reselling it directly or indirectly, needs their written
   permission. **Settle whether that covers these outlines before they go live in a paid product**
 - **Microsoft building footprints**: CDLA Permissive 2.0
-- **ELSTAT** (the settlement points): see `db/data/README.md`
+- **ELSTAT** (the settlement points and the area borders, credited on the map): see `db/data/README.md`

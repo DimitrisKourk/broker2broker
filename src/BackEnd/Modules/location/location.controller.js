@@ -36,12 +36,12 @@ const listNeighbourhoods= async (req,res)=>{
     }
 };
 
-const getSettlementOutline= async (req,res)=>{
+const getOutline= async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
             locationId : req.params.locationId
         };
-        let result = await locationService.getSettlementOutline(payload);
+        let result = await locationService.getOutline(payload);
         res.status(200).json(result);
     }
     catch (e) {
@@ -93,4 +93,4 @@ const listRegions= async (req,res)=>{
     }
 };
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,getSettlementOutline,getSectorAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,getOutline,getSectorAt}

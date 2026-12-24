@@ -1,0 +1,16 @@
+-- Loads the municipality, regional unit and region borders built by scripts/outlines/area_borders.py
+-- (db/data/cadastre/area-outlines.csv) into the area_outlines table. Replaces it whole: nothing references it. Safe to
+-- re-run after rebuilding the CSV. Run from the project root, as the app role:
+--   npm run db:borders
+
+\set ON_ERROR_STOP on
+
+BEGIN;
+
+TRUNCATE area_outlines;
+
+\copy area_outlines FROM 'db/data/cadastre/area-outlines.csv' WITH (FORMAT csv, HEADER true)
+
+COMMIT;
+
+ANALYZE area_outlines;

@@ -9,6 +9,7 @@ const QUERY_MAX_LENGTH=50;
 const RESULT_LIMIT=10;
 const AREA_SLOTS=3;     //of RESULT_LIMIT, at most this many municipalities/regional units (scope=search)
 const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
+const AREA_ID=/^OTA-(MUN|RU|REG)-\d{5}$/;
 //metres: how far a pin may be from a neighbourhood's point for placeAt to suggest it
 const NEIGHBOURHOOD_RADIUS=1000;
 
@@ -124,13 +125,18 @@ const placeAt= async (payload)=>{
     return describePlace(settlement,buildLabel(settlement));
 }
 
-//a settlement's built-up outline for the search map: {id, polygons}, or null where none has been built
-const getSettlementOutline= async (payload)=>{
-    if(typeof payload.locationId !== "string" || !SETTLEMENT_ID.test(payload.locationId)){
-        throw new ValidationError("Invalid location", {locationId:"A settlement id (OTA-SET-…) is required"});
+//a place's outline for the search map, {id, polygons}: a settlement's built-up area (null where none has been built),
+//or the border of a municipality, regional unit or region
+const getOutline= async (payload)=>{
+    const {database,locationId}=payload;
+    const isSettlement= typeof locationId === "string" && SETTLEMENT_ID.test(locationId);
+    if(!isSettlement && !(typeof locationId === "string" && AREA_ID.test(locationId))){
+        throw new ValidationError("Invalid location", {locationId:"A location id (OTA-SET-…, OTA-MUN-…, OTA-RU-… or OTA-REG-…) is required"});
     }
-    const polygons= await locationRepository.getSettlementOutline(payload.database,payload.locationId);
-    return {success:true,outline:polygons && {id:payload.locationId,polygons:polygons}};
+    const polygons= isSettlement
+        ? await locationRepository.getSettlementOutline(database,locationId)
+        : await locationRepository.getAreaOutline(database,locationId);
+    return {success:true,outline:polygons && {id:locationId,polygons:polygons}};
 }
 
 //the cadastre sector a point is in: {id (its 7-character KAEK), polygons}, or null where none has been built. The map
@@ -153,4 +159,4 @@ const listRegions= async (payload)=>{
     return {success:true,regions:regions};
 }
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getSettlementOutline,getSectorAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getOutline,getSectorAt}

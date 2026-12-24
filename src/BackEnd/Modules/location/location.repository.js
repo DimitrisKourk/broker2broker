@@ -136,6 +136,12 @@ const getSettlementOutline= async (database,locationId)=>{
     return rows[0]?.polygons ?? null;
 }
 
+//a municipality's, regional unit's or region's border
+const getAreaOutline= async (database,locationId)=>{
+    const {rows} = await database.query(`SELECT polygons FROM area_outlines WHERE location_id = $1`,[locationId]);
+    return rows[0]?.polygons ?? null;
+}
+
 //the cadastre sectors whose box holds the point, for the service to test like communityAreasAround's
 const sectorsAround= async (database,lat,lon)=>{
     const sql = `SELECT kaek7, polygons
@@ -190,4 +196,4 @@ const nearestNeighbourhood= async (database,locationId,lat,lon,maxMetres)=>{
 }
 
 export {searchAreas,searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions,getSettlementPoint,
-    getSettlementOutline,sectorsAround,communityAreasAround,nearestSettlementInCommunity,nearestNeighbourhood}
+    getSettlementOutline,getAreaOutline,sectorsAround,communityAreasAround,nearestSettlementInCommunity,nearestNeighbourhood}

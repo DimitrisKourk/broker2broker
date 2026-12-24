@@ -34,7 +34,7 @@ export default function locationRouter(data) {
     //the search map's outlines, asked for as a circle is hovered (see scripts/outlines/README.md)
     router.get("/:locationId/outline",isActiveMember,async (req, res) => {
         res.locals.database = data.db;
-        await locationController.getSettlementOutline(req, res);
+        await locationController.getOutline(req, res);
         }
     );
 
