@@ -302,3 +302,9 @@
 .search-map-listing-price {
     font-weight: 700;
 }
+
+/* a merged point's panel: each place's listings under its name */
+.search-map-place h4 {
+    margin: var(--space-2) 0;
+    font-size: var(--font-size-sm);
+}

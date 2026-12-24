@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import LazyMapView from "../../components/MapView/LazyMapView";
@@ -66,6 +66,68 @@ const coreOf=(element,circle)=>{
 //a circle grows with its count, slowly, so one with 500 listings doesn't bury its neighbours
 const circleSize=(count)=>Math.round(Math.min(64,32+7*Math.log2(1+count)));
 
+//where a point sits on the whole world's map at a zoom, in screen pixels (Web Mercator, MapLibre's 512px tiles): the
+//distance between two markers depends on the zoom only, so panning never regroups them
+const worldPixel=(lat,lon,zoom)=>{
+    const size=512*2**zoom;
+    const sin=Math.sin(lat*Math.PI/180);
+    return {x:(lon+180)/360*size,y:(0.5-Math.log((1+sin)/(1-sin))/(4*Math.PI))*size};
+}
+//about how wide a marker draws (the sizes in SearchMap.css), half of it taken as its radius
+const digits=(count)=>String(count).length;
+const markerRadius=({kind,item})=>{
+    if(kind==="point") return Math.max(item.exact ? 24 : 28,digits(item.count)*7+18)/2;
+    if(item.locked) return (item.lockedCount>0 ? Math.max(28,(digits(item.lockedCount)+1)*7+28) : 28)/2;
+    return Math.max(circleSize(item.count),digits(item.count)*8.5+12)/2;
+}
+//circles closer than this beyond touching count as overlapping
+const MERGE_GAP=2;
+
+//one circle for a group of overlapping ones: the biggest's place and name, everyone's listings
+const mergedItem=(kind,items)=>{
+    const [first]=items;
+    const count=items.reduce((sum,item)=>sum+item.count,0);
+    if(kind==="point") return {count,exact:false,members:items};
+    if(kind==="settlement") return {...first,count,members:items,bounds:union(items.map(item=>[item.lon,item.lat,item.lon,item.lat]))};
+    const bounds=items.map(item=>item.bounds).filter(Boolean);
+    return {...first,count,members:items,bounds:bounds.length ? union(bounds) : null,
+        lockedCount:items.reduce((sum,item)=>sum+(item.lockedCount ?? 0),0)};
+}
+
+//circles that overlap at this zoom become one: the one with the most listings takes in every circle it touches,
+//growing with what it takes, until none touches it; then the next biggest left does the same. Open and locked
+//areas never mix, so a merged circle is wholly openable or wholly not
+const mergeOverlapping=(markers,zoom)=>{
+    const left=markers.map(marker=>({marker,...worldPixel(marker.lat,marker.lon,zoom),radius:markerRadius(marker)}))
+        .sort((a,b)=>b.marker.weight-a.marker.weight);
+    const merged=[];
+    while(left.length){
+        const seed=left.shift();
+        const group=[seed];
+        let radius=seed.radius;
+        for(let grew=true;grew;){
+            grew=false;
+            for(let index=0;index<left.length;index++){
+                const other=left[index];
+                if(other.marker.locked!==seed.marker.locked) continue;
+                if(Math.hypot(other.x-seed.x,other.y-seed.y)>=radius+other.radius+MERGE_GAP) continue;
+                group.push(other);
+                left.splice(index--,1);
+                const {kind}=seed.marker;
+                radius=markerRadius({kind,item:mergedItem(kind,group.map(entry=>entry.marker.item))});
+                grew=true;
+            }
+        }
+        if(group.length===1){
+            merged.push(seed.marker);
+            continue;
+        }
+        const item=mergedItem(seed.marker.kind,group.map(entry=>entry.marker.item));
+        merged.push({...seed.marker,item,zIndex:seed.marker.locked ? 1 : 10+item.count});
+    }
+    return merged;
+}
+
 function LockIcon() {
     return (
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -83,7 +145,7 @@ function SearchMap({query}) {
     //{query, box, settlements, points, truncated}: the last points answer, for the box it was asked for
     const [pointsData,setPointsData]=useState(null);
     const [fit,setFit]=useState(null);
-    //the open panel: {kind:"point", point} or {kind:"locked", area}
+    //the open panel: {kind:"point", id, point} or {kind:"locked", area} (a merged one's parts in its members)
     const [selected,setSelected]=useState(null);
     const [retry,setRetry]=useState(0);
     //the map first fits the viewer's plan, once; later filter changes leave the view where the broker put it
@@ -186,21 +248,27 @@ function SearchMap({query}) {
     //zoomed in before the settlements and points have come: the municipalities stay up meanwhile
     const shownLevel=(level==="settlement" || level==="point") && !pointsReady ? "municipality" : level;
 
-    let markers=[];
-    if(shownLevel==="settlement"){
-        markers=pointsData.settlements.map(settlement=>({id:`s:${settlement.id}`,lat:settlement.lat,lon:settlement.lon,
-            zIndex:10+settlement.count,kind:"settlement",item:settlement}));
-    }
-    else if(shownLevel==="point"){
-        markers=pointsData.points.map(point=>({id:`p:${point.lat},${point.lon}`,lat:point.lat,lon:point.lon,
-            zIndex:10+point.count,kind:"point",item:point}));
-    }
-    else if(areas){
-        markers=areas.filter(area=>area.level===shownLevel && area.point && (area.locked || area.count>0))
-            .map(area=>({id:area.id,lat:area.point.lat,lon:area.point.lon,
-                //bigger counts on top; locked areas under the open ones
-                zIndex:area.locked ? 1 : 10+area.count,kind:"area",item:area}));
-    }
+    const zoom=view?.zoom ?? 6;
+    //weight: which circle leads when they merge (and names first); locked ones by what an upgrade would add
+    const markers=useMemo(()=>{
+        let markers=[];
+        if(shownLevel==="settlement"){
+            markers=pointsData.settlements.map(settlement=>({id:`s:${settlement.id}`,lat:settlement.lat,lon:settlement.lon,
+                zIndex:10+settlement.count,weight:settlement.count,kind:"settlement",item:settlement}));
+        }
+        else if(shownLevel==="point"){
+            markers=pointsData.points.map(point=>({id:`p:${point.lat},${point.lon}`,lat:point.lat,lon:point.lon,
+                zIndex:10+point.count,weight:point.count,kind:"point",item:point}));
+        }
+        else if(areas){
+            markers=areas.filter(area=>area.level===shownLevel && area.point && (area.locked || area.count>0))
+                .map(area=>({id:area.id,lat:area.point.lat,lon:area.point.lon,locked:Boolean(area.locked),
+                    weight:area.locked ? area.lockedCount ?? 0 : area.count,
+                    //bigger counts on top; locked areas under the open ones
+                    zIndex:area.locked ? 1 : 10+area.count,kind:"area",item:area}));
+        }
+        return mergeOverlapping(markers,zoom);
+    },[shownLevel,pointsData,areas,zoom]);
 
     //a click on an area or settlement zooms to the next level's band, fitted to its box
     const zoomInto=(bounds,fromLevel)=>{
@@ -214,6 +282,8 @@ function SearchMap({query}) {
     //municipality, or one with listings): straight to the first level that splits it, fitted to that child's box
     const shownChildren=(area)=>areas.filter(child=>child.parentId===area.id && child.point && (child.locked || child.count>0));
     const zoomIntoArea=(area)=>{
+        //merged circles: to the box around them all
+        if(area.members) return zoomInto(area.bounds,area.level);
         let target=area;
         for(;;){
             const children=shownChildren(target);
@@ -226,18 +296,25 @@ function SearchMap({query}) {
     const nameClass=(id)=>named.has(id) ? ` named name-${named.get(id)}` : "";
 
     const placeName=(point)=>[point.neighbourhood_name,point.settlement_name].filter(Boolean).join(", ");
+    //a point's place as one line: its place, or for an exact pin its settlement
+    const pointPlace=(point)=>point.exact ? point.settlement_name || t('map.search.exactTitle') : placeName(point);
+    //a merged circle shows the biggest's name and how many more it holds; read out, every name
+    const shownName=(item)=>item.members ? `${item.name} +${item.members.length-1}` : item.name;
+    const allNames=(item)=>item.members ? item.members.map(member=>member.name).join(", ") : item.name;
 
     const renderMarker=(marker)=>{
         const {kind,item}=marker;
         if(kind==="point"){
-            const isSelected=selected?.kind==="point" && selected.point===item;
-            const label=item.exact
+            const isSelected=selected?.kind==="point" && selected.id===marker.id;
+            const label=item.members
+                ? t('map.search.pointLabel',{place:item.members.map(pointPlace).join("; "),count:item.count})
+                : item.exact
                 ? t('map.search.exactLabel',{count:item.count})
                 : t('map.search.pointLabel',{place:placeName(item),count:item.count});
             return (
                 <button type="button" aria-label={label} aria-pressed={isSelected}
                     className={`search-map-point${item.exact ? " exact" : ""}${isSelected ? " is-selected" : ""}`}
-                    onClick={(event)=>open(event,{kind:"point",point:item})}>
+                    onClick={(event)=>open(event,{kind:"point",id:marker.id,point:item})}>
                     {item.count>1 || !item.exact ? item.count : ""}
                 </button>
             )
@@ -246,10 +323,10 @@ function SearchMap({query}) {
             return (
                 <button type="button" className={`search-map-circle${nameClass(marker.id)}`}
                     style={{"--size":`${circleSize(item.count)}px`}} data-id={marker.id} data-weight={item.count}
-                    aria-label={t('map.search.areaLabel',{name:item.name,count:item.count})}
-                    onClick={()=>zoomInto([item.lon,item.lat,item.lon,item.lat],"settlement")}>
+                    aria-label={t('map.search.areaLabel',{name:allNames(item),count:item.count})}
+                    onClick={()=>zoomInto(item.bounds ?? [item.lon,item.lat,item.lon,item.lat],"settlement")}>
                     <span className="search-map-count">{item.count}</span>
-                    <span className="search-map-name" aria-hidden="true">{item.name}</span>
+                    <span className="search-map-name" aria-hidden="true">{shownName(item)}</span>
                 </button>
             )
         }
@@ -258,29 +335,57 @@ function SearchMap({query}) {
             const upgrade=item.lockedCount>0;
             return (
                 <button type="button" className={`search-map-circle locked${nameClass(marker.id)}`} data-id={marker.id} data-weight={-1}
-                    aria-label={upgrade ? t('map.search.lockedCountLabel',{name:item.name,count:item.lockedCount}) : t('map.search.lockedLabel',{name:item.name})}
+                    aria-label={upgrade ? t('map.search.lockedCountLabel',{name:allNames(item),count:item.lockedCount}) : t('map.search.lockedLabel',{name:allNames(item)})}
                     onClick={(event)=>open(event,{kind:"locked",area:item})}>
                     <LockIcon/>
                     {upgrade && <span className="search-map-upgrade">+{item.lockedCount}</span>}
-                    <span className="search-map-name" aria-hidden="true">{item.name}</span>
+                    <span className="search-map-name" aria-hidden="true">{shownName(item)}</span>
                 </button>
             )
         }
         const label=item.lockedCount>0
-            ? t('map.search.areaUpgradeLabel',{name:item.name,count:item.count,more:item.lockedCount})
-            : t('map.search.areaLabel',{name:item.name,count:item.count});
+            ? t('map.search.areaUpgradeLabel',{name:allNames(item),count:item.count,more:item.lockedCount})
+            : t('map.search.areaLabel',{name:allNames(item),count:item.count});
         return (
             <button type="button" className={`search-map-circle${nameClass(marker.id)}`} style={{"--size":`${circleSize(item.count)}px`}}
                 data-id={marker.id} data-weight={item.count}
                 aria-label={label} onClick={()=>item.bounds && zoomIntoArea(item)}>
                 <span className="search-map-count">{item.count}</span>
                 {item.lockedCount>0 && <span className="search-map-badge"><LockIcon/>+{item.lockedCount}</span>}
-                <span className="search-map-name" aria-hidden="true">{item.name}</span>
+                <span className="search-map-name" aria-hidden="true">{shownName(item)}</span>
             </button>
         )
     }
 
-    const panelTitle=selected?.kind==="locked" ? selected.area.name
+    const listingList=(point)=><>
+        <ul className="search-map-listings">
+            {point.listings.map(listing=>
+                <li key={listing.property_id} className="search-map-listing">
+                    <div className="search-map-listing-text">
+                        <span className="search-map-listing-type">
+                            {valueLabel('propertyType',listing.property_type)} · {t(listing.rental===1 ? 'values.listingType.rent' : 'values.listingType.sale')}
+                        </span>
+                        <span className="search-map-listing-price">
+                            {listing.price ? `${listing.price.toLocaleString('el-GR')} €` : '—'}
+                            {listing.rental===1 && ` ${t('property.perMonth')}`}
+                        </span>
+                        <span className="search-map-listing-facts">
+                            {[listing.square_meters>0 && formatArea(listing.square_meters,listing.property_type,t),
+                              hasBedrooms(listing.property_type) && listing.beds>0 && t('property.bedrooms',{count:listing.beds})]
+                                .filter(Boolean).join(" · ")}
+                        </span>
+                    </div>
+                    <PropertyDetailsProvider>
+                        <PropertyDetailsButtonModal propertyId={listing.property_id}/>
+                    </PropertyDetailsProvider>
+                </li>)}
+        </ul>
+        {point.count>point.listings.length &&
+            <p className="search-map-panel-sub">{t('map.search.more',{count:point.count-point.listings.length})}</p>}
+    </>
+
+    const panelTitle=selected?.kind==="locked" ? allNames(selected.area)
+        : selected?.point.members ? t('map.search.placesTitle',{count:selected.point.members.length})
         : selected?.point.exact ? t('map.search.exactTitle') : selected ? placeName(selected.point) : "";
 
     return (
@@ -308,35 +413,19 @@ function SearchMap({query}) {
                         <p>{t('map.search.lockedText')}</p>
                         {selected.area.lockedCount>0 && <p>{t('map.search.lockedCount',{count:selected.area.lockedCount})}</p>}
                         <p><Link to="/pricing">{t('search.zone.seePlans')}</Link></p>
+                    </> : selected.point.members ? <>
+                        <p className="search-map-panel-sub">{t('map.search.listingsHere',{count:selected.point.count})}</p>
+                        {selected.point.members.map(point=>
+                            <section key={`${point.lat},${point.lon}`} className="search-map-place">
+                                <h4>{pointPlace(point)}</h4>
+                                {listingList(point)}
+                            </section>)}
                     </> : <>
                         <p className="search-map-panel-sub">
                             {t('map.search.listingsHere',{count:selected.point.count})}
                             {selected.point.exact && selected.point.settlement_name ? ` · ${selected.point.settlement_name}` : ""}
                         </p>
-                        <ul className="search-map-listings">
-                            {selected.point.listings.map(listing=>
-                                <li key={listing.property_id} className="search-map-listing">
-                                    <div className="search-map-listing-text">
-                                        <span className="search-map-listing-type">
-                                            {valueLabel('propertyType',listing.property_type)} · {t(listing.rental===1 ? 'values.listingType.rent' : 'values.listingType.sale')}
-                                        </span>
-                                        <span className="search-map-listing-price">
-                                            {listing.price ? `${listing.price.toLocaleString('el-GR')} €` : '—'}
-                                            {listing.rental===1 && ` ${t('property.perMonth')}`}
-                                        </span>
-                                        <span className="search-map-listing-facts">
-                                            {[listing.square_meters>0 && formatArea(listing.square_meters,listing.property_type,t),
-                                              hasBedrooms(listing.property_type) && listing.beds>0 && t('property.bedrooms',{count:listing.beds})]
-                                                .filter(Boolean).join(" · ")}
-                                        </span>
-                                    </div>
-                                    <PropertyDetailsProvider>
-                                        <PropertyDetailsButtonModal propertyId={listing.property_id}/>
-                                    </PropertyDetailsProvider>
-                                </li>)}
-                        </ul>
-                        {selected.point.count>selected.point.listings.length &&
-                            <p className="search-map-panel-sub">{t('map.search.more',{count:selected.point.count-selected.point.listings.length})}</p>}
+                        {listingList(selected.point)}
                     </>}
                 </section>}
         </div>

@@ -807,6 +807,8 @@
             "exactLabel_one": "{{count}} αγγελία στην ακριβή της θέση",
             "exactLabel_other": "{{count}} αγγελίες σε αυτή την ακριβή θέση",
             "exactTitle": "Ακριβής θέση",
+            "placesTitle_one": "{{count}} τοποθεσία",
+            "placesTitle_other": "{{count}} τοποθεσίες",
             "listingsHere_one": "{{count}} αγγελία εδώ",
             "listingsHere_other": "{{count}} αγγελίες εδώ",
             "more_one": "και {{count}} ακόμη εδώ",

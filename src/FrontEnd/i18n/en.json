@@ -807,6 +807,8 @@
             "exactLabel_one": "{{count}} listing at its exact location",
             "exactLabel_other": "{{count}} listings at this exact location",
             "exactTitle": "Exact location",
+            "placesTitle_one": "{{count}} place",
+            "placesTitle_other": "{{count}} places",
             "listingsHere_one": "{{count}} listing here",
             "listingsHere_other": "{{count}} listings here",
             "more_one": "and {{count}} more here",
