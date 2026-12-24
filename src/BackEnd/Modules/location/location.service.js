@@ -2,6 +2,7 @@ import * as locationRepository from './location.repository.js';
 import { ValidationError } from '../../utils/validationError.js';
 import { buildLabel, buildAreaLabel } from '../../utils/locationLabel.js';
 import { pointInPolygons } from '../../utils/pointInPolygon.js';
+import { parsePoint } from '../../utils/coordinates.js';
 
 const QUERY_MIN_LENGTH=2;
 const QUERY_MAX_LENGTH=50;
@@ -123,6 +124,25 @@ const placeAt= async (payload)=>{
     return describePlace(settlement,buildLabel(settlement));
 }
 
+//a settlement's built-up outline for the search map: {id, polygons}, or null where none has been built
+const getSettlementOutline= async (payload)=>{
+    if(typeof payload.locationId !== "string" || !SETTLEMENT_ID.test(payload.locationId)){
+        throw new ValidationError("Invalid location", {locationId:"A settlement id (OTA-SET-…) is required"});
+    }
+    const polygons= await locationRepository.getSettlementOutline(payload.database,payload.locationId);
+    return {success:true,outline:polygons && {id:payload.locationId,polygons:polygons}};
+}
+
+//the cadastre sector a point is in: {id (its 7-character KAEK), polygons}, or null where none has been built. The map
+//only asks for a neighbourhood's public point: a sector found from a listing's hidden pin would give the pin away
+const getSectorAt= async (payload)=>{
+    const {lat,lon,errors}=parsePoint(payload.lat,payload.lon);
+    if(errors) throw new ValidationError("Invalid point",errors);
+    const sectors= await locationRepository.sectorsAround(payload.database,lat,lon);
+    const sector= sectors.find(candidate=>pointInPolygons(lon,lat,candidate.polygons));
+    return {success:true,outline:sector ? {id:sector.kaek7,polygons:sector.polygons} : null};
+}
+
 const listRegionalUnits= async (payload)=>{
     const regionalUnits= await locationRepository.listRegionalUnits(payload.database);
     return {success:true,regionalUnits:regionalUnits};
@@ -133,4 +153,4 @@ const listRegions= async (payload)=>{
     return {success:true,regions:regions};
 }
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getSettlementOutline,getSectorAt}

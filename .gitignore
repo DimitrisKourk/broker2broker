@@ -38,5 +38,10 @@ db/data/osm/
 db/data/elstat/
 # the map's tile file and the pmtiles tool that cuts it (see db/data/README.md)
 db/data/tiles/
+# cadastre parcels, Microsoft building footprints and the outlines' working files (large, re-downloadable; see
+# scripts/outlines/README.md), and the Python environment that builds them
+db/data/cadastre/
+scripts/outlines/.venv/
+scripts/outlines/__pycache__/
 # reverse-geocoding data built from the OSM extract (large; see db/data/README.md)
 db/data/addresses/

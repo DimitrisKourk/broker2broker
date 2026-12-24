@@ -1,0 +1,94 @@
+# Settlement outlines from the cadastre
+
+Draws the built-up outline of each settlement, along real streets and plots, by combining the Hellenic Cadastre's
+parcels (grouped by their KAEK code) with Microsoft's building footprints, and ties each outline to our own
+`location_id`. Run so far for Lamia and the 27 communities around it.
+
+The outlines are **estimates, not legal boundaries**. Never present one as an official settlement limit (όριο
+οικισμού) or as proof that a property is inside a town plan.
+
+## KAEK
+
+A KAEK has 12 characters, e.g. `46 084 21 26 003`. Keep it as text: some start with 0.
+
+| characters | meaning                        | used for                        |
+|------------|--------------------------------|---------------------------------|
+| 1-2        | prefecture                     |                                 |
+| 1-5        | municipality or old community  | cutting villages apart          |
+| 1-7        | sector, a survey division      | shown as they are when zoomed in |
+| 1-9        | unit, in town about one block  | telling town plan from farmland |
+| 10-12      | parcel                         |                                 |
+
+Road parcels have the Greek capitals `ΕΚ` as characters 6-7. They count for the community only.
+
+## Running it
+
+Python packages go in a git-ignored environment; downloads and results in git-ignored `db/data/cadastre/`.
+
+```bash
+python3 -m venv scripts/outlines/.venv
+scripts/outlines/.venv/bin/pip install -r scripts/outlines/requirements.txt
+```
+
+Download a region's parcels ("Γεωτεμάχια (όρια και ΚΑΕΚ) των περιοχών του Λειτουργούντος Κτηματολογίου") from
+[data.gov.gr](https://data.gov.gr/dataset/geotemachia-oria-kai-kaek-ton-periochon-toy-leitoyrgoyntos-ktimatologioy)
+and unzip them under `db/data/cadastre/parcels/`. The server is slow; `curl -C -` resumes a broken download. Then:
+
+```bash
+cd scripts/outlines
+DATA=../../db/data/cadastre
+.venv/bin/python 1_prepare.py $DATA/parcels/stereas_elladas/*.shp $DATA/work/lamia --center 46084 --radius 6000
+.venv/bin/python 2_buildings.py $DATA/work/lamia
+.venv/bin/python 3_outlines.py $DATA/work/lamia
+.venv/bin/python 4_borders.py $DATA/work/lamia $DATA/out/lamia
+.venv/bin/python 5_link.py $DATA/out/lamia
+.venv/bin/python 6_export.py $DATA/out/lamia      # name every finished area, not just the new one
+cd ../.. && npm run db:outlines
+```
+
+| step | does |
+|------|------|
+| 1 | reads the area's parcels; splits them into parcels, units and communities |
+| 2 | loads the buildings, downloading the tiles it needs (release fixed in the script) |
+| 3 | decides which plots are built-up and draws a raw outline around them |
+| 4 | extends areas to the street centre lines, straightens the borders, exports GeoJSON |
+| 5 | cuts outlines at community borders and ties each piece to a settlement |
+| 6 | writes the CSVs for the `settlement_outlines` and `cadastre_sectors` tables |
+
+The thresholds are named at the top of each script, with what they do. They were tuned against satellite images of
+Lamia; look at the result on a real map before trusting them somewhere new.
+
+## Results
+
+In `db/data/cadastre/out/<area>/`, all EPSG:4326:
+
+- `settlement_outlines`: `location_id`, `name`, `area_ha`
+- `unlinked_outlines`: `kaek5`, `area_ha`. Built-up pieces with no settlement of ours near; for review, not for the map
+- `communities`, `sectors`, `sectors_builtup`, `builtup_outlines`: step 4's own output, by KAEK
+
+Sectors aren't neighbourhoods: grouping them around our neighbourhood points was tried and didn't match reality, so the
+map shows each sector as the cadastre has it.
+
+## On the search map
+
+Hovering, focusing or tapping a circle draws its settlement's outline from zoom 11, and from zoom 14 the sector its
+neighbourhood's point is in (`GET /api/location/:locationId/outline`, `GET /api/location/sector?lat=&lon=`). A listing
+with no neighbourhood gets its settlement's outline there too, since its point says nothing about which sector it's
+in. An exact pin gets none.
+
+## Known limits
+
+- Outlines follow single plots, so narrow strips can stick out at the edges
+- Large single properties at the edge (army camps) are left out, and scattered hamlets lose their isolated houses
+- Buildings are machine-detected, some from old images, so new houses may be missing
+- The cadastre only covers areas where it's already operating
+- An area is processed whole. A region needs running in overlapping batches, which isn't built yet: a settlement on a
+  batch's edge would be cut
+
+## Licences
+
+- **Hellenic Cadastre** ([terms](https://www.ktimatologio.gr/oroi-xrisis)): credit required ("Πηγή δεδομένων:
+  Ν.Π.Δ.Δ. ΕΛΛΗΝΙΚΟ ΚΤΗΜΑΤΟΛΟΓΙΟ"). Altering the content, or reselling it directly or indirectly, needs their written
+  permission. **Settle whether that covers these outlines before they go live in a paid product**
+- **Microsoft building footprints**: CDLA Permissive 2.0
+- **ELSTAT** (the settlement points): see `db/data/README.md`

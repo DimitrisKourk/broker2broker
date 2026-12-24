@@ -131,6 +131,22 @@ const communityAreasAround= async (database,lat,lon)=>{
     return rows;
 }
 
+const getSettlementOutline= async (database,locationId)=>{
+    const {rows} = await database.query(`SELECT polygons FROM settlement_outlines WHERE location_id = $1`,[locationId]);
+    return rows[0]?.polygons ?? null;
+}
+
+//the cadastre sectors whose box holds the point, for the service to test like communityAreasAround's
+const sectorsAround= async (database,lat,lon)=>{
+    const sql = `SELECT kaek7, polygons
+                 FROM cadastre_sectors
+                 WHERE $1 BETWEEN min_lat AND max_lat
+                   AND $2 BETWEEN min_lon AND max_lon
+                 ORDER BY kaek7`;
+    const {rows} = await database.query(sql,[lat,lon]);
+    return rows;
+}
+
 //of a community's settlements (ELSTAT code starting with the community's), the one whose point is closest, with
 //what buildLabel() and the property form need, like searchPlaces; null if it has none with a point
 const nearestSettlementInCommunity= async (database,communityCode,lat,lon)=>{
@@ -174,4 +190,4 @@ const nearestNeighbourhood= async (database,locationId,lat,lon,maxMetres)=>{
 }
 
 export {searchAreas,searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions,getSettlementPoint,
-    communityAreasAround,nearestSettlementInCommunity,nearestNeighbourhood}
+    getSettlementOutline,sectorsAround,communityAreasAround,nearestSettlementInCommunity,nearestNeighbourhood}

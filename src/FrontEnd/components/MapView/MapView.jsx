@@ -44,6 +44,26 @@ const drawArea=(map,area)=>{
     map.addLayer({id:"approx-area-line",type:"line",source:"approx-area",paint:{"line-color":accent,"line-width":1.5,"line-opacity":0.8}});
 }
 
+//the credit the Hellenic Cadastre's terms ask for, in its own wording; in the map's corner once an outline is drawn
+const OUTLINE_CREDIT='<a href="https://www.ktimatologio.gr" target="_blank" rel="noopener noreferrer">Πηγή δεδομένων: Ν.Π.Δ.Δ. ΕΛΛΗΝΙΚΟ ΚΤΗΜΑΤΟΛΟΓΙΟ</a>';
+
+const drawOutline=(map,outline)=>{
+    const source=map.getSource("outline");
+    if(!source && !outline) return;
+    const data={type:"Feature",geometry:{type:"MultiPolygon",coordinates:outline ?? []},properties:{}};
+    if(source){
+        source.setData(data);
+        return;
+    }
+    const accent=token("--color-accent");
+    //under the map's labels, so place names stay readable
+    const labels=map.getStyle().layers.find(layer=>layer.type==="symbol")?.id;
+    map.addSource("outline",{type:"geojson",data,attribution:OUTLINE_CREDIT});
+    map.addLayer({id:"outline-fill",type:"fill",source:"outline",paint:{"fill-color":accent,"fill-opacity":0.14}},labels);
+    map.addLayer({id:"outline-line",type:"line",source:"outline",layout:{"line-join":"round"},
+        paint:{"line-color":accent,"line-width":2,"line-opacity":0.9}},labels);
+}
+
 const samePoint=(a,b)=>a && b && a.lat===b.lat && a.lon===b.lon;
 
 //the visible box as [west,south,east,north] and the zoom, for onViewChange
@@ -56,12 +76,13 @@ const viewOf=(map)=>{
 //pin: {lat,lon} or null; pinDefault: the pin is a stand-in (drawn faded) until one is placed by hand.
 //onPinChange(lat,lon): when given, the map is a picker (a click or a drag sets the pin).
 //approxArea: {lat,lon,radius} in metres, drawn as a soft circle. label: the map's accessible name.
+//outline: a place's shape as [polygon][ring][[lon,lat]], or null; pass the same array until it changes.
 //markers: [{id,lat,lon,zIndex}], each drawn by renderMarker(marker) as ordinary React content (a button, so it can be
 //focused and named) pinned to its point; the map only places them. onViewChange({bounds,zoom}): after the map
 //settles, bounds as [west,south,east,north]. fit: {bounds,minZoom,maxZoom,key}: the map moves to show the box,
 //between those zooms, whenever key changes. cooperative: false lets the wheel and one finger move a map that is the
 //page's main content, rather than one inside a scrolling form
-export default function MapView({center, zoom, pin=null, pinDefault=false, onPinChange, approxArea=null, label, className,
+export default function MapView({center, zoom, pin=null, pinDefault=false, onPinChange, approxArea=null, outline=null, label, className,
                                  markers=null, renderMarker, onViewChange, fit=null, cooperative=true}) {
     const { t, i18n } = useTranslation();
     const lang=i18n.resolvedLanguage==="en" ? "en" : "el";
@@ -75,6 +96,9 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     //marker id → {element, marker}: the element is made on first render (the portal needs it), the map marker after
     const markerItems=useRef(new Map());
     const areaRef=useRef(approxArea);
+    const outlineRef=useRef(outline);
+    //whether the style takes new sources; map.isStyleLoaded() is also false whenever tiles are still coming
+    const styleReady=useRef(false);
     const langRef=useRef(lang);
     const [failed,setFailed]=useState(false);
     //hidden until the first complete frame, then faded in, so the map doesn't build up in visible jumps
@@ -85,6 +109,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         onPinChangeRef.current=onPinChange;
         onViewChangeRef.current=onViewChange;
         areaRef.current=approxArea;
+        outlineRef.current=outline;
     });
 
     //created once; the effects below keep it in step with the props
@@ -115,7 +140,11 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         });
         map.touchZoomRotate.disableRotation();
         map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
-        map.on("style.load",()=>drawArea(map,areaRef.current));
+        map.on("style.load",()=>{
+            styleReady.current=true;
+            drawArea(map,areaRef.current);
+            drawOutline(map,outlineRef.current);
+        });
         //moves before the first load (the opening fit) aren't reported; map.loaded() can't tell that apart, as it is
         //false whenever tiles are still coming, which is most moveends after a zoom
         let ready=false;
@@ -141,6 +170,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         return ()=>{
             map.remove();
             mapRef.current=null;
+            styleReady.current=false;
             markerRef.current=null;
             items.forEach(item=>{ item.marker=null; });
         };
@@ -197,6 +227,11 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         const map=mapRef.current;
         if(map?.isStyleLoaded()) drawArea(map,approxArea);
     },[approxArea?.lat,approxArea?.lon,approxArea?.radius]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(()=>{
+        //before the style is in, its style.load draws whatever outline is current by then
+        if(mapRef.current && styleReady.current) drawOutline(mapRef.current,outline);
+    },[outline]);
 
     //the markers: placed on the map once their elements exist, moved, and taken off when they leave the list
     useEffect(()=>{

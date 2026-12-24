@@ -1,0 +1,18 @@
+-- Loads the map outlines built by scripts/outlines (db/data/cadastre/*.csv) into the settlement_outlines and
+-- cadastre_sectors tables. Replaces them whole: nothing references them. Safe to re-run after rebuilding the CSVs.
+-- Run from the project root, as the app role:
+--   npm run db:outlines
+
+\set ON_ERROR_STOP on
+
+BEGIN;
+
+TRUNCATE settlement_outlines, cadastre_sectors;
+
+\copy settlement_outlines FROM 'db/data/cadastre/settlement-outlines.csv' WITH (FORMAT csv, HEADER true)
+\copy cadastre_sectors FROM 'db/data/cadastre/cadastre-sectors.csv' WITH (FORMAT csv, HEADER true)
+
+COMMIT;
+
+ANALYZE settlement_outlines;
+ANALYZE cadastre_sectors;

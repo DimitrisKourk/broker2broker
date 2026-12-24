@@ -8,6 +8,7 @@ import { apiFetch } from "../../utils/apiClient";
 import { valueLabel } from "../../utils/valueLabels";
 import { formatArea } from "../../utils/area";
 import { hasBedrooms } from "../../utils/propertyTypes";
+import { useOutlines } from "./useOutlines";
 import "./SearchMap.css";
 
 //The search on a map: a circle per area with how many listings match there, the area level following the zoom
@@ -128,6 +129,18 @@ const mergeOverlapping=(markers,zoom)=>{
     return merged;
 }
 
+//the outlines a circle stands for, as API paths: a settlement's own; for listings, the cadastre sector their
+//neighbourhood's point is in. Listings with no one neighbourhood sit on their settlement's point, which says nothing
+//about the sector, so they get the settlement's. None for an exact pin, or for the areas above settlements
+const outlinePaths=({kind,item})=>{
+    if(kind==="area") return [];
+    const parts=item.members ?? [item];
+    if(kind==="settlement") return parts.map(part=>`/api/location/${part.id}/outline`);
+    return parts.filter(part=>!part.exact && part.place_id).map(part=>part.neighbourhood_name
+        ? `/api/location/sector?lat=${part.lat}&lon=${part.lon}`
+        : `/api/location/${part.place_id}/outline`);
+}
+
 function LockIcon() {
     return (
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -155,6 +168,10 @@ function SearchMap({query}) {
     const opener=useRef(null);
     const panelRef=useRef(null);
     const rootRef=useRef(null);
+    //the outline drawn is the circle's under the pointer or focus, else the last one clicked's (its paths), which is
+    //all a touch screen has
+    const [hovered,setHovered]=useState(null);
+    const [picked,setPicked]=useState([]);
     //circle id → where its name shows (below, above, right, left): those that fit without covering another circle's
     //count or a name or badge already there
     const [named,setNamed]=useState(()=>new Map());
@@ -270,6 +287,15 @@ function SearchMap({query}) {
         return mergeOverlapping(markers,zoom);
     },[shownLevel,pointsData,areas,zoom]);
 
+    //looked up in what's on the map now: a circle that left under the pointer sends no mouseleave or blur
+    const hoveredMarker=markers.find(marker=>marker.id===hovered);
+    const hoveredPaths=hoveredMarker ? outlinePaths(hoveredMarker) : [];
+    const pickedPaths=shownLevel==="settlement" || shownLevel==="point" ? picked : [];
+    const outline=useOutlines(hoveredPaths.length ? hoveredPaths : pickedPaths);
+    const leave=(id)=>setHovered(current=>current===id ? null : current);
+    const hoverProps=(id)=>({onMouseEnter:()=>setHovered(id),onMouseLeave:()=>leave(id),
+        onFocus:()=>setHovered(id),onBlur:()=>leave(id)});
+
     //a click on an area or settlement zooms to the next level's band, fitted to its box
     const zoomInto=(bounds,fromLevel)=>{
         const index=BANDS.findIndex(([name])=>name===fromLevel);
@@ -312,9 +338,9 @@ function SearchMap({query}) {
                 ? t('map.search.exactLabel',{count:item.count})
                 : t('map.search.pointLabel',{place:placeName(item),count:item.count});
             return (
-                <button type="button" aria-label={label} aria-pressed={isSelected}
+                <button type="button" aria-label={label} aria-pressed={isSelected} {...hoverProps(marker.id)}
                     className={`search-map-point${item.exact ? " exact" : ""}${isSelected ? " is-selected" : ""}`}
-                    onClick={(event)=>open(event,{kind:"point",id:marker.id,point:item})}>
+                    onClick={(event)=>{ setPicked(outlinePaths(marker)); open(event,{kind:"point",id:marker.id,point:item}); }}>
                     {item.count>1 || !item.exact ? item.count : ""}
                 </button>
             )
@@ -323,8 +349,8 @@ function SearchMap({query}) {
             return (
                 <button type="button" className={`search-map-circle${nameClass(marker.id)}`}
                     style={{"--size":`${circleSize(item.count)}px`}} data-id={marker.id} data-weight={item.count}
-                    aria-label={t('map.search.areaLabel',{name:allNames(item),count:item.count})}
-                    onClick={()=>zoomInto(item.bounds ?? [item.lon,item.lat,item.lon,item.lat],"settlement")}>
+                    aria-label={t('map.search.areaLabel',{name:allNames(item),count:item.count})} {...hoverProps(marker.id)}
+                    onClick={()=>{ setPicked(outlinePaths(marker)); zoomInto(item.bounds ?? [item.lon,item.lat,item.lon,item.lat],"settlement"); }}>
                     <span className="search-map-count">{item.count}</span>
                     <span className="search-map-name" aria-hidden="true">{shownName(item)}</span>
                 </button>
@@ -392,7 +418,7 @@ function SearchMap({query}) {
         <div ref={rootRef} className="search-map" onKeyDown={(event)=>{ if(event.key==="Escape" && selected) closePanel(); }}>
             <LazyMapView className="search-map-view" center={GREECE_CENTER} zoom={6} cooperative={false}
                 label={t('map.search.title')} markers={markers} renderMarker={renderMarker}
-                onViewChange={setView} fit={fit}/>
+                onViewChange={setView} fit={fit} outline={outline}/>
 
             {(areasFailed || !areas || (pointsReady && pointsData.truncated && shownLevel===level)) &&
                 <div className="search-map-status" role="status">

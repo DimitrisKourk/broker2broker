@@ -36,6 +36,41 @@ const listNeighbourhoods= async (req,res)=>{
     }
 };
 
+const getSettlementOutline= async (req,res)=>{
+    try{
+        let payload={ database : res.locals.database,
+            locationId : req.params.locationId
+        };
+        let result = await locationService.getSettlementOutline(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        res.status(500).json({success:false,message:"Error finding the outline"});
+        console.log(e)
+    }
+};
+
+const getSectorAt= async (req,res)=>{
+    try{
+        let payload={ database : res.locals.database,
+            lat : req.query.lat,
+            lon : req.query.lon
+        };
+        let result = await locationService.getSectorAt(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        res.status(500).json({success:false,message:"Error finding the sector"});
+        console.log(e)
+    }
+};
+
 const listRegionalUnits= async (req,res)=>{
     try{
         let result = await locationService.listRegionalUnits({database : res.locals.database});
@@ -58,4 +93,4 @@ const listRegions= async (req,res)=>{
     }
 };
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,getSettlementOutline,getSectorAt}

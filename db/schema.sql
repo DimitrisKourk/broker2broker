@@ -131,6 +131,26 @@ CREATE TABLE community_areas (
     polygons       jsonb NOT NULL
 );
 
+-- Outlines the search map draws around a hovered place, built from the Hellenic Cadastre's parcels and Microsoft's
+-- building footprints by scripts/outlines. Estimates, never to be shown as legal limits. Only the areas built so far
+-- have rows; a place without one just gets no outline. polygons: [polygon][ring][[lon, lat]], like community_areas
+CREATE TABLE settlement_outlines (
+    location_id varchar(16) PRIMARY KEY
+                    CONSTRAINT settlement_outlines_location_id_fk REFERENCES locations (location_id) ON DELETE CASCADE,
+    polygons    jsonb NOT NULL
+);
+
+-- the cadastre's own sectors, by the first 7 characters of their parcels' KAEK (text: it can start with 0).
+-- Survey divisions, not neighbourhoods. The box narrows them down for a point, like community_areas'
+CREATE TABLE cadastre_sectors (
+    kaek7    varchar(7) PRIMARY KEY,
+    min_lat  double precision NOT NULL,
+    min_lon  double precision NOT NULL,
+    max_lat  double precision NOT NULL,
+    max_lon  double precision NOT NULL,
+    polygons jsonb NOT NULL
+);
+
 -- ---------------------------------------------------------------- users & roles
 
 CREATE TABLE roles (

@@ -2,7 +2,7 @@ import React from 'react'
 import { useTranslation } from "react-i18next"
 import './About.css'
 
-//the ELSTAT and OpenStreetMap credits their licences require (see db/data/README.md); the OSM one is also shown next to the data
+//the ELSTAT, OpenStreetMap and Hellenic Cadastre credits their licences require (see db/data/README.md); the OSM one is also shown next to the data
 const About = () => {
     const { t } = useTranslation()
     return (
@@ -18,6 +18,10 @@ const About = () => {
                 <p>
                     {t('about.sources.osm')}{' '}
                     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{t('about.sources.osmLink')}</a>
+                </p>
+                <p>
+                    {t('about.sources.cadastre')}{' '}
+                    <a href="https://www.ktimatologio.gr" target="_blank" rel="noopener noreferrer">https://www.ktimatologio.gr</a>
                 </p>
             </section>
         </main>
