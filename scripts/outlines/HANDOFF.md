@@ -7,8 +7,8 @@ State on 27 December 2026, for whoever picks this up next. How the pipeline work
 
 The search map always draws thin lines under the circles, and a stronger outline around the place whose circle is
 hovered, focused or clicked. Below zoom 11 the borders cover the whole country. Settlement outlines and sectors exist
-only for Στερεά Ελλάδα (918 settlement outlines, 7865 sectors) and Αττική (362 and 4705). Anywhere else the map shows just its circles
-at those levels.
+only for Στερεά Ελλάδα (918 settlement outlines, 7865 sectors), Αττική (362 and 4705) and Κεντρική Μακεδονία (950 and
+8904). Anywhere else the map shows just its circles at those levels.
 
 | zoom | circles | thin lines | outline of the circle in focus |
 |------|---------|------------|--------------------------------|
@@ -96,11 +96,16 @@ reselling it even indirectly, without written permission. Whether that covers ou
 - Αττική's outlines were checked on pictures over the app's base map, not yet in the app itself. 140 of its 141
   settlements with 1,000 people or more have one. Αγία Μαρίνα (Κρωπίας) doesn't: it has grown together with Κίτσι, whose
   outline covers both.
+- Κεντρική Μακεδονία's outlines were checked on pictures without a base map, not yet in the app. 204 of its 205 settlements
+  with 1,000 people or more have one. Νέα Μαγνησία doesn't: it has grown together with Διαβατά, whose outline covers both.
+  The cadastre has the east of Θεσσαλονίκη as a community of its own, so it's tied to the city in `BY_HAND`. 305 built-up
+  pieces (2,091 ha) have no settlement, many of them along the coast by Επανομή, Ποτείδαια and Ψακούδια.
 - Not tested: touch screens, switching language with lines showing, or the thin lines in Chrome.
 
 ## Good to know
 
-- The Lamia run takes about 12 minutes; steps 3 and 4 are nearly all of it. All of Αττική took 75, two batches at once.
+- The Lamia run takes about 12 minutes; steps 3 and 4 are nearly all of it. All of Αττική took 75 and Κεντρική Μακεδονία
+  about 2 hours, two batches at once.
 - Around Athens the sector lines are the heaviest thing the map loads: over 1 MB compressed for the widest view.
 - The data.gov.gr server is slow and drops connections. Resume with `curl -C -`.
 - Use the pinned building release. Older ones mark an unmeasured confidence as `-1`, which step 3 would read as "not a

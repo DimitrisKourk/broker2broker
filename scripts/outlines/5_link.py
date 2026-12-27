@@ -21,6 +21,7 @@ NEAR = 300              # how far (m) a settlement's point, or its next piece, m
 # pieces too far from their settlement's point to be found, tied to it by hand: (lon, lat) inside the piece → location_id
 BY_HAND = {
     (23.8094, 38.318): "OTA-SET-10060",  # the coast of Μαρκόπουλο Ωρωπού, 3 km from the village and joined to Νέα Παλάτια
+    (22.966, 40.6053): "OTA-SET-00801",  # the east of Θεσσαλονίκη (Τούμπα, Ανάληψη), a KAEK community of its own
 }
 
 
