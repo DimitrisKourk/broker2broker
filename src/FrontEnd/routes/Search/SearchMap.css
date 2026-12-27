@@ -7,6 +7,8 @@
 }
 .search-map .search-map-view {
     --map-height: max(420px, calc(100dvh - 18rem));
+    /* keeps the markers' z-indexes (by count) inside the map, under the panel and the status line */
+    isolation: isolate;
 }
 @media (min-width: 900px) {
     /* the page fits the window there (Search.css), so the map takes what's left of the column */
@@ -29,134 +31,127 @@
     pointer-events: auto;
 }
 
-/* ---- count circles (areas and settlements) ---- */
-.search-map-circle {
-    --size: 32px;
+/* a pill opened over its neighbours by hover or focus goes on top of them */
+.search-map .map-view-marker-slot:hover,
+.search-map .map-view-marker-slot:focus-within {
+    z-index: 100000 !important; /* over the inline one each marker gets from its count */
+}
+
+/* ---- count pills (areas and settlements) ----
+   the button is the count alone, centred on the area's point; the name and the upgrade badge continue it on either
+   side without moving it. Heights and paddings as in markerSize (SearchMap.jsx) */
+.search-map-pill,
+.search-map-point {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-width: var(--size);
-    height: var(--size);
-    padding: 0 var(--space-1);
-    border: 2px solid var(--color-accent);
+    box-sizing: border-box;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border: 1px solid var(--color-accent);
     border-radius: 999px;
     background-color: var(--color-bg);
     color: var(--color-text);
     font: inherit;
-    font-size: var(--font-size-sm);
+    font-size: 0.75rem;
     font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
     cursor: pointer;
-    transition: transform 0.12s ease-out, background-color 0.12s;
 }
-.search-map-circle:hover {
+/* the click area, a little past the edge */
+.search-map-pill::before,
+.search-map-point::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+}
+.search-map-pill:hover {
     background-color: var(--color-bg-elevated-2);
-    transform: scale(1.08);
 }
-.search-map-circle:focus-visible {
+.search-map-pill:focus-visible,
+.search-map-point:focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: 2px;
 }
 /* outside the viewer's plan: grey, a lock, and on regions what an upgrade would add */
-.search-map-circle.locked {
-    --size: 28px;
+.search-map-pill.locked {
+    padding: 0 4px;
     border-color: var(--color-border-strong);
     border-style: dashed;
     background-color: var(--color-bg-elevated);
     color: var(--color-text-muted);
     font-weight: 600;
 }
-.search-map-circle.locked:hover {
+.search-map-pill.locked:hover {
     color: var(--color-text);
 }
-.search-map-upgrade {
-    font-size: 0.75rem;
-}
-/* an open region with some of its units outside the plan: the extra those would add, beside the count */
+
+/* the pill's ends: they take its colours and border, and cover its own edge where they join
+   (1px past it, or a count with a fractional width leaves a seam) */
+.search-map-name,
 .search-map-badge {
     position: absolute;
-    left: calc(100% + var(--space-1));
+    top: -1px;
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    padding: 1px var(--space-1);
-    border: 1px dashed var(--color-border-strong);
-    border-radius: 999px;
-    background-color: var(--color-bg-elevated);
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
+    box-sizing: border-box;
+    height: 22px;
+    border: inherit;
+    background-color: inherit;
     font-weight: 600;
-    white-space: nowrap;
 }
-
-/* the name under its circle: shown where it fits (SearchMap places them after each move), else on hover/focus */
+.search-map-pill.name-right .search-map-name,
+.search-map-pill.name-left .search-map-badge {
+    left: calc(100% - 1px);
+    padding: 0 8px 0 0;
+    border-left: 0;
+    border-radius: 0 999px 999px 0;
+}
+.search-map-pill.name-left .search-map-name,
+.search-map-pill.name-right .search-map-badge {
+    right: calc(100% - 1px);
+    padding: 0 0 0 8px;
+    border-right: 0;
+    border-radius: 999px 0 0 999px;
+}
+/* the name: up where it fits (SearchMap places them after each move), else on hover/focus */
 .search-map-name {
-    position: absolute;
-    top: calc(100% + 2px);
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 0 var(--space-1);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-bg);
-    color: var(--color-text);
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-    pointer-events: none;
     opacity: 0;
+    pointer-events: none;
 }
-/* the other spots SearchMap may give a name (gaps as NAME_GAP / NAME_SIDE_GAP there) */
-.search-map-circle.name-above .search-map-name {
-    top: auto;
-    bottom: calc(100% + 2px);
+.search-map-pill.named .search-map-name {
+    pointer-events: auto;
 }
-.search-map-circle.name-right .search-map-name {
-    top: 50%;
-    left: calc(100% + 4px);
-    transform: translateY(-50%);
-}
-.search-map-circle.name-left .search-map-name {
-    top: 50%;
-    left: auto;
-    right: calc(100% + 4px);
-    transform: translateY(-50%);
-}
-.search-map-circle.named .search-map-name,
-.search-map-circle:hover .search-map-name,
-.search-map-circle:focus-visible .search-map-name {
+.search-map-pill.named .search-map-name,
+.search-map-pill:hover .search-map-name,
+.search-map-pill:focus-visible .search-map-name {
     opacity: 1;
 }
-.search-map-circle.locked .search-map-name {
+/* an open region with some of its units outside the plan: the extra those would add */
+.search-map-pill .search-map-badge {
+    padding: 0 6px;
+    background-color: var(--color-bg-elevated);
     color: var(--color-text-muted);
+}
+/* square where an end joins */
+.search-map-pill.name-right:is(.named, :hover, :focus-visible),
+.search-map-pill.name-left:has(.search-map-badge) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.search-map-pill.name-left:is(.named, :hover, :focus-visible),
+.search-map-pill.name-right:has(.search-map-badge) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
 }
 
 /* ---- listing points (zoom 14+) ----
-   exact: solid, the broker shared the spot; otherwise a ring at the neighbourhood's or settlement's point */
-.search-map-point {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 6px;
-    border: 3px solid var(--color-accent);
-    border-radius: 999px;
-    background-color: var(--color-bg);
-    color: var(--color-text);
-    font: inherit;
-    font-size: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
-}
-.search-map-point.exact {
-    min-width: 24px;
-    height: 24px;
-    border-color: var(--color-text);
-    background-color: var(--color-accent);
-    /* navy on orange: white on it is under 3:1, too faint for a small number */
-    color: var(--color-bg);
-}
+   exact: a pin, the broker shared the spot; otherwise a count at the neighbourhood's or settlement's point */
 .search-map-point:hover,
 .search-map-point.is-selected {
     transform: scale(1.15);
@@ -164,16 +159,39 @@
 .search-map-point.is-selected {
     box-shadow: 0 0 0 3px var(--color-text);
 }
-.search-map-point:focus-visible {
-    outline: 2px solid var(--color-text);
-    outline-offset: 2px;
+/* the slot is centred on the point: lifted by half its height, the pin's tip is on it (and stays there as it grows) */
+.search-map-point.exact {
+    bottom: 18px;
+    width: 27px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    box-shadow: none;
+    transform-origin: 50% 100%;
+}
+.search-map-point.exact svg {
+    display: block;
+    overflow: visible;
+}
+.search-map-pin-shape {
+    fill: var(--color-accent);
+}
+.search-map-point.exact.is-selected .search-map-pin-shape {
+    stroke: var(--color-text);
+    stroke-width: 2.5px;
+}
+.search-map-pin-hole {
+    fill: var(--color-text);
+}
+.search-map-pin-count {
+    fill: var(--color-bg);
+    font-size: 0.75rem;
+    font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .search-map-circle {
-        transition: none;
-    }
-    .search-map-circle:hover,
     .search-map-point:hover,
     .search-map-point.is-selected {
         transform: none;

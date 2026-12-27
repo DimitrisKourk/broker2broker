@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "../../utils/apiClient";
 
-//a pointer crossing a circle on its way elsewhere asks for nothing
+//a pointer crossing a pill on its way elsewhere asks for nothing
 const HOVER_DELAY=80;
 
 //paths: the API paths of the outlines to show (none: nothing shown). Returns their polygons as one list for MapView's

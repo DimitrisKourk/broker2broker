@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "../../utils/apiClient";
 import { clippedView, contains, paddedBox } from "./mapBox";
 
-//what's drawn under each level's circles: the borders of the level below, but the municipalities keep their own (every
+//what's drawn under each level's pills: the borders of the level below, but the municipalities keep their own (every
 //town's outline at once is too much; SearchMap adds the focused one's). From the settlements down it's the cadastre's
 //sectors, cut at each town's outline
 const LINES_OF={region:"regional_unit",regional_unit:"municipality",municipality:"municipality",settlement:"sector",point:"sector"};
 //just under SECTOR_BOX_MAX in location.service.js. The levels not here come whole, once
 const MAX_SPAN={sector:[1.59,0.99]};
 
-//level: the circles'; view: MapView's {bounds,zoom}; areas: the search's areas, for which are locked. Returns MapView's
+//level: the pills'; view: MapView's {bounds,zoom}; areas: the search's areas, for which are locked. Returns MapView's
 //lines, or null until they've come
 export const useLevelLines=(level,view,areas)=>{
     const wanted=LINES_OF[level];

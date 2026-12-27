@@ -85,7 +85,7 @@ function Search() {
         return "/api/property/search?"+query.toString();
     }
     const queryKey=params.toString();
-    //the map's filters: the list's, without the places, order and view (each circle keeps its own count)
+    //the map's filters: the list's, without the places, order and view (each pill keeps its own count)
     const mapQuery=(()=>{
         const query=new URLSearchParams(params);
         query.set("listing",listing);
