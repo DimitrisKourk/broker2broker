@@ -16,7 +16,7 @@ import shapely
 import shapely.ops
 from shapely import STRtree
 
-from geo import fill_holes, only_polygons, read, union, write_geojson
+from geo import difference, fill_holes, only_polygons, read, union, write_geojson
 
 HA = 1e4
 STREET = 12                         # streets up to twice this wide (m) inside a tile are filled
@@ -106,7 +106,7 @@ def move_strips(keys, tiles):
                 continue
             if i not in strips or strips[i][0] is not tile:
                 core = tile.buffer(-STRIP, join_style="mitre").buffer(STRIP + .5, join_style="mitre")
-                strips[i] = tile, shapely.get_parts(tile.difference(core))
+                strips[i] = tile, shapely.get_parts(difference(tile, core))
             for strip in strips[i][1]:
                 if strip.geom_type != "Polygon" or strip.area < 60 or strip.area > .5 * tiles[i].area:
                     continue
