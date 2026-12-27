@@ -18,6 +18,10 @@ from geo import LONLAT, METRES, only_polygons, read, write_geojson
 
 DATA = Path(__file__).resolve().parents[2] / "db/data"
 NEAR = 300              # how far (m) a settlement's point, or its next piece, may be from a piece without one
+# pieces too far from their settlement's point to be found, tied to it by hand: (lon, lat) inside the piece → location_id
+BY_HAND = {
+    (23.8094, 38.318): "OTA-SET-10060",  # the coast of Μαρκόπουλο Ωρωπού, 3 km from the village and joined to Νέα Παλάτια
+}
 
 
 def load_points(name):
@@ -34,8 +38,15 @@ def cut_at_communities(sectors):
     return pieces
 
 
+def by_hand(shapes):
+    """(piece, location_id) for each of BY_HAND's points that is in one of these pieces."""
+    points = gpd.GeoSeries(gpd.points_from_xy(*zip(*BY_HAND)), crs=LONLAT).to_crs(METRES)
+    return [(int(piece), location_id) for point, location_id in zip(points, BY_HAND.values())
+            for piece in np.flatnonzero(shapely.contains(shapes, point))]
+
+
 def link(pieces, settlements):
-    """location_id per piece: the settlement whose point it holds, else the closest near it, else a linked piece's."""
+    """location_id per piece: BY_HAND's, else the settlement whose point it holds, else the closest near it, else a linked piece's."""
     location = pd.Series([None] * len(pieces), dtype=object)
     shapes, points = pieces.geometry.values, settlements.geometry.values
     population = settlements.population.values
@@ -46,6 +57,8 @@ def link(pieces, settlements):
         location[piece] = settlements.location_id.iloc[inside[np.argmax(population[inside])]]
         if len(inside) > 1:
             shared.append(", ".join(settlements.settlement.iloc[inside]))
+    for piece, location_id in by_hand(shapes):
+        location[piece] = location_id
     # a settlement whose point falls just outside takes the piece nearest to it, if no other settlement has it
     for i in np.flatnonzero(~settlements.location_id.isin(location.dropna()).values):
         distance = np.where(location.isna(), shapely.distance(shapes, points[i]), np.inf)

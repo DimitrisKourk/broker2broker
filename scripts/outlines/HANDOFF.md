@@ -7,7 +7,7 @@ State on 27 December 2026, for whoever picks this up next. How the pipeline work
 
 The search map always draws thin lines under the circles, and a stronger outline around the place whose circle is
 hovered, focused or clicked. Below zoom 11 the borders cover the whole country. Settlement outlines and sectors exist
-only for Στερεά Ελλάδα: 918 settlement outlines and 7865 sectors. Anywhere else the map shows just its circles
+only for Στερεά Ελλάδα (918 settlement outlines, 7865 sectors) and Αττική (362 and 4705). Anywhere else the map shows just its circles
 at those levels.
 
 | zoom | circles | thin lines | outline of the circle in focus |
@@ -72,11 +72,12 @@ reselling it even indirectly, without written permission. Whether that covers ou
 
 ## Next steps
 
-1. **Attica, then the other regions.** Each needs its parcel file from data.gov.gr. `region.py`
+1. **The other regions.** Each needs its parcel file from data.gov.gr. `region.py`
    runs a whole region in batches; the five that cover Lamia match its own run, except along Lamia's outer edge, where
    a batch also sees the land next door. The download only has the operating cadastre: Βόρειο Αιγαίο, Χανιά, Καρδίτσα,
    Κέρκυρα and Θεσπρωτία are mostly missing from it (checked 2026-12-24), so leave those for later. Pass every finished area to
-   `6_export.py`, because the tables are replaced whole. Check the thresholds on a real map: they were tuned on Lamia.
+   `6_export.py`, because the tables are replaced whole. Check the thresholds on a real map: they were tuned on Lamia. A big
+   built-up piece that step 5 can't tie to its settlement goes in `BY_HAND` in `5_link.py`.
 2. **Property details map:** use the settlement's outline instead of the circle when a listing has no pin.
 3. **Sector line colour:** in towns the lines look like the base map's brown roads and may need a stronger colour.
 4. **Very wide screens:** a large municipality can miss circles or sector lines near the edges until the map is moved
@@ -90,13 +91,17 @@ reselling it even indirectly, without written permission. Whether that covers ou
 - In Lamia, 34 of 36 settlements get an outline; the two without are monasteries.
 - Hover, focus and click were checked in Chrome on the search page on 24 December, before the thin lines.
 - Click zoom: all 7 regions with listings, down to the listings, in Firefox at desktop and phone sizes, in admin mode.
-- Thin lines: every level in Στερεά Ελλάδα, plus the grey ones with a limited-plan broker. That was before settlement
-  outlines were limited to the municipality in focus, which has only been tested against the database, not in a browser.
+- Thin lines: every level in Στερεά Ελλάδα, plus the grey ones with a limited-plan broker. Limiting
+  settlement outlines to the municipality in focus came after that; Dimitris checked it on the map on 27 December.
+- Αττική's outlines were checked on pictures over the app's base map, not yet in the app itself. 140 of its 141
+  settlements with 1,000 people or more have one. Αγία Μαρίνα (Κρωπίας) doesn't: it has grown together with Κίτσι, whose
+  outline covers both.
 - Not tested: touch screens, switching language with lines showing, or the thin lines in Chrome.
 
 ## Good to know
 
-- The Lamia run takes about 12 minutes; steps 3 and 4 are nearly all of it.
+- The Lamia run takes about 12 minutes; steps 3 and 4 are nearly all of it. All of Αττική took 75, two batches at once.
+- Around Athens the sector lines are the heaviest thing the map loads: over 1 MB compressed for the widest view.
 - The data.gov.gr server is slow and drops connections. Resume with `curl -C -`.
 - Use the pinned building release. Older ones mark an unmeasured confidence as `-1`, which step 3 would read as "not a
   building".
