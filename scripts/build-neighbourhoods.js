@@ -58,6 +58,7 @@ const SETTLEMENT_OVERRIDES = {
     'OSM-W-23340911': 'OTA-SET-00845', // Οικισμός Μακεδονία → Διαβατά
     'OSM-N-9033111509': 'OTA-SET-04067', // Αστέρια Αγριάς → Αγριά
     'OSM-N-11962921775': 'OTA-SET-06417', // Γουμενιτσάνικα → Θέα
+    'OSM-N-11767392228': 'OTA-SET-13622', // Αγία Τριάδα → Καλαμάτα, not the village of that name 10 km away
     'OSM-N-10099560630': 'OTA-SET-09857', // Καλλιθέα → Πεντέλη
     'OSM-N-2850528109': 'OTA-SET-09865', // Άνω Ανάκασα → Άγιοι Ανάργυροι
     'OSM-N-11771605159': 'OTA-SET-09877', // Σούρμενα → Ελληνικό
@@ -323,8 +324,9 @@ for (const {id, f, point} of candidates.sort((a, b) => PLACE_RANK[a.f.properties
     if (ADMIN_NAME.test(name)) { skipped.admin.push(name); continue; }
     const municipality = municipalityAt(point);
     if (!municipality) { skipped.outside.push(`${name} (${id})`); continue; }
-    // OSM tags some of ELSTAT's own settlements (Χολαργός, Γαλάτσι) as suburbs; the location picker already has those
-    if (settlementsByMunicipality.get(municipality.id)?.has(normalize(name))) { skipped.isSettlement.push(name); continue; }
+    // OSM tags some of ELSTAT's own settlements (Χολαργός, Γαλάτσι) as suburbs; the location picker already has those.
+    // An overridden one is placed by hand, so a same-name settlement elsewhere in the municipality doesn't count
+    if (!SETTLEMENT_OVERRIDES[id] && settlementsByMunicipality.get(municipality.id)?.has(normalize(name))) { skipped.isSettlement.push(name); continue; }
 
     let settlement = byId.get(SETTLEMENT_OVERRIDES[id]);
     if (!settlement) {

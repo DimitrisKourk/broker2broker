@@ -57,6 +57,17 @@ const MODERN_WORDS = new Map(Object.entries({
     'Ίλιον': 'Ίλιον', 'Βασιλείαι': 'Βασιλειές', 'Ζευγολατείον': 'Ζευγολατιό', 'Χωρίον': 'Χωριό',
     'Χερσονήσιον': 'Χερσόνησος', 'Ανώγειον': 'Ανώγεια', 'Εξαμίλιον': 'Εξαμίλια', 'Σεσκλίον': 'Σέσκλο',
     'Γωνίαι': 'Γωνιές', 'Κυδωνίαι': 'Κυδωνιές',
+    // -άς names whose modern form is -άδα (most -άς names, Λαγκαδάς, Παλαμάς, stay as they are)
+    'Λευκάς': 'Λευκάδα', 'Φιλιππιάς': 'Φιλιππιάδα', 'Σπερχειάς': 'Σπερχειάδα', 'Μανολάς': 'Μανολάδα',
+    'Κοιλάς': 'Κοιλάδα', 'Ολυμπιάς': 'Ολυμπιάδα', 'Δορκάς': 'Δορκάδα', 'Ξυνιάς': 'Ξυνιάδα',
+    'Βασιλειάς': 'Βασιλειάδα', 'Πηνειάς': 'Πηνειάδα', 'Τριάς': 'Τριάδα', 'Λιχάς': 'Λιχάδα',
+    'Σηπιάς': 'Σηπιάδα', 'Στεφανιάς': 'Στεφανιάδα', 'Φλεσιάς': 'Φλεσιάδα',
+    // -ών names whose modern form is -ώνα/-όνα rather than the rule's -ώνας
+    'Σικυών': 'Σικυώνα', 'Αηδών': 'Αηδόνα', 'Τρυγών': 'Τρυγόνα', 'Αλκυών': 'Αλκυόνα', 'Χελιδών': 'Χελιδόνα',
+    'Δρυών': 'Δρυώνα', 'Φυλιαδών': 'Φυλιαδώνα', 'Καλυδών': 'Καλυδώνα',
+    'Σελινούς': 'Σελινούντας', 'Φοινικούς': 'Φοινικούντα',
+    // ELSTAT's name isn't the one in use (or on the map)
+    'Άρτεμη': 'Αρτέμιδα', 'Πάρος': 'Παροικιά',
     // -ιον names whose modern form is -ι but don't end in one of I_SUFFIXES
     ...Object.fromEntries([
         'Περιστέριον', 'Χαλάνδριον', 'Κερατσίνιον', 'Γαλάτσιον', 'Γάζιον', 'Ζεφύριον', 'Κρανίδιον',
@@ -86,8 +97,17 @@ const I_SUFFIXES = ['χώριον', 'νέριον', 'άριον', 'άκιον', 
     'στόλιον', 'ήσιον', 'ήριον', 'ύλλιον', 'ούριον', 'βούνιον', 'τόπιον', 'άδιον', 'ούδιον', 'ίτσιον',
     'κεφάλιον', 'κάμπιον', 'πόδιον', 'δρόμιον'];
 
-function modernWord(w) {
+// words that may come before an -ών name without making it a genitive plural ("Επάνω Καλαμών" is a
+// place called Καλαμώνας, "Μονή Ταξιαρχών" is not)
+const ON_MODIFIERS = new Set(['Άνω', 'Κάτω', 'Επάνω', 'Νέα', 'Νέος', 'Νέον']);
+
+// onName: the word is an -ών name, not a genitive plural (see ON_MODIFIERS)
+function modernWord(w, onName = false) {
     if (MODERN_WORDS.has(w)) return MODERN_WORDS.get(w);
+    if (onName && w.length > 3 && w.endsWith('ών')) return w.slice(0, -1) + 'νας';  // Ελαιών → Ελαιώνας
+    if (/[^ε]ίς$/.test(w) && w !== 'Κιλκίς') return w.slice(0, -1) + 'δα';     // Πατρίς → Πατρίδα
+    if (w.endsWith('ωρ')) return w.slice(0, -2) + 'ορας';                         // Παντοκράτωρ
+    if (w.endsWith('αξ')) return w.slice(0, -1) + 'κας';                          // Βώλαξ → Βώλακας
     if (w.endsWith('πολις') || /[σξψ]ις$/.test(w)) return w.slice(0, -2) + 'η'; // Τρίπολις, Μεταμόρφωσις
     if (w.endsWith('ειον')) return w.slice(0, -1);                              // Ηράκλειον
     if (I_SUFFIXES.some(s => w.endsWith(s))) return w.slice(0, -2);
@@ -100,7 +120,11 @@ function modernWord(w) {
 }
 
 function shortName(level, name) {
-    if (level === 'settlement') return name.split(' ').map(modernWord).join(' ');
+    if (level === 'settlement') {
+        const words = name.split(' ');
+        return words.map((w, i) => modernWord(w,
+            i === words.length - 1 && words.slice(0, i).every(m => ON_MODIFIERS.has(m)))).join(' ');
+    }
     const prefix = ADMIN_PREFIXES[level];
     if (name.startsWith(prefix)) return name.slice(prefix.length);
     return name.replace(/ \(.*\)$/, ''); // "Άγιο Όρος (Αυτοδιοίκητο)"
