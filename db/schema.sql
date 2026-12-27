@@ -133,11 +133,17 @@ CREATE TABLE community_areas (
 
 -- Outlines the search map draws around a hovered place, built from the Hellenic Cadastre's parcels and Microsoft's
 -- building footprints by scripts/outlines. Estimates, never to be shown as legal limits. Only the areas built so far
--- have rows; a place without one just gets no outline. polygons: [polygon][ring][[lon, lat]], like community_areas
+-- have rows; a place without one just gets no outline. polygons: [polygon][ring][[lon, lat]], like community_areas;
+-- overview: the same simplified to 25 m, for the zoomed-out map, which draws every one in its view (hence the box)
 CREATE TABLE settlement_outlines (
     location_id varchar(16) PRIMARY KEY
                     CONSTRAINT settlement_outlines_location_id_fk REFERENCES locations (location_id) ON DELETE CASCADE,
-    polygons    jsonb NOT NULL
+    min_lat     double precision NOT NULL,
+    min_lon     double precision NOT NULL,
+    max_lat     double precision NOT NULL,
+    max_lon     double precision NOT NULL,
+    polygons    jsonb NOT NULL,
+    overview    jsonb NOT NULL
 );
 
 -- The borders of every municipality, regional unit and region, for the same map below zoom 11: ELSTAT's 2021
@@ -157,6 +163,20 @@ CREATE TABLE cadastre_sectors (
     max_lat  double precision NOT NULL,
     max_lon  double precision NOT NULL,
     polygons jsonb NOT NULL
+);
+
+-- the parts of the cadastre's sectors inside each settlement's outline, cut at its edge: what the map draws in a town.
+-- A sector shared by two settlements has a row for each
+CREATE TABLE settlement_sectors (
+    location_id varchar(16) NOT NULL
+                    CONSTRAINT settlement_sectors_location_id_fk REFERENCES locations (location_id) ON DELETE CASCADE,
+    kaek7       varchar(7) NOT NULL,
+    min_lat     double precision NOT NULL,
+    min_lon     double precision NOT NULL,
+    max_lat     double precision NOT NULL,
+    max_lon     double precision NOT NULL,
+    polygons    jsonb NOT NULL,
+    PRIMARY KEY (location_id, kaek7)
 );
 
 -- ---------------------------------------------------------------- users & roles

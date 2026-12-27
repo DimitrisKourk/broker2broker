@@ -38,6 +38,13 @@ export default function locationRouter(data) {
         }
     );
 
+    //the lines under the circles, a whole level at once
+    router.get("/outlines",isActiveMember,async (req, res) => {
+        res.locals.database = data.db;
+        await locationController.listOutlines(req, res);
+        }
+    );
+
     router.get("/sector",isActiveMember,async (req, res) => {
         res.locals.database = data.db;
         await locationController.getSectorAt(req, res);

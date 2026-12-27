@@ -9,6 +9,8 @@ import { valueLabel } from "../../utils/valueLabels";
 import { formatArea } from "../../utils/area";
 import { hasBedrooms } from "../../utils/propertyTypes";
 import { useOutlines } from "./useOutlines";
+import { useLevelLines } from "./useLevelLines";
+import { clippedView, contains, paddedBox } from "./mapBox";
 import "./SearchMap.css";
 
 //The search on a map: a circle per area with how many listings match there, the area level following the zoom
@@ -27,27 +29,8 @@ const LEVELS=BANDS.map(([name])=>name);
 const levelBelow=(level)=>LEVELS[LEVELS.indexOf(level)+1];
 //the closest a click on a settlement lands
 const POINTS_ZOOM=14;
-//the points request asks for twice the view each way, so small moves need no new one, but no wider than the server
-//takes (just under SEARCH_BBOX_MAX_* in property.service.js, so rounding can't pass it) or outside its limits
+//as wide as one points request may be: just under SEARCH_BBOX_MAX_* in property.service.js, so rounding can't pass it
 const MAX_SPAN=[1.59,0.99];
-const LIMITS=[17,33,32,43];
-
-//the view, or its middle where a big municipality's view is wider than one request may be
-const clippedView=([west,south,east,north])=>{
-    const halfWidth=Math.min(east-west,MAX_SPAN[0])/2, halfHeight=Math.min(north-south,MAX_SPAN[1])/2;
-    const lon=(west+east)/2, lat=(south+north)/2;
-    return [lon-halfWidth,lat-halfHeight,lon+halfWidth,lat+halfHeight];
-}
-const paddedBox=([west,south,east,north])=>{
-    const width=east-west, height=north-south;
-    const halfWidth=Math.min(width,MAX_SPAN[0]/2), halfHeight=Math.min(height,MAX_SPAN[1]/2);
-    const lon=(west+east)/2, lat=(south+north)/2;
-    const round=(value)=>Number(value.toFixed(5));
-    return [Math.max(lon-halfWidth,LIMITS[0]),Math.max(lat-halfHeight,LIMITS[1]),
-            Math.min(lon+halfWidth,LIMITS[2]),Math.min(lat+halfHeight,LIMITS[3])].map(round);
-}
-const contains=(outer,[west,south,east,north])=>
-    outer[0]<=west && outer[1]<=south && outer[2]>=east && outer[3]>=north;
 
 //the box around a set of boxes
 const union=(boxes)=>boxes.reduce((all,box)=>all
@@ -220,9 +203,9 @@ function SearchMap({query}) {
     //from the settlement level down, the settlements and points around the view, unless the last answer already covers it
     useEffect(()=>{
         if(!view || !needsPoints) return;
-        const seen=clippedView(view.bounds);
+        const seen=clippedView(view.bounds,MAX_SPAN);
         if(pointsData && pointsData.query===query && contains(pointsData.box,seen)) return;
-        const box=paddedBox(seen);
+        const box=paddedBox(seen,MAX_SPAN);
         const requestId=++latestPoints.current;
         apiFetch(`/api/property/search/points?${query}${query ? "&" : ""}bbox=${box.join(",")}`)
             .then(res=>{
@@ -314,6 +297,7 @@ function SearchMap({query}) {
     const pickedOutline=picked?.levels.includes(shownLevel) ? picked : NO_OUTLINE;
     const shownOutline=hoveredOutline.paths.length ? hoveredOutline : pickedOutline;
     const outline=useOutlines(shownOutline.paths);
+    const lines=useLevelLines(level,view,areas);
     const pick=(marker,levels)=>setPicked({...outlineOf(marker),levels});
     const leave=(id)=>setHovered(current=>current===id ? null : current);
     const hoverProps=(id)=>({onMouseEnter:()=>setHovered(id),onMouseLeave:()=>leave(id),
@@ -436,7 +420,7 @@ function SearchMap({query}) {
             <LazyMapView className="search-map-view" center={GREECE_CENTER} zoom={6} cooperative={false}
                 label={t('map.search.title')} markers={markers} renderMarker={renderMarker}
                 onViewChange={setView} fit={fit}
-                outline={outline} outlineKind={shownOutline.kind} outlineMuted={shownOutline.muted}/>
+                outline={outline} outlineKind={shownOutline.kind} outlineMuted={shownOutline.muted} lines={lines}/>
 
             {(areasFailed || !areas || (pointsReady && pointsData.truncated && shownLevel===level)) &&
                 <div className="search-map-status" role="status">

@@ -63,7 +63,7 @@ batches are skipped when it's run again, so an interrupted region carries on whe
 | 3 | decides which plots are built-up and draws a raw outline around them |
 | 4 | extends areas to the street centre lines, straightens the borders, exports GeoJSON |
 | 5 | cuts outlines at community borders and ties each piece to a settlement |
-| 6 | writes the CSVs for the `settlement_outlines` and `cadastre_sectors` tables |
+| 6 | cuts the sectors at the outlines and writes the CSVs for the `settlement_outlines`, `cadastre_sectors` and `settlement_sectors` tables |
 
 The thresholds are named at the top of each script, with what they do. They were tuned against satellite images of
 Lamia; look at the result on a real map before trusting them somewhere new.
@@ -99,6 +99,11 @@ Sectors aren't neighbourhoods: grouping them around our neighbourhood points was
 map shows each sector as the cadastre has it.
 
 ## On the search map
+
+Thin lines always show the level below the circles (`GET /api/location/outlines?level=&bbox=`): regional units under
+the regions, municipalities under the regional units, settlement outlines (simplified to 25 m) under the
+municipalities, and under the settlements and listings the sectors, cut at the settlement's outline
+(`settlement_sectors`). They're grey outside the broker's plan.
 
 Hovering, focusing or tapping a circle draws its area's border below zoom 11 (grey for an area outside the broker's
 plan), its settlement's outline from zoom 11, and from zoom 14 the sector its

@@ -73,6 +73,30 @@ const drawOutline=(map,{polygons,kind,muted})=>{
     }
 }
 
+//the lines of a whole level, under the outline: thin and unfilled, so they stay in the background. Each kind has its own
+//source, hidden when it's not the one shown, which also takes its credit off the map
+const drawLines=(map,lines)=>{
+    for(const [name,{id,credit}] of Object.entries(OUTLINE_SOURCES)){
+        const source=map.getSource(`${id}-lines`);
+        const shown=lines?.kind===name && lines.shapes.length>0;
+        if(source) map.setLayoutProperty(`${id}-lines`,"visibility",shown ? "visible" : "none");
+        if(!shown) continue;
+        const data={type:"FeatureCollection",features:lines.shapes.map(({polygons,muted})=>
+            ({type:"Feature",geometry:{type:"MultiPolygon",coordinates:polygons},properties:{muted}}))};
+        if(source){
+            source.setData(data);
+            continue;
+        }
+        const layers=map.getStyle().layers;
+        const above=layers.find(layer=>Object.values(OUTLINE_SOURCES).some(outline=>layer.id===`${outline.id}-fill`))
+            ?? layers.find(layer=>layer.type==="symbol");
+        map.addSource(`${id}-lines`,{type:"geojson",data,attribution:credit});
+        map.addLayer({id:`${id}-lines`,type:"line",source:`${id}-lines`,layout:{"line-join":"round"},
+            paint:{"line-color":["case",["get","muted"],token("--color-text-muted"),token("--color-accent")],
+                   "line-width":1,"line-opacity":["case",["get","muted"],0.35,0.5]}},above?.id);
+    }
+}
+
 const samePoint=(a,b)=>a && b && a.lat===b.lat && a.lon===b.lon;
 
 //the visible box as [west,south,east,north] and the zoom, for onViewChange
@@ -87,6 +111,8 @@ const viewOf=(map)=>{
 //approxArea: {lat,lon,radius} in metres, drawn as a soft circle. label: the map's accessible name.
 //outline: a place's shape as [polygon][ring][[lon,lat]], or null; pass the same array until it changes.
 //outlineKind: whose data it is, "cadastre" or "area" (see OUTLINE_SOURCES); outlineMuted: grey, for a locked place.
+//lines: {kind, shapes:[{polygons, muted}]} or null, many places' borders drawn thin under the outline, with the kinds
+//and grey of outline; pass the same object until it changes.
 //markers: [{id,lat,lon,zIndex}], each drawn by renderMarker(marker) as ordinary React content (a button, so it can be
 //focused and named) pinned to its point; the map only places them. onViewChange({bounds,zoom,fitted}): after the map
 //settles, bounds as [west,south,east,north], fitted the last fit with the zoom it led to, or null.
@@ -94,7 +120,7 @@ const viewOf=(map)=>{
 //cooperative: false lets the wheel and one finger move a map that is the page's main content, rather than one inside a
 //scrolling form
 export default function MapView({center, zoom, pin=null, pinDefault=false, onPinChange, approxArea=null, outline=null,
-                                 outlineKind="cadastre", outlineMuted=false, label, className,
+                                 outlineKind="cadastre", outlineMuted=false, lines=null, label, className,
                                  markers=null, renderMarker, onViewChange, fit=null, cooperative=true}) {
     const { t, i18n } = useTranslation();
     const lang=i18n.resolvedLanguage==="en" ? "en" : "el";
@@ -111,6 +137,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     const fittedRef=useRef(null);
     const areaRef=useRef(approxArea);
     const outlineRef=useRef({polygons:outline,kind:outlineKind,muted:outlineMuted});
+    const linesRef=useRef(lines);
     //whether the style takes new sources; map.isStyleLoaded() is also false whenever tiles are still coming
     const styleReady=useRef(false);
     const langRef=useRef(lang);
@@ -124,6 +151,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         onViewChangeRef.current=onViewChange;
         areaRef.current=approxArea;
         outlineRef.current={polygons:outline,kind:outlineKind,muted:outlineMuted};
+        linesRef.current=lines;
     });
 
     //created once; the effects below keep it in step with the props
@@ -158,6 +186,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
             styleReady.current=true;
             drawArea(map,areaRef.current);
             drawOutline(map,outlineRef.current);
+            drawLines(map,linesRef.current);
         });
         //moves before the first load (the opening fit) aren't reported; map.loaded() can't tell that apart, as it is
         //false whenever tiles are still coming, which is most moveends after a zoom
@@ -246,6 +275,10 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         //before the style is in, its style.load draws whatever outline is current by then
         if(mapRef.current && styleReady.current) drawOutline(mapRef.current,{polygons:outline,kind:outlineKind,muted:outlineMuted});
     },[outline,outlineKind,outlineMuted]);
+
+    useEffect(()=>{
+        if(mapRef.current && styleReady.current) drawLines(mapRef.current,lines);
+    },[lines]);
 
     //the markers: placed on the map once their elements exist, moved, and taken off when they leave the list
     useEffect(()=>{
