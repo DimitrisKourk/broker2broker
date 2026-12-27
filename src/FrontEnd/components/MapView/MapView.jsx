@@ -88,10 +88,11 @@ const viewOf=(map)=>{
 //outline: a place's shape as [polygon][ring][[lon,lat]], or null; pass the same array until it changes.
 //outlineKind: whose data it is, "cadastre" or "area" (see OUTLINE_SOURCES); outlineMuted: grey, for a locked place.
 //markers: [{id,lat,lon,zIndex}], each drawn by renderMarker(marker) as ordinary React content (a button, so it can be
-//focused and named) pinned to its point; the map only places them. onViewChange({bounds,zoom}): after the map
-//settles, bounds as [west,south,east,north]. fit: {bounds,minZoom,maxZoom,key}: the map moves to show the box,
-//between those zooms, whenever key changes. cooperative: false lets the wheel and one finger move a map that is the
-//page's main content, rather than one inside a scrolling form
+//focused and named) pinned to its point; the map only places them. onViewChange({bounds,zoom,fitted}): after the map
+//settles, bounds as [west,south,east,north], fitted the last fit with the zoom it led to, or null.
+//fit: {bounds,maxZoom,key}: the map moves to show the whole box, no closer than maxZoom, whenever key changes.
+//cooperative: false lets the wheel and one finger move a map that is the page's main content, rather than one inside a
+//scrolling form
 export default function MapView({center, zoom, pin=null, pinDefault=false, onPinChange, approxArea=null, outline=null,
                                  outlineKind="cadastre", outlineMuted=false, label, className,
                                  markers=null, renderMarker, onViewChange, fit=null, cooperative=true}) {
@@ -106,6 +107,8 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     const onViewChangeRef=useRef(onViewChange);
     //marker id → {element, marker}: the element is made on first render (the portal needs it), the map marker after
     const markerItems=useRef(new Map());
+    //the last fit and the zoom it led to, reported with each view
+    const fittedRef=useRef(null);
     const areaRef=useRef(approxArea);
     const outlineRef=useRef({polygons:outline,kind:outlineKind,muted:outlineMuted});
     //whether the style takes new sources; map.isStyleLoaded() is also false whenever tiles are still coming
@@ -162,9 +165,9 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         map.once("load",()=>{
             ready=true;
             setDrawn(true);
-            onViewChangeRef.current?.(viewOf(map));
+            onViewChangeRef.current?.({...viewOf(map),fitted:fittedRef.current});
         });
-        map.on("moveend",()=>{ if(ready) onViewChangeRef.current?.(viewOf(map)); });
+        map.on("moveend",()=>{ if(ready) onViewChangeRef.current?.({...viewOf(map),fitted:fittedRef.current}); });
         map.on("click",(event)=>{
             if(!onPinChangeRef.current) return;
             const point={lat:event.lngLat.lat,lon:event.lngLat.lng};
@@ -270,7 +273,9 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         const [west,south,east,north]=fit.bounds;
         const camera=map.cameraForBounds([[west,south],[east,north]],{padding:48,maxZoom:fit.maxZoom ?? 18});
         if(!camera) return;
-        map.flyTo({center:camera.center,zoom:Math.max(camera.zoom,fit.minZoom ?? 0),duration:800});
+        const zoom=Math.max(camera.zoom,map.getMinZoom());
+        fittedRef.current={...fit,zoom};
+        map.flyTo({center:camera.center,zoom,duration:800});
     },[fit?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
     //an element per marker for the portals below, made while rendering so the content can go in on the first pass

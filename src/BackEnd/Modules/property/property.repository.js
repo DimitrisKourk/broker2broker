@@ -454,7 +454,8 @@ const countLockedSearchAreas= async (database,filters,viewer)=>{
     return rows;
 }
 
-//the map's view once zoomed in, for the listings in a box: per settlement (its point, a count), and per search
+//the map's view once zoomed in, for the listings in a box: per settlement (its point, a count, and bounds: the box
+//[west,south,east,north] around its listings' search points, for the map to fit), and per search
 //point (properties.search_lat/search_lon, where the map draws listings). A search point is the pin only when the
 //broker shows it ('exact'), else the neighbourhood's or the settlement's point, so this never gives a hidden or
 //approximate pin away. Area points are named after their place, so the map can say where the listings are; up to
@@ -468,7 +469,9 @@ const searchPoints= async (database,filters,viewer,bbox,limit)=>{
     const [minLon,minLat,maxLon,maxLat]=bbox.map(param);
     const limitParam=param(limit+1);
 
-    const settlementsSql = `SELECT l.location_id AS id,l.short_name AS name,l.lat::float8 AS lat,l.lon::float8 AS lon,count(*)::int AS count
+    const settlementsSql = `SELECT l.location_id AS id,l.short_name AS name,l.lat::float8 AS lat,l.lon::float8 AS lon,count(*)::int AS count,
+                        ARRAY[coalesce(min(p.search_lon),l.lon),coalesce(min(p.search_lat),l.lat),
+                              coalesce(max(p.search_lon),l.lon),coalesce(max(p.search_lat),l.lat)]::float8[] AS bounds
                  FROM properties p
                  JOIN locations l ON l.location_id = p.location_id
                  WHERE ${conditions.join("\n                   AND ")}

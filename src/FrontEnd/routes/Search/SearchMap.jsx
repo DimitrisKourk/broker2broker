@@ -14,7 +14,8 @@ import "./SearchMap.css";
 //The search on a map: a circle per area with how many listings match there, the area level following the zoom
 //(regions → regional units → municipalities → settlements → the listings' own points). Areas outside the viewer's
 //plan are grey with a lock; a region's carries what an upgrade would add there. The counts come once per filter
-//change (/search/areas); from zoom 11 the settlements and points come for the box around the view (/search/points)
+//change (/search/areas); from the settlement level down the settlements and points come for
+//the box around the view (/search/points)
 
 //the whole country, for a plan that covers it (and the first frame, before the areas arrive)
 const GREECE=[19.3,34.8,29.7,41.8];
@@ -22,15 +23,23 @@ const GREECE_CENTER={lat:38.3,lon:24.5};
 //each level's circles show below its zoom limit
 const BANDS=[["region",7],["regional_unit",9],["municipality",11],["settlement",14],["point",Infinity]];
 const levelAt=(zoom)=>BANDS.find(([,limit])=>zoom<limit)[0];
-const POINTS_FROM_ZOOM=11;
+const LEVELS=BANDS.map(([name])=>name);
+const levelBelow=(level)=>LEVELS[LEVELS.indexOf(level)+1];
+//the closest a click on a settlement lands
+const POINTS_ZOOM=14;
 //the points request asks for twice the view each way, so small moves need no new one, but no wider than the server
-//takes (SEARCH_BBOX_MAX_* in property.service.js) or outside its limits
-const MAX_SPAN=[1.6,1.0];
+//takes (just under SEARCH_BBOX_MAX_* in property.service.js, so rounding can't pass it) or outside its limits
+const MAX_SPAN=[1.59,0.99];
 const LIMITS=[17,33,32,43];
 
+//the view, or its middle where a big municipality's view is wider than one request may be
+const clippedView=([west,south,east,north])=>{
+    const halfWidth=Math.min(east-west,MAX_SPAN[0])/2, halfHeight=Math.min(north-south,MAX_SPAN[1])/2;
+    const lon=(west+east)/2, lat=(south+north)/2;
+    return [lon-halfWidth,lat-halfHeight,lon+halfWidth,lat+halfHeight];
+}
 const paddedBox=([west,south,east,north])=>{
     const width=east-west, height=north-south;
-    if(width>MAX_SPAN[0] || height>MAX_SPAN[1]) return null;
     const halfWidth=Math.min(width,MAX_SPAN[0]/2), halfHeight=Math.min(height,MAX_SPAN[1]/2);
     const lon=(west+east)/2, lat=(south+north)/2;
     const round=(value)=>Number(value.toFixed(5));
@@ -89,7 +98,6 @@ const mergedItem=(kind,items)=>{
     const [first]=items;
     const count=items.reduce((sum,item)=>sum+item.count,0);
     if(kind==="point") return {count,exact:false,members:items};
-    if(kind==="settlement") return {...first,count,members:items,bounds:union(items.map(item=>[item.lon,item.lat,item.lon,item.lat]))};
     const bounds=items.map(item=>item.bounds).filter(Boolean);
     return {...first,count,members:items,bounds:bounds.length ? union(bounds) : null,
         lockedCount:items.reduce((sum,item)=>sum+(item.lockedCount ?? 0),0)};
@@ -202,12 +210,19 @@ function SearchMap({query}) {
         return ()=>{ current=false; };
     },[query,retry]);
 
-    //from zoom 11, the settlements and points around the view, unless the last answer already covers it
+    //the level follows the zoom, except that a clicked circle's next level holds from the zoom its fit led to, however
+    //far out that is; zooming out from there lets go of it
+    const zoomLevel=view ? levelAt(view.zoom) : "region";
+    const heldLevel=view?.fitted?.level && view.zoom>=view.fitted.zoom-0.05 ? view.fitted.level : "region";
+    const level=LEVELS[Math.max(LEVELS.indexOf(zoomLevel),LEVELS.indexOf(heldLevel))];
+    const needsPoints=level==="settlement" || level==="point";
+
+    //from the settlement level down, the settlements and points around the view, unless the last answer already covers it
     useEffect(()=>{
-        if(!view || view.zoom<POINTS_FROM_ZOOM) return;
-        if(pointsData && pointsData.query===query && contains(pointsData.box,view.bounds)) return;
-        const box=paddedBox(view.bounds);
-        if(!box) return;
+        if(!view || !needsPoints) return;
+        const seen=clippedView(view.bounds);
+        if(pointsData && pointsData.query===query && contains(pointsData.box,seen)) return;
+        const box=paddedBox(seen);
         const requestId=++latestPoints.current;
         apiFetch(`/api/property/search/points?${query}${query ? "&" : ""}bbox=${box.join(",")}`)
             .then(res=>{
@@ -220,7 +235,7 @@ function SearchMap({query}) {
             });
         //pointsData is what this effect sets; reading it here only decides whether to ask again
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    },[view,query]);
+    },[view,query,needsPoints]);
 
     useEffect(()=>{
         if(selected) panelRef.current?.focus();
@@ -262,10 +277,9 @@ function SearchMap({query}) {
         setSelected(panel);
     }
 
-    const level=view ? levelAt(view.zoom) : "region";
     const pointsReady=pointsData && pointsData.query===query;
     //zoomed in before the settlements and points have come: the municipalities stay up meanwhile
-    const shownLevel=(level==="settlement" || level==="point") && !pointsReady ? "municipality" : level;
+    const shownLevel=needsPoints && !pointsReady ? "municipality" : level;
 
     const zoom=view?.zoom ?? 6;
     //weight: which circle leads when they merge (and names first); locked ones by what an upgrade would add
@@ -305,34 +319,20 @@ function SearchMap({query}) {
     const hoverProps=(id)=>({onMouseEnter:()=>setHovered(id),onMouseLeave:()=>leave(id),
         onFocus:()=>setHovered(id),onBlur:()=>leave(id)});
 
-    //a click on an area or settlement zooms to the next level's band, fitted to its box
+    //a click on an area or settlement goes one level down, with the whole of it in view: no closer than the next
+    //level's band, but as far out as it takes (that level then shows all the same, see heldLevel)
     const zoomInto=(bounds,fromLevel)=>{
-        const index=BANDS.findIndex(([name])=>name===fromLevel);
-        const minZoom=BANDS[index][1];
-        const maxZoom=BANDS[index+1][1]===Infinity ? 15 : BANDS[index+1][1]-0.01;
-        setFit({bounds,minZoom,maxZoom,key:`${fromLevel}:${bounds.join(",")}:${Date.now()}`});
+        const nextLevel=levelBelow(fromLevel);
+        const limit=BANDS.find(([name])=>name===nextLevel)[1];
+        const maxZoom=limit===Infinity ? POINTS_ZOOM : limit-0.01;
+        setFit({bounds,maxZoom,level:nextLevel,key:`${fromLevel}:${bounds.join(",")}:${Date.now()}`});
     }
 
-    //a click on an area goes past any level where it would show a single circle (a regional unit with one
-    //municipality, or one with listings): straight to the first level that splits it, fitted to that child's box
-    const shownChildren=(area)=>areas.filter(child=>child.parentId===area.id && child.point && (child.locked || child.count>0));
-    const splitArea=(area)=>{
-        //merged circles: to the box around them all
-        if(area.members) return area;
-        let target=area;
-        for(;;){
-            const children=shownChildren(target);
-            if(children.length!==1 || children[0].locked || !children[0].bounds) break;
-            target=children[0];
-        }
-        return target;
-    }
     //its border stays up from its own level to the one the click leads to
     const openArea=(marker)=>{
-        const target=splitArea(marker.item);
-        const levels=BANDS.map(([name])=>name);
-        pick(marker,levels.slice(levels.indexOf(marker.item.level),levels.indexOf(target.level)+2));
-        zoomInto(target.bounds,target.level);
+        const {item}=marker;
+        pick(marker,[item.level,levelBelow(item.level)]);
+        zoomInto(item.bounds,item.level);
     }
 
     const nameClass=(id)=>named.has(id) ? ` named name-${named.get(id)}` : "";
@@ -366,7 +366,7 @@ function SearchMap({query}) {
                 <button type="button" className={`search-map-circle${nameClass(marker.id)}`}
                     style={{"--size":`${circleSize(item.count)}px`}} data-id={marker.id} data-weight={item.count}
                     aria-label={t('map.search.areaLabel',{name:allNames(item),count:item.count})} {...hoverProps(marker.id)}
-                    onClick={()=>{ pick(marker,["settlement","point"]); zoomInto(item.bounds ?? [item.lon,item.lat,item.lon,item.lat],"settlement"); }}>
+                    onClick={()=>{ pick(marker,["settlement","point"]); zoomInto(item.bounds,"settlement"); }}>
                     <span className="search-map-count">{item.count}</span>
                     <span className="search-map-name" aria-hidden="true">{shownName(item)}</span>
                 </button>
