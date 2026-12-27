@@ -9,8 +9,11 @@ a circle first.
 |---|---|
 | Regions | Regional units (ELSTAT) |
 | Regional units | Municipalities (ELSTAT) |
-| Municipalities | City outlines |
+| Municipalities | Municipalities (ELSTAT), plus the city outlines of the one in focus |
 | Settlements, listings | KAEK sectors, trimmed at the city outline |
+
+City outlines come only for the municipality that's hovered, focused or clicked: all of them at once was too cluttered,
+and more than needed to be fetched.
 
 ## Approaches
 
@@ -24,8 +27,8 @@ a circle first.
 - Thin lines, no fill, under the place names, the circles and the hover highlight, which stays. Grey outside the plan.
 - Trimmed once, by `6_export.py`, into `settlement_sectors`; `settlement_outlines` gains its box and a simplified
   `overview` shape for the municipality level.
-- `GET /api/location/outlines?level=`: `regional_unit` and `municipality` come whole, once; `settlement` and `sector`
-  need a `bbox`, the padded view.
+- `GET /api/location/outlines?level=`: `regional_unit` and `municipality` come whole, once; `sector` needs a
+  `bbox`, the padded view. `GET /api/location/:municipalityId/settlement-outlines`: one municipality's city outlines.
 - ELSTAT's or the cadastre's credit shows while its lines do.
 
 ## Limits

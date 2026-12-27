@@ -101,9 +101,10 @@ map shows each sector as the cadastre has it.
 ## On the search map
 
 Thin lines always show the level below the circles (`GET /api/location/outlines?level=&bbox=`): regional units under
-the regions, municipalities under the regional units, settlement outlines (simplified to 25 m) under the
-municipalities, and under the settlements and listings the sectors, cut at the settlement's outline
-(`settlement_sectors`). They're grey outside the broker's plan.
+the regions, municipalities under the regional units, and under the settlements and listings the sectors, cut at the
+settlement's outline (`settlement_sectors`). The municipalities keep their own borders, and the one whose circle is
+hovered, focused or tapped also shows its settlement outlines, simplified to 25 m
+(`GET /api/location/:locationId/settlement-outlines`). Lines are grey outside the broker's plan.
 
 Hovering, focusing or tapping a circle draws its area's border below zoom 11 (grey for an area outside the broker's
 plan), its settlement's outline from zoom 11, and from zoom 14 the sector its

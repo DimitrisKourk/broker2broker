@@ -10,6 +10,7 @@ const RESULT_LIMIT=10;
 const AREA_SLOTS=3;     //of RESULT_LIMIT, at most this many municipalities/regional units (scope=search)
 const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
 const AREA_ID=/^OTA-(MUN|RU|REG)-\d{5}$/;
+const MUNICIPALITY_ID=/^OTA-MUN-\d{5}$/;
 //metres: how far a pin may be from a neighbourhood's point for placeAt to suggest it
 const NEIGHBOURHOOD_RADIUS=1000;
 
@@ -139,6 +140,16 @@ const getOutline= async (payload)=>{
     return {success:true,outline:polygons && {id:locationId,polygons:polygons}};
 }
 
+//all of a municipality's settlement outlines as one, {id (the municipality's), polygons}, or null where none have been built
+const getSettlementOutlines= async (payload)=>{
+    const {database,locationId}=payload;
+    if(typeof locationId !== "string" || !MUNICIPALITY_ID.test(locationId)){
+        throw new ValidationError("Invalid location", {locationId:"A municipality id (OTA-MUN-…) is required"});
+    }
+    const settlements= await locationRepository.listSettlementOutlines(database,locationId);
+    return {success:true,outline:settlements.length ? {id:locationId,polygons:settlements.flatMap(row=>row.polygons)} : null};
+}
+
 //the cadastre sector a point is in: {id (its 7-character KAEK), polygons}, or null where none has been built. The map
 //only asks for a neighbourhood's public point: a sector found from a listing's hidden pin would give the pin away
 const getSectorAt= async (payload)=>{
@@ -159,8 +170,8 @@ const cachedAreaOutlines= (database,level)=>{
     return areaOutlines.get(level);
 }
 
-//the widest box each level is given for, in degrees of longitude and latitude: the view the map shows it at, padded
-const OUTLINE_BOX_MAX={settlement:[4,3],sector:[1.6,1]};
+//the widest box sectors are given for, in degrees of longitude and latitude: the view the map shows them at, padded
+const SECTOR_BOX_MAX=[1.6,1];
 const OUTLINE_BOX_LIMITS=[17,33,32,43];
 
 const parseOutlineBox= (value,[maxWidth,maxHeight])=>{
@@ -176,18 +187,13 @@ const parseOutlineBox= (value,[maxWidth,maxHeight])=>{
 }
 
 //the lines the search map draws for a whole level, {outlines:[{id, area_id, polygons}]}: every regional unit's or
-//municipality's border, or the settlement outlines or sectors (cut at those outlines) in a bbox. Where none have been
-//built, the list is empty
+//municipality's border, or the sectors (cut at the settlement outlines) in a bbox. Where none have been built, the list
+//is empty
 const listOutlines= async (payload)=>{
     const {database,level,bbox}=payload;
     if(level==="regional_unit" || level==="municipality") return {success:true,outlines:await cachedAreaOutlines(database,level)};
-    if(level!=="settlement" && level!=="sector"){
-        throw new ValidationError("Invalid level",{level:"One of: regional_unit, municipality, settlement, sector"});
-    }
-    const box=parseOutlineBox(bbox,OUTLINE_BOX_MAX[level]);
-    const outlines= level==="settlement"
-        ? await locationRepository.settlementOutlinesIn(database,box)
-        : await locationRepository.settlementSectorsIn(database,box);
+    if(level!=="sector") throw new ValidationError("Invalid level",{level:"One of: regional_unit, municipality, sector"});
+    const outlines= await locationRepository.settlementSectorsIn(database,parseOutlineBox(bbox,SECTOR_BOX_MAX));
     return {success:true,outlines:outlines};
 }
 
@@ -201,4 +207,4 @@ const listRegions= async (payload)=>{
     return {success:true,regions:regions};
 }
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getOutline,listOutlines,getSectorAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getOutline,getSettlementOutlines,listOutlines,getSectorAt}

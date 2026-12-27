@@ -55,6 +55,23 @@ const getOutline= async (req,res)=>{
     }
 };
 
+const getSettlementOutlines= async (req,res)=>{
+    try{
+        let payload={ database : res.locals.database,
+            locationId : req.params.locationId
+        };
+        let result = await locationService.getSettlementOutlines(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        res.status(500).json({success:false,message:"Error finding the settlement outlines"});
+        console.log(e)
+    }
+};
+
 const compress=promisify(gzip);
 
 //up to a few MB of coordinates, so it goes out compressed, and the browser may keep it for an hour
@@ -120,4 +137,4 @@ const listRegions= async (req,res)=>{
     }
 };
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,getOutline,listOutlines,getSectorAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,getOutline,getSettlementOutlines,listOutlines,getSectorAt}

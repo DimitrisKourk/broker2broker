@@ -38,6 +38,12 @@ export default function locationRouter(data) {
         }
     );
 
+    //a municipality's settlements, drawn while its circle is hovered
+    router.get("/:locationId/settlement-outlines",isActiveMember,async (req, res) => {
+        res.locals.database = data.db;
+        await locationController.getSettlementOutlines(req, res);
+        }
+    );
     //the lines under the circles, a whole level at once
     router.get("/outlines",isActiveMember,async (req, res) => {
         res.locals.database = data.db;

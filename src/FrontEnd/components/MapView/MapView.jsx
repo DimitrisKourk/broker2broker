@@ -73,24 +73,29 @@ const drawOutline=(map,{polygons,kind,muted})=>{
     }
 }
 
+//source → the shapes it holds, so lines that haven't changed aren't sent again when the other kind's have
+const drawnShapes=new WeakMap();
 //the lines of a whole level, under the outline: thin and unfilled, so they stay in the background. Each kind has its own
 //source, hidden when it's not the one shown, which also takes its credit off the map
 const drawLines=(map,lines)=>{
     for(const [name,{id,credit}] of Object.entries(OUTLINE_SOURCES)){
         const source=map.getSource(`${id}-lines`);
-        const shown=lines?.kind===name && lines.shapes.length>0;
+        const shapes=lines?.find(line=>line.kind===name)?.shapes;
+        const shown=shapes?.length>0;
         if(source) map.setLayoutProperty(`${id}-lines`,"visibility",shown ? "visible" : "none");
-        if(!shown) continue;
-        const data={type:"FeatureCollection",features:lines.shapes.map(({polygons,muted})=>
+        if(!shown || (source && drawnShapes.get(source)===shapes)) continue;
+        const data={type:"FeatureCollection",features:shapes.map(({polygons,muted})=>
             ({type:"Feature",geometry:{type:"MultiPolygon",coordinates:polygons},properties:{muted}}))};
         if(source){
             source.setData(data);
+            drawnShapes.set(source,shapes);
             continue;
         }
         const layers=map.getStyle().layers;
         const above=layers.find(layer=>Object.values(OUTLINE_SOURCES).some(outline=>layer.id===`${outline.id}-fill`))
             ?? layers.find(layer=>layer.type==="symbol");
         map.addSource(`${id}-lines`,{type:"geojson",data,attribution:credit});
+        drawnShapes.set(map.getSource(`${id}-lines`),shapes);
         map.addLayer({id:`${id}-lines`,type:"line",source:`${id}-lines`,layout:{"line-join":"round"},
             paint:{"line-color":["case",["get","muted"],token("--color-text-muted"),token("--color-accent")],
                    "line-width":1,"line-opacity":["case",["get","muted"],0.35,0.5]}},above?.id);
@@ -111,7 +116,7 @@ const viewOf=(map)=>{
 //approxArea: {lat,lon,radius} in metres, drawn as a soft circle. label: the map's accessible name.
 //outline: a place's shape as [polygon][ring][[lon,lat]], or null; pass the same array until it changes.
 //outlineKind: whose data it is, "cadastre" or "area" (see OUTLINE_SOURCES); outlineMuted: grey, for a locked place.
-//lines: {kind, shapes:[{polygons, muted}]} or null, many places' borders drawn thin under the outline, with the kinds
+//lines: [{kind, shapes:[{polygons, muted}]}] or null, at most one of each kind: many places' borders drawn thin under the outline, with the kinds
 //and grey of outline; pass the same object until it changes.
 //markers: [{id,lat,lon,zIndex}], each drawn by renderMarker(marker) as ordinary React content (a button, so it can be
 //focused and named) pinned to its point; the map only places them. onViewChange({bounds,zoom,fitted}): after the map

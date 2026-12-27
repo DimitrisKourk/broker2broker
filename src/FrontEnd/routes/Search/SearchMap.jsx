@@ -130,9 +130,13 @@ const outlinePaths=({kind,item})=>{
         ? `/api/location/sector?lat=${part.lat}&lon=${part.lon}`
         : `/api/location/${part.place_id}/outline`);
 }
+//the settlement outlines inside a municipality's circle, as API paths
+const settlementPaths=({kind,item})=>kind==="area" && item.level==="municipality"
+    ? (item.members ?? [item]).map(part=>`/api/location/${part.id}/settlement-outlines`) : [];
 //a circle's outline as the map draws it: its paths, whose data it is, and grey for an area outside the plan
-const outlineOf=(marker)=>({paths:outlinePaths(marker),kind:marker.kind==="area" ? "area" : "cadastre",muted:Boolean(marker.locked)});
-const NO_OUTLINE={paths:[],kind:"cadastre",muted:false};
+const outlineOf=(marker)=>({paths:outlinePaths(marker),kind:marker.kind==="area" ? "area" : "cadastre",muted:Boolean(marker.locked),
+    settlementPaths:settlementPaths(marker)});
+const NO_OUTLINE={paths:[],settlementPaths:[],kind:"cadastre",muted:false};
 
 function LockIcon() {
     return (
@@ -297,7 +301,11 @@ function SearchMap({query}) {
     const pickedOutline=picked?.levels.includes(shownLevel) ? picked : NO_OUTLINE;
     const shownOutline=hoveredOutline.paths.length ? hoveredOutline : pickedOutline;
     const outline=useOutlines(shownOutline.paths);
-    const lines=useLevelLines(level,view,areas);
+    //the settlements of the municipality in focus only, while the municipalities' circles show
+    const settlements=useOutlines(level==="municipality" ? shownOutline.settlementPaths : []);
+    const levelLines=useLevelLines(level,view,areas);
+    const lines=useMemo(()=>[levelLines,settlements && {kind:"cadastre",shapes:[{polygons:settlements,muted:shownOutline.muted}]}]
+        .filter(Boolean),[levelLines,settlements,shownOutline.muted]);
     const pick=(marker,levels)=>setPicked({...outlineOf(marker),levels});
     const leave=(id)=>setHovered(current=>current===id ? null : current);
     const hoverProps=(id)=>({onMouseEnter:()=>setHovered(id),onMouseLeave:()=>leave(id),
