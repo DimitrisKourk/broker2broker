@@ -1,41 +1,62 @@
 # Handoff: map outlines from the cadastre
 
-State on 24 December 2026, for whoever picks this up next. How the pipeline works, how to run it and its limits are in
+State on 27 December 2026, for whoever picks this up next. How the pipeline works, how to run it and its limits are in
 [README.md](README.md); this file covers where things stand, what was decided and what comes next.
 
 ## Where it stands
 
-The search map draws an outline around the place whose circle is hovered, focused or clicked. Below zoom 11 that's the
-area's border, for the whole country. From zoom 11 only Lamia and the 27 communities around it have data: 34 settlement
-outlines and 405 sectors. Anywhere else the map shows just its circles there.
+The search map always draws thin lines under the circles, and a stronger outline around the place whose circle is
+hovered, focused or clicked. Below zoom 11 the borders cover the whole country. Settlement outlines and sectors exist
+only for Στερεά Ελλάδα: 918 settlement outlines and 7865 sectors. Anywhere else the map shows just its circles
+at those levels.
 
-| zoom | circle | outline | state |
-|------|--------|---------|-------|
-| below 7 | region | region border | done, whole country |
-| 7–9 | regional unit | regional unit border | done, whole country |
-| 9–11 | municipality | municipality border | done, whole country |
-| 11–14 | settlement | built-up outline | done, Lamia only |
-| 14+ | listings | cadastre sector | done, Lamia only |
+| zoom | circles | thin lines | outline of the circle in focus |
+|------|---------|------------|--------------------------------|
+| below 7 | regions | regional units | region border |
+| 7–9 | regional units | municipalities | regional unit border |
+| 9–11 | municipalities | municipalities, plus the settlement outlines of the one in focus | municipality border |
+| 11–14 | settlements | sectors, trimmed at the settlement outline | settlement outline |
+| 14+ | listings | sectors, trimmed at the settlement outline | cadastre sector |
 
 At 14+, a listing with no neighbourhood gets its settlement's outline, and an exact pin gets none.
+
+A click on a circle goes exactly one level down and fits the whole area on screen. If that takes a wider zoom than the
+next level normally has, that level's circles show anyway until the broker zooms out.
 
 ## Where the code is
 
 - **Pipeline:** `scripts/outlines/1_prepare.py` to `6_export.py`; `area_borders.py` on its own for the area borders
-- **Database:** `settlement_outlines` and `cadastre_sectors` in `db/schema.sql`, loaded by `npm run db:outlines`;
-  `area_outlines`, loaded by `npm run db:borders`
-- **API:** `GET /api/location/:locationId/outline` and `GET /api/location/sector?lat=&lon=`, active members only. Both
-  answer `{success, outline: {id, polygons} | null}`
-- **Map:** the `outline` prop of `MapView.jsx` draws the shape. `SearchMap.jsx` (`outlinePaths`) picks which one, and
-  `useOutlines.js` fetches and caches it
+- **Database:** `settlement_outlines`, `cadastre_sectors` and `settlement_sectors` (the trimmed ones) in
+  `db/schema.sql`, loaded by `npm run db:outlines`; `area_outlines`, loaded by `npm run db:borders`
+- **API**, active members only:
+  - `GET /api/location/:locationId/outline`, `GET /api/location/sector?lat=&lon=` and
+    `GET /api/location/:locationId/settlement-outlines` (a municipality's) answer
+    `{success, outline: {id, polygons} | null}`
+  - `GET /api/location/outlines?level=` answers `{success, outlines: [{id, area_id, polygons}]}`: `regional_unit` and
+    `municipality` whole, `sector` for a `bbox`
+- **Outline of the circle in focus:** `outlinePaths` and `settlementPaths` in `SearchMap.jsx` pick what to show,
+  `useOutlines.js` fetches and caches it, and the `outline` prop of `MapView.jsx` draws it
+- **Thin lines:** `useLevelLines.js` fetches them, and the `lines` prop of `MapView.jsx` (`drawLines`) draws them
+- **Click zoom:** `zoomInto` and `heldLevel` in `SearchMap.jsx`; the `fit` prop of `MapView.jsx`
 
 The downloads and results are git-ignored (`db/data/cadastre/`), so a fresh clone has no outlines until the pipeline
-and the loader have run. A database created before this change also needs the three tables from `db/schema.sql`.
+and the loader have run.
+
+A database created before 27 December needs the new columns and table:
+
+1. Create any of the four tables it lacks from `db/schema.sql`. If `settlement_outlines` exists already, add its
+   `min_lat`, `min_lon`, `max_lat`, `max_lon` and `overview` columns without `NOT NULL`.
+2. Run `6_export.py` with every finished region, then `npm run db:outlines`.
+3. Set the new columns to `NOT NULL`.
 
 ## Decisions to keep
 
 - **Outlines are an extra, not a replacement** for the circles.
-- **Sectors are shown as the KAEK defines them.** Grouping them into neighbourhoods was tried and didn't match reality.
+- **One level per click**, never skipping a level or zooming in too far.
+- **Settlement outlines only for the municipality in focus.** All of them at once was too cluttered.
+- **ELSTAT borders for the top levels.** KAEK's larger groups don't match our areas, and the download has gaps.
+- **Sectors follow the KAEK, trimmed at the settlement outline.** Grouping them into neighbourhoods was tried and
+  didn't match reality.
 - **The strips at the edges stay for now.** The aim was to get it working; tuning comes later.
 - **Never look up a sector from a hidden or approximate pin.** Lamia's are mostly 12–35 ha, against 78 ha for the
   circle shown today, so it would give away more. The map only sends a neighbourhood's public point.
@@ -47,7 +68,7 @@ and the loader have run. A database created before this change also needs the th
 
 The cadastre's terms require credit, which the map and the About page give. They also forbid altering the data, or
 reselling it even indirectly, without written permission. Whether that covers outlines in a paid product is
-**unanswered: ask the Hellenic Cadastre in writing**.
+**unanswered: ask the Hellenic Cadastre in writing**, and mention that sectors are trimmed.
 
 ## Next steps
 
@@ -57,13 +78,21 @@ reselling it even indirectly, without written permission. Whether that covers ou
    Κέρκυρα and Θεσπρωτία are mostly missing from it (checked 2026-12-24), so leave those for later. Pass every finished area to
    `6_export.py`, because the tables are replaced whole. Check the thresholds on a real map: they were tuned on Lamia.
 2. **Property details map:** use the settlement's outline instead of the circle when a listing has no pin.
-3. **Later:** trim the edge strips, and review the 7 pieces (74 ha) in `unlinked_outlines.geojson`.
+3. **Sector line colour:** in towns the lines look like the base map's brown roads and may need a stronger colour.
+4. **Very wide screens:** a large municipality can miss circles or sector lines near the edges until the map is moved
+   or zoomed in.
+5. **Later:** trim the edge strips, and review the 7 pieces (74 ha) in `unlinked_outlines.geojson`.
 
 ## What was tested
 
-- The pipeline gives the same areas as the prototype it was adapted from, with no measurable difference in shape.
-- 34 of 36 settlements get an outline; the two without are monasteries.
-- Hover, focus and click were checked in Chrome on the search page. Firefox and touch screens were not.
+- On Lamia, the pipeline gives the same areas as the prototype it was adapted from, with no measurable difference in
+  shape.
+- In Lamia, 34 of 36 settlements get an outline; the two without are monasteries.
+- Hover, focus and click were checked in Chrome on the search page on 24 December, before the thin lines.
+- Click zoom: all 7 regions with listings, down to the listings, in Firefox at desktop and phone sizes, in admin mode.
+- Thin lines: every level in Στερεά Ελλάδα, plus the grey ones with a limited-plan broker. That was before settlement
+  outlines were limited to the municipality in focus, which has only been tested against the database, not in a browser.
+- Not tested: touch screens, switching language with lines showing, or the thin lines in Chrome.
 
 ## Good to know
 
@@ -72,4 +101,5 @@ reselling it even indirectly, without written permission. Whether that covers ou
 - Use the pinned building release. Older ones mark an unmeasured confidence as `-1`, which step 3 would read as "not a
   building".
 - Search hides your own listings. To see Lamia's circles, sign in with an account that doesn't own them; an admin in
-  admin mode is easiest.
+  admin mode is easiest. `db/seed.map.local.sql` (git-ignored, so only on Dimitris's machine) adds 276 test listings
+  across Στερεά Ελλάδα.
