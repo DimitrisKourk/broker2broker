@@ -2,8 +2,7 @@
 
 Draws the built-up outline of each settlement, along real streets and plots, by combining the Hellenic Cadastre's
 parcels (grouped by their KAEK code) with Microsoft's building footprints, and ties each outline to our own
-`location_id`. Run so far for Στερεά Ελλάδα, Αττική, Κεντρική Μακεδονία, Κρήτη,
-Δυτική Ελλάδα, Πελοπόννησος, Θεσσαλία and Νότιο Αιγαίο.
+`location_id`. Run so far for every region except Ιόνια Νησιά and Βόρειο Αιγαίο.
 
 The outlines are **estimates, not legal boundaries**. Never present one as an official settlement limit (όριο
 οικισμού) or as proof that a property is inside a town plan.

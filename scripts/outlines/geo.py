@@ -22,6 +22,14 @@ def difference(shape, other):
         return shapely.difference(shape, shapely.make_valid(other, method="structure", keep_collapsed=False))
 
 
+def intersection(shape, other):
+    """Intersection that survives an invalid shape, such as a sharp-cornered buffer that crosses itself."""
+    try:
+        return shapely.intersection(shape, other)
+    except shapely.errors.GEOSException:
+        return shapely.intersection(shapely.make_valid(shape, method="structure", keep_collapsed=False), other)
+
+
 def only_polygons(geometry):
     """The polygon parts of a geometry, without the stray lines and points an overlay can leave."""
     return shapely.union_all([part for part in shapely.get_parts(geometry) if part.geom_type == "Polygon"])

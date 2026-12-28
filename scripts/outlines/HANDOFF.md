@@ -8,8 +8,9 @@ State on 28 December 2026, for whoever picks this up next. How the pipeline work
 The search map always draws thin lines under the circles, and a stronger outline around the place whose circle is
 hovered, focused or clicked. Below zoom 11 the borders cover the whole country. Settlement outlines and sectors exist
 only for Στερεά Ελλάδα (918 settlement outlines, 7865 sectors), Αττική (362 and 4705), Κεντρική Μακεδονία (950 and
-8904), Κρήτη (735 and 3335), Δυτική Ελλάδα (1131 and 8106), Πελοπόννησος (1415 and 9608), Θεσσαλία (615 and 4421) and
-Νότιο Αιγαίο (368 and 3534). Anywhere else the map shows just its circles at those levels.
+8904), Κρήτη (735 and 3335), Δυτική Ελλάδα (1131 and 8106), Πελοπόννησος (1415 and 9608), Θεσσαλία (615 and 4421),
+Νότιο Αιγαίο (368 and 3534), Ανατολική Μακεδονία-Θράκη (669 and 6092), Δυτική Μακεδονία (507 and 3994) and Ήπειρος (679
+and 2792). Anywhere else the map shows just its circles at those levels.
 
 | zoom | circles | thin lines | outline of the circle in focus |
 |------|---------|------------|--------------------------------|
@@ -77,9 +78,9 @@ reselling it even indirectly, without written permission. Whether that covers ou
    runs a whole region in batches; the five that cover Lamia match its own run, except along Lamia's outer edge, where
    a batch also sees the land next door. The download only has the operating cadastre, so check a region's coverage
    before running it. Share of residents in settlements with parcels (at least 20 within 500 m of the settlement's
-   point), checked on 28 December: Ανατολική Μακεδονία-Θράκη and Δυτική Μακεδονία about 100%, Ήπειρος 94% (Θεσπρωτία
-   missing), Ιόνια Νησιά 71% (no Κέρκυρα), Βόρειο Αιγαίο 47%. Do them in that order. Three finished regions need running
-   again once the rest of their land is published: Κρήτη (about 80%), Θεσσαλία (91%, most of Καρδίτσα missing) and Νότιο
+   point), checked on 28 December: Ιόνια Νησιά 71% (no Κέρκυρα), Βόρειο Αιγαίο 47%. These two are the only ones left, and
+   may be better left until more is published. Four finished regions need running again once the rest of their land is:
+   Κρήτη (about 80%), Θεσσαλία (91%, most of Καρδίτσα missing), Ήπειρος (94%, no Σούλι and little of Φιλιάτες) and Νότιο
    Αιγαίο (49%, no Ρόδος or Κως, and only part of Λέρος). Pass every finished area to
    `6_export.py`, because the tables are replaced whole. Check the thresholds on a real map: they were tuned on Lamia. A big
    built-up piece that step 5 can't tie to its settlement goes in `BY_HAND` in `5_link.py`.
@@ -110,13 +111,19 @@ reselling it even indirectly, without written permission. Whether that covers ou
   Ηράκλειο's outer villages or most of Χανιά, and almost nothing for Νέα Αλικαρνασσός, so Ηράκλειο's outline stops short
   in the east. Γαλατάς, Ατσιπόπουλο and Γρα Λυγιά have grown together with Δαράτσος, Βιολί Χαράκι and Ιεράπετρα, whose
   outlines cover them. In Δυτική Ελλάδα 65 of 66 have one; Μεγάλη Χώρα is covered by Τριανταίικα's.
-- Πελοπόννησος's, Θεσσαλία's and Νότιο Αιγαίο's outlines were checked on pictures without a base map, not yet in the app.
+- The outlines of the other six regions were checked on pictures without a base map, not yet in the app. Settlements with
+  1,000 people or more that have one:
   - Πελοπόννησος: all 72 settlements with 1,000 people or more have one. 216 built-up pieces (1,057 ha) have no settlement.
   - Θεσσαλία: 56 of 64. The other 8 are in Καρδίτσα (Σοφάδες, Παλαμάς and Μουζάκι among them) and have no parcels in the
     file. 65 pieces (451 ha) have no settlement; four just outside Τρίκαλα add up to 150 ha. The large gaps in Λάρισα's
     outline are mostly big plots with few buildings, not an error.
   - Νότιο Αιγαίο: 27 of 51. Of the rest, 23 are in Ρόδος, Κως and Λακκί, which have no parcels; Πάνορμος is covered by
     Κάλυμνος's. 55 pieces (172 ha) have no settlement.
+  - Ανατολική Μακεδονία-Θράκη: all 61. 97 pieces (681 ha) have no settlement, the largest just west of Ξάνθη (71 and 34 ha)
+    and on both sides of Αλεξανδρούπολη (68 and 40 ha).
+  - Δυτική Μακεδονία: all 29. 27 pieces (124 ha) have no settlement, the largest by Πτολεμαΐδα.
+  - Ήπειρος: 39 of 42. Παραμυθιά, Πέρδικα and Σύβοτα have no parcels in the file. 99 pieces (322 ha) have no settlement; the
+    largest, 41 ha, touches Εξοχή's outline by Ιωάννινα.
 - Not tested: touch screens, switching language with lines showing, or the thin lines in Chrome.
 
 ## Good to know

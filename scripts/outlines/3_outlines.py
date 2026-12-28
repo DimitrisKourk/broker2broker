@@ -13,7 +13,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from shapely import STRtree
 
-from geo import fill_holes, read
+from geo import fill_holes, intersection, read
 
 HA = 1e4
 
@@ -139,7 +139,7 @@ def draw(plots, shapes, inside):
     outside = shapely.union_all(shapes[~inside & (plots.m2.values > 400)])
     closed = closed.difference(outside.buffer(.5))
     opened = closed.buffer(-THIN_STRIP, join_style="mitre").buffer(THIN_STRIP + .5, join_style="mitre")
-    outlines = [fill_holes(part, MAX_HOLE) for part in shapely.get_parts(opened.intersection(closed))
+    outlines = [fill_holes(part, MAX_HOLE) for part in shapely.get_parts(intersection(opened, closed))
                 if part.geom_type == "Polygon"]
     built = plots.houses.values > 0
     points = STRtree(shapely.point_on_surface(shapes[built]))
