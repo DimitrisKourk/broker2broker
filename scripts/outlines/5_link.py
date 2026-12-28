@@ -34,7 +34,58 @@ BY_HAND = {
     (22.8218, 40.4962): "OTA-SET-00861",  # Αγγελοχώρι by the harbour
     (24.9621, 40.9779): "OTA-SET-00687",  # the houses east of Άβδηρα
     (24.0427, 41.0522): "OTA-SET-00296",  # the houses in the fields by Φωτολίβος
+    # checked on satellite images: housing 400 m to 1.9 km from the rest of its settlement, in the same KAEK community
+    (23.219, 37.3837): "OTA-SET-08562",  # Άγιοι Ανάργυροι, 18 ha
+    (23.9694, 38.2687): "OTA-SET-09983",  # Άγιοι Δημήτριος και Παντελεήμων, 20 ha
+    (23.181, 37.2982): "OTA-SET-08554",  # Άγιος Αιμιλιανός, 12 ha
+    (22.9936, 37.4847): "OTA-SET-08388",  # Ίρια, 13 ha
+    (25.8327, 40.852): "OTA-SET-00304",  # Αλεξανδρούπολη, 68 ha
+    (25.9347, 40.8568): "OTA-SET-00304",  # Αλεξανδρούπολη, 40 ha
+    (25.9309, 40.8523): "OTA-SET-00304",  # Αλεξανδρούπολη, 13 ha
+    (22.8891, 37.93): "OTA-SET-08577",  # Αρχαίο Λιμάνι, 25 ha
+    (22.8707, 37.9287): "OTA-SET-08577",  # Αρχαίο Λιμάνι, 12 ha
+    (23.5686, 38.0803): "OTA-SET-10076",  # Ασπρόπυργος, 121 ha
+    (27.011, 36.9809): "OTA-SET-11183",  # Βαθύς, 24 ha
+    (22.6867, 40.7193): "OTA-SET-00952",  # Γέφυρα, 31 ha
+    (22.4195, 40.8178): "OTA-SET-01327",  # Γιαννιτσά, 54 ha
+    (22.3766, 40.8759): "OTA-SET-01331",  # Ελευθεροχώρι, 10 ha
+    (23.7301, 37.8839): "OTA-SET-09877",  # Ελληνικό, 32 ha
+    (22.8874, 40.4264): "OTA-SET-00858",  # Επανομή, 64 ha
+    (22.8969, 40.4092): "OTA-SET-00858",  # Επανομή, 53 ha
+    (23.0473, 40.5474): "OTA-SET-00863",  # Θέρμη, 56 ha
+    (23.9441, 37.6799): "OTA-SET-10019",  # Θυμάρι, 17 ha
+    (24.0157, 38.1594): "OTA-SET-09979",  # Κάτω Σούλι, 14 ha
+    (24.0349, 37.6651): "OTA-SET-09913",  # Κάτω Σούνιο, 13 ha
+    (22.8677, 39.7181): "OTA-SET-03547",  # Κάτω Σωτηρίτσα, 12 ha
+    (23.0345, 37.9777): "OTA-SET-08655",  # Καλλιθέα, 15 ha
+    (23.9754, 40.7395): "OTA-SET-00604",  # Καριανή, 14 ha
+    (23.9637, 40.742): "OTA-SET-00604",  # Καριανή, 11 ha
+    (23.96, 40.7458): "OTA-SET-00604",  # Καριανή, 10 ha
+    (23.2376, 37.3501): "OTA-SET-08564",  # Κουβέρτα, 15 ha
+    (23.3282, 40.194): "OTA-SET-01787",  # Νέα Ποτείδαια, 28 ha
+    (23.336, 40.1909): "OTA-SET-01787",  # Νέα Ποτείδαια, 17 ha
+    (24.8678, 41.133): "OTA-SET-00627",  # Ξάνθη, 34 ha
+    (21.5201, 38.156): "OTA-SET-06611",  # Παραλία Νιφοραιίκων, 13 ha
+    (24.6302, 40.79): "OTA-SET-00508",  # Σκάλα Ραχωνίου, 12 ha
+    (23.7242, 40.6584): "OTA-SET-00805",  # Σταυρός, 39 ha
+    (23.0878, 37.923): "OTA-SET-13620",  # Στενό, 16 ha
+    (23.1298, 40.288): "OTA-SET-01800",  # Σωζόπολη, 83 ha
+    (21.8007, 39.5389): "OTA-SET-04309",  # Τρίκαλα, 60 ha
+    (21.7664, 39.5267): "OTA-SET-04309",  # Τρίκαλα, 30 ha
+    (21.7742, 39.5292): "OTA-SET-04309",  # Τρίκαλα, 21 ha
+    (23.3472, 40.9844): "OTA-SET-01554",  # Τριανταφυλλιά, 14 ha
+    (21.5289, 38.9391): "OTA-SET-05587",  # Τριπόταμο, 12 ha
+    (23.6543, 38.4669): "OTA-SET-04969",  # Χαλκίδα, 13 ha
 }
+# pieces it isn't clear belong to the settlement within NEAR of them, left without one: (lon, lat) inside the piece
+KEEP_OUT = [
+    (23.56, 38.077),     # by Ασπρόπυργος, next to Ελευσίνα's airfield
+    (22.8954, 40.4181),  # the coast of Επανομή, scattered
+    (24.8626, 41.1273),  # between Ξάνθη and Εύμοιρο
+    (22.8686, 39.712),   # between Κάτω Σωτηρίτσα and Αγιόκαμπος
+    (23.0813, 37.9164),  # the coast by Στενό
+    (23.0791, 37.9178),  # the same, behind it
+]
 
 
 def load_points(name):
@@ -51,11 +102,10 @@ def cut_at_communities(sectors):
     return pieces
 
 
-def by_hand(shapes):
-    """(piece, location_id) for each of BY_HAND's points that is in one of these pieces."""
-    points = gpd.GeoSeries(gpd.points_from_xy(*zip(*BY_HAND)), crs=LONLAT).to_crs(METRES)
-    return [(int(piece), location_id) for point, location_id in zip(points, BY_HAND.values())
-            for piece in np.flatnonzero(shapely.contains(shapes, point))]
+def pieces_at(shapes, lonlats):
+    """(piece, which of the points) for each of these (lon, lat) points that is in one of the pieces."""
+    points = gpd.GeoSeries(gpd.points_from_xy(*zip(*lonlats)), crs=LONLAT).to_crs(METRES)
+    return [(int(piece), i) for i, point in enumerate(points) for piece in np.flatnonzero(shapely.contains(shapes, point))]
 
 
 def link(pieces, settlements):
@@ -72,16 +122,17 @@ def link(pieces, settlements):
             shared.append(", ".join(settlements.settlement.iloc[inside]))
     # before BY_HAND, whose pieces come on top of the one next to the settlement's point
     without = np.flatnonzero(~settlements.location_id.isin(location.dropna()).values)
-    for piece, location_id in by_hand(shapes):
-        location[piece] = location_id
+    for piece, i in pieces_at(shapes, BY_HAND):
+        location[piece] = list(BY_HAND.values())[i]
     # a settlement whose point falls just outside takes the piece nearest to it, if no other settlement has it
     for i in without:
         distance = np.where(location.isna(), shapely.distance(shapes, points[i]), np.inf)
         if len(distance) and distance.min() <= NEAR:
             location[int(distance.argmin())] = settlements.location_id.iloc[i]
     # the rest of a settlement that is in several pieces, working outwards
+    kept_out = [piece for piece, _ in pieces_at(shapes, KEEP_OUT)]
     while True:
-        linked, loose = np.flatnonzero(location.notna()), np.flatnonzero(location.isna())
+        linked, loose = np.flatnonzero(location.notna()), np.setdiff1d(np.flatnonzero(location.isna()), kept_out)
         added = False
         for i in loose:
             same = linked[pieces.kaek5.values[linked] == pieces.kaek5.iloc[i]]
