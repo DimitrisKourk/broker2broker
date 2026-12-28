@@ -23,6 +23,17 @@ BY_HAND = {
     (23.8094, 38.318): "OTA-SET-10060",  # the coast of Μαρκόπουλο Ωρωπού, 3 km from the village and joined to Νέα Παλάτια
     (22.966, 40.6053): "OTA-SET-00801",  # the east of Θεσσαλονίκη (Τούμπα, Ανάληψη), a KAEK community of its own
     (22.7873, 38.7785): "OTA-SET-04778",  # the east of Καμένα Βούρλα, 390 m from the rest across open land
+    (23.7851, 38.0295): "OTA-SET-09842",  # Μαρούσι south of the Olympic stadium
+    (23.0033, 40.5873): "OTA-SET-00938",  # the east of Πυλαία, joined to Πανόραμα
+    (23.7695, 37.9455): "OTA-SET-09832",  # the part of Βύρωνας below Υμηττός, joined to Ηλιούπολη
+    (22.4077, 38.8271): "OTA-SET-04567",  # the bigger part of Γοργοπόταμος, down the road from its point
+    (23.6045, 38.012): "OTA-SET-09871",   # Σκαραμαγκάς east of the shipyards
+    (23.7424, 37.906): "OTA-SET-09877",   # Ελληνικό north of the old airport
+    (25.7136, 41.0233): "OTA-SET-00135",  # the planned housing east of Σάπες
+    (22.4107, 38.9231): "OTA-SET-04544",  # the planned housing west of Λαμία
+    (22.8218, 40.4962): "OTA-SET-00861",  # Αγγελοχώρι by the harbour
+    (24.9621, 40.9779): "OTA-SET-00687",  # the houses east of Άβδηρα
+    (24.0427, 41.0522): "OTA-SET-00296",  # the houses in the fields by Φωτολίβος
 }
 
 
@@ -59,10 +70,12 @@ def link(pieces, settlements):
         location[piece] = settlements.location_id.iloc[inside[np.argmax(population[inside])]]
         if len(inside) > 1:
             shared.append(", ".join(settlements.settlement.iloc[inside]))
+    # before BY_HAND, whose pieces come on top of the one next to the settlement's point
+    without = np.flatnonzero(~settlements.location_id.isin(location.dropna()).values)
     for piece, location_id in by_hand(shapes):
         location[piece] = location_id
     # a settlement whose point falls just outside takes the piece nearest to it, if no other settlement has it
-    for i in np.flatnonzero(~settlements.location_id.isin(location.dropna()).values):
+    for i in without:
         distance = np.where(location.isna(), shapely.distance(shapes, points[i]), np.inf)
         if len(distance) and distance.min() <= NEAR:
             location[int(distance.argmin())] = settlements.location_id.iloc[i]
