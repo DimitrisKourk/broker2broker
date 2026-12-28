@@ -2,7 +2,8 @@
 
 Draws the built-up outline of each settlement, along real streets and plots, by combining the Hellenic Cadastre's
 parcels (grouped by their KAEK code) with Microsoft's building footprints, and ties each outline to our own
-`location_id`. Run so far for Στερεά Ελλάδα, Αττική and Κεντρική Μακεδονία.
+`location_id`. Run so far for Στερεά Ελλάδα, Αττική, Κεντρική Μακεδονία, Κρήτη and
+Δυτική Ελλάδα.
 
 The outlines are **estimates, not legal boundaries**. Never present one as an official settlement limit (όριο
 οικισμού) or as proof that a property is inside a town plan.
@@ -55,6 +56,16 @@ around it, with two batches at once by default:
 
 It runs steps 1 to 5 and leaves the region's results in `db/data/cadastre/out/<region>`, ready for step 6. Finished
 batches are skipped when it's run again, so an interrupted region carries on where it stopped.
+
+A single step can use close to 4 GB. On a machine with 12 GB or less, run one batch at a time (add `1` at the end), one
+region at a time, and outside the editor with a memory cap, so that running out stops a batch and not the editor. systemd
+needs full paths:
+
+```bash
+systemd-run --user --unit=outlines --collect -p MemoryMax=5G -p MemorySwapMax=1G -p OOMPolicy=continue \
+  -p WorkingDirectory=$PWD $PWD/.venv/bin/python -u region.py $PWD/$DATA/parcels/stereas_elladas/<file>.shp stereas_elladas 1
+journalctl --user -u outlines -f      # follow it
+```
 
 | step | does |
 |------|------|

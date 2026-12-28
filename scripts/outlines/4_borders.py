@@ -90,8 +90,12 @@ def split_gaps(territory, tiles):
     shapely.prepare(gap)
     in_gap = shapely.intersects(gap, cells)
     owner = points.tile.values
-    shared = [only_polygons(shapely.union_all([tile, join_cells(cells[in_gap & (owner == i)]).intersection(gap)],
-                                              grid_size=.01)) for i, tile in enumerate(tiles)]
+    shared = []
+    for i, tile in enumerate(tiles):
+        near = cells[in_gap & (owner == i)]
+        # a tile with no street of its own stays as it is: intersecting an empty union can crash GEOS
+        parts = [tile, join_cells(near).intersection(gap)] if len(near) else [tile]
+        shared.append(only_polygons(shapely.union_all(parts, grid_size=.01)))
     shared = np.array(shared, dtype=object)
     return rebuild(edges(shared), shared)
 

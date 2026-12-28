@@ -1,14 +1,14 @@
 # Handoff: map outlines from the cadastre
 
-State on 27 December 2026, for whoever picks this up next. How the pipeline works, how to run it and its limits are in
+State on 28 December 2026, for whoever picks this up next. How the pipeline works, how to run it and its limits are in
 [README.md](README.md); this file covers where things stand, what was decided and what comes next.
 
 ## Where it stands
 
 The search map always draws thin lines under the circles, and a stronger outline around the place whose circle is
 hovered, focused or clicked. Below zoom 11 the borders cover the whole country. Settlement outlines and sectors exist
-only for Στερεά Ελλάδα (918 settlement outlines, 7865 sectors), Αττική (362 and 4705) and Κεντρική Μακεδονία (950 and
-8904). Anywhere else the map shows just its circles at those levels.
+only for Στερεά Ελλάδα (918 settlement outlines, 7865 sectors), Αττική (362 and 4705), Κεντρική Μακεδονία (950 and
+8904), Κρήτη (735 and 3335) and Δυτική Ελλάδα (1131 and 8106). Anywhere else the map shows just its circles at those levels.
 
 | zoom | circles | thin lines | outline of the circle in focus |
 |------|---------|------------|--------------------------------|
@@ -74,8 +74,12 @@ reselling it even indirectly, without written permission. Whether that covers ou
 
 1. **The other regions.** Each needs its parcel file from data.gov.gr. `region.py`
    runs a whole region in batches; the five that cover Lamia match its own run, except along Lamia's outer edge, where
-   a batch also sees the land next door. The download only has the operating cadastre: Βόρειο Αιγαίο, Χανιά, Καρδίτσα,
-   Κέρκυρα and Θεσπρωτία are mostly missing from it (checked 2026-12-24), so leave those for later. Pass every finished area to
+   a batch also sees the land next door. The download only has the operating cadastre, so check a region's coverage
+   before running it. Share of residents in settlements with parcels (at least 20 within 500 m of the settlement's
+   point), checked on 28 December: Πελοπόννησος, Ανατολική Μακεδονία-Θράκη and Δυτική Μακεδονία about 100%, Ήπειρος 94%
+   (Θεσπρωτία missing), Θεσσαλία 91% (Καρδίτσα missing), Ιόνια Νησιά 71% (no Κέρκυρα), Νότιο Αιγαίο 49% (no Ρόδος or
+   Κως), Βόρειο Αιγαίο 47%. Do them in that order; Πελοπόννησος was started on 28 December. Κρήτη was run at about 80%
+   and needs running again once the rest is published. Pass every finished area to
    `6_export.py`, because the tables are replaced whole. Check the thresholds on a real map: they were tuned on Lamia. A big
    built-up piece that step 5 can't tie to its settlement goes in `BY_HAND` in `5_link.py`.
 2. **Property details map:** use the settlement's outline instead of the circle when a listing has no pin.
@@ -100,12 +104,17 @@ reselling it even indirectly, without written permission. Whether that covers ou
   with 1,000 people or more have one. Νέα Μαγνησία doesn't: it has grown together with Διαβατά, whose outline covers both.
   The cadastre has the east of Θεσσαλονίκη as a community of its own, so it's tied to the city in `BY_HAND`. 305 built-up
   pieces (2,091 ha) have no settlement, many of them along the coast by Επανομή, Ποτείδαια and Ψακούδια.
+- Κρήτη's and Δυτική Ελλάδα's outlines were checked on pictures without a base map, not yet in the app. In Κρήτη 33 of
+  the 65 settlements with 1,000 people or more have one. The cadastre's file has nothing for Μαλεβίζι, Χερσόνησος,
+  Ηράκλειο's outer villages or most of Χανιά, and almost nothing for Νέα Αλικαρνασσός, so Ηράκλειο's outline stops short
+  in the east. Γαλατάς, Ατσιπόπουλο and Γρα Λυγιά have grown together with Δαράτσος, Βιολί Χαράκι and Ιεράπετρα, whose
+  outlines cover them. In Δυτική Ελλάδα 65 of 66 have one; Μεγάλη Χώρα is covered by Τριανταίικα's.
 - Not tested: touch screens, switching language with lines showing, or the thin lines in Chrome.
 
 ## Good to know
 
 - The Lamia run takes about 12 minutes; steps 3 and 4 are nearly all of it. All of Αττική took 75 and Κεντρική Μακεδονία
-  about 2 hours, two batches at once.
+  about 2 hours, two batches at once. Two regions at once ran a 12 GB machine out of memory: see the README for the safe way.
 - Around Athens the sector lines are the heaviest thing the map loads: over 1 MB compressed for the widest view.
 - The data.gov.gr server is slow and drops connections. Resume with `curl -C -`.
 - Use the pinned building release. Older ones mark an unmeasured confidence as `-1`, which step 3 would read as "not a
