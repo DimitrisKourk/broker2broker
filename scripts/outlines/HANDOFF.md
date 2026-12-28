@@ -7,7 +7,7 @@ State on 28 December 2026, for whoever picks this up next. How the pipeline work
 
 The search map always draws thin lines under the circles, and a stronger outline around the place whose circle is
 hovered, focused or clicked. Below zoom 11 the borders cover the whole country. Settlement outlines and sectors exist
-wherever the cadastre has data: Στερεά Ελλάδα (918 settlement outlines, 7865 sectors), Αττική (362 and 4705), Κεντρική Μακεδονία (950 and
+wherever the cadastre has data: Στερεά Ελλάδα (918 settlement outlines, 7865 sectors), Αττική (363 and 4705), Κεντρική Μακεδονία (951 and
 8904), Κρήτη (735 and 3335), Δυτική Ελλάδα (1131 and 8106), Πελοπόννησος (1415 and 9608), Θεσσαλία (615 and 4421),
 Νότιο Αιγαίο (368 and 3534), Ανατολική Μακεδονία-Θράκη (669 and 6092), Δυτική Μακεδονία (507 and 3994), Ήπειρος (679
 and 2792), Ιόνια Νησιά (274 and 1518) and Βόρειο Αιγαίο (63 and 352). Anywhere else the map shows just its circles at those levels.
@@ -90,7 +90,8 @@ reselling it even indirectly, without written permission. Whether that covers ou
    Download the region's new parcel file from data.gov.gr, delete its folder `out/<region>/batches` and run `region.py`
    again. Then pass every region to `6_export.py`, because the tables are replaced whole. Check the thresholds on a real
    map: they were tuned on Lamia. A big built-up piece that step 5 can't tie to its settlement goes in `BY_HAND` in
-   `5_link.py`.
+   `5_link.py`, and one it ties by mistake in `KEEP_OUT`. A piece tied by hand pulls in others within 300 m, so compare
+   the new CSVs with the old ones before loading them.
 2. **Property details map:** use the settlement's outline instead of the circle when a listing has no pin.
 3. **Sector line colour:** in towns the lines look like the base map's brown roads and may need a stronger colour.
 4. **Very wide screens:** a large municipality can miss circles or sector lines near the edges until the map is moved
@@ -111,8 +112,8 @@ reselling it even indirectly, without written permission. Whether that covers ou
   outline covers both.
 - Κεντρική Μακεδονία's outlines were checked on pictures without a base map, not yet in the app. 204 of its 205 settlements
   with 1,000 people or more have one. Νέα Μαγνησία doesn't: it has grown together with Διαβατά, whose outline covers both.
-  The cadastre has the east of Θεσσαλονίκη as a community of its own, so it's tied to the city in `BY_HAND`. 305 built-up
-  pieces (2,091 ha) have no settlement, many of them along the coast by Επανομή, Ποτείδαια and Ψακούδια.
+  The cadastre has the east of Θεσσαλονίκη as a community of its own, so it's tied to the city in `BY_HAND`. 271 built-up
+  pieces (1,432 ha) have no settlement, the largest by the airport (58 ha) and along the coast by Ψακούδια (56 ha).
 - Κρήτη's and Δυτική Ελλάδα's outlines were checked on pictures without a base map, not yet in the app. In Κρήτη 33 of
   the 65 settlements with 1,000 people or more have one. The cadastre's file has nothing for Μαλεβίζι, Χερσόνησος,
   Ηράκλειο's outer villages or most of Χανιά, and almost nothing for Νέα Αλικαρνασσός, so Ηράκλειο's outline stops short
@@ -120,22 +121,24 @@ reselling it even indirectly, without written permission. Whether that covers ou
   outlines cover them. In Δυτική Ελλάδα 65 of 66 have one; Μεγάλη Χώρα is covered by Τριανταίικα's.
 - The outlines of the other eight regions were checked on pictures without a base map, not yet in the app. Settlements with
   1,000 people or more that have one:
-  - Πελοπόννησος: all 72 settlements with 1,000 people or more have one. 216 built-up pieces (1,057 ha) have no settlement.
+  - Πελοπόννησος: all 72 settlements with 1,000 people or more have one. 198 built-up pieces (839 ha) have no settlement.
   - Θεσσαλία: 56 of 64. The other 8 are in Καρδίτσα (Σοφάδες, Παλαμάς and Μουζάκι among them) and have no parcels in the
-    file. 65 pieces (451 ha) have no settlement; four just outside Τρίκαλα add up to 150 ha. The large gaps in Λάρισα's
+    file. 61 pieces (328 ha) have no settlement, the largest (39 ha) just outside Τρίκαλα. The large gaps in Λάρισα's
     outline are mostly big plots with few buildings, not an error.
   - Νότιο Αιγαίο: 27 of 51. Of the rest, 23 are in Ρόδος, Κως and Λακκί, which have no parcels; Πάνορμος is covered by
-    Κάλυμνος's. 55 pieces (172 ha) have no settlement.
-  - Ανατολική Μακεδονία-Θράκη: all 61. 97 pieces (681 ha) have no settlement, the largest just west of Ξάνθη (71 and 34 ha)
-    and on both sides of Αλεξανδρούπολη (68 and 40 ha).
+    Κάλυμνος's. 53 pieces (143 ha) have no settlement.
+  - Ανατολική Μακεδονία-Θράκη: all 61. 79 pieces (404 ha) have no settlement, the largest between Ξάνθη and Εύμοιρο
+    (71 ha).
   - Δυτική Μακεδονία: all 29. 27 pieces (124 ha) have no settlement, the largest by Πτολεμαΐδα.
-  - Ήπειρος: 39 of 42. Παραμυθιά, Πέρδικα and Σύβοτα have no parcels in the file. 99 pieces (322 ha) have no settlement; the
-    largest, 41 ha, touches Εξοχή's outline by Ιωάννινα.
+  - Ήπειρος: 39 of 42. Παραμυθιά, Πέρδικα and Σύβοτα have no parcels in the file. 97 pieces (280 ha) have no settlement; the
+    largest, 28 ha, is industrial, by Ζωοδόχος.
   - Ιόνια Νησιά: 20 of 27, and the other 7 are all on Κέρκυρα. The city and the area up to Ύψος are covered; the island's north
-    and south and Παξοί have no parcels. 146 pieces (528 ha) have no settlement, the largest on Ζάκυνθος around Λαγανάς (55
+    and south and Παξοί have no parcels. 145 pieces (517 ha) have no settlement, the largest on Ζάκυνθος around Λαγανάς (55
     and 46 ha), where building is scattered and the outlines are ragged.
   - Βόρειο Αιγαίο: 9 of 26. The file only covers Μυτιλήνη and the south-east of Λέσβος, the town and south of Χίος, and the
     town of Σάμος. The outlines of Χίος and Σάμος stop where the parcels do. 16 pieces (30 ha) have no settlement.
+- On 28 December the unlinked pieces of 10 ha or more within 2 km of a settlement were checked on satellite images: 69 were
+  tied by hand, and 57 are undecided. The new outlines were checked the same way, not yet in the app.
 - Not tested: touch screens, switching language with lines showing, or the thin lines in Chrome.
 
 ## Good to know

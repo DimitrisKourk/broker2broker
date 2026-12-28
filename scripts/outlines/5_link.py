@@ -76,8 +76,25 @@ BY_HAND = {
     (23.3472, 40.9844): "OTA-SET-01554",  # Τριανταφυλλιά, 14 ha
     (21.5289, 38.9391): "OTA-SET-05587",  # Τριπόταμο, 12 ha
     (23.6543, 38.4669): "OTA-SET-04969",  # Χαλκίδα, 13 ha
+    # the same, but part of a settlement of another KAEK community than their own
+    (23.5237, 38.0565): "OTA-SET-10073",  # Ελευσίνα, 55 ha in the community of Μάνδρα
+    (23.2045, 37.3491): "OTA-SET-08565",  # Πετροθάλασσα Ερμιόνης, 42 ha in the community of Πετροθάλασσα
+    (20.8156, 39.6895): "OTA-SET-02406",  # Εξοχή, 41 ha in the community of Ασπρόχωμα
+    (23.6297, 38.4403): "OTA-SET-04993",  # Νέα Λάμψακος, 33 ha in the community of Μύτικας
+    (23.7163, 38.3243): "OTA-SET-10069",  # Καμάρι, 26 ha in the community of Αγία Αικατερίνη
+    (23.8342, 38.1635): "OTA-SET-10047",  # Δροσοπηγή, 18 ha in the community of Κοσμοθέα
+    (23.6496, 38.4032): "OTA-SET-04988",  # Άγιος Νικόλαος, 18 ha in the community of Βασιλικό
+    (23.3796, 39.9884): "OTA-SET-01765",  # Σκάλα Φούρκας, 17 ha in the community of Καλάνδρα
+    (23.7299, 40.3512): "OTA-SET-01741",  # Άσσα, 16 ha in the community of Πυργαδίκια
+    (21.8227, 38.311): "OTA-SET-06439",  # Άγιος Βασίλειος, 15 ha in the community of Πλατάνι
+    (21.7647, 38.2026): "OTA-SET-06430",  # Άγιος Στέφανος, 13 ha in the community of Μαυρομανδήλα
+    (23.0005, 40.6528): "OTA-SET-00933",  # Πεύκα, 13 ha in the community of Ασβεστοχώρι
+    (22.9469, 40.7098): "OTA-SET-00966",  # Νεόκαστρο, 12 ha in the community of Ευκαρπία
+    (22.9688, 37.9156): "OTA-SET-08579",  # Άγιος Κοσμάς, 12 ha in the community of Κυράς Βρύση
+    (20.86, 37.7195): "OTA-SET-06123",  # Λαγανάς, 11 ha in the community of Λιθακιά
+    (21.4801, 37.6697): "OTA-SET-07529",  # Κολιρέικες Παράγκες, 10 ha in the community of Βαρβάσαινα
 }
-# pieces it isn't clear belong to the settlement within NEAR of them, left without one: (lon, lat) inside the piece
+# pieces that don't, or may not, belong to the settlement within NEAR of them, left without one: (lon, lat) inside the piece
 KEEP_OUT = [
     (23.56, 38.077),     # by Ασπρόπυργος, next to Ελευσίνα's airfield
     (22.8954, 40.4181),  # the coast of Επανομή, scattered
@@ -85,6 +102,13 @@ KEEP_OUT = [
     (22.8686, 39.712),   # between Κάτω Σωτηρίτσα and Αγιόκαμπος
     (23.0813, 37.9164),  # the coast by Στενό
     (23.0791, 37.9178),  # the same, behind it
+    (22.9505, 40.7048),  # industrial, by Ευκαρπία and Νεόκαστρο
+    (20.8559, 37.7117),  # the coast between Λιθακιά and Λαγανάς
+    (23.5071, 38.0597),  # industrial, across the motorway from Ελευσίνα
+    (23.5063, 38.0628),  # industrial, across the motorway from Ελευσίνα
+    (23.5114, 38.0642),  # industrial, across the motorway from Ελευσίνα
+    (23.5061, 38.0656),  # industrial, across the motorway from Ελευσίνα
+    (23.5138, 38.0599),  # industrial, across the motorway from Ελευσίνα
 ]
 
 
