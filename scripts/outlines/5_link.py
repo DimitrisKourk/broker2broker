@@ -22,6 +22,7 @@ NEAR = 300              # how far (m) a settlement's point, or its next piece, m
 BY_HAND = {
     (23.8094, 38.318): "OTA-SET-10060",  # the coast of Μαρκόπουλο Ωρωπού, 3 km from the village and joined to Νέα Παλάτια
     (22.966, 40.6053): "OTA-SET-00801",  # the east of Θεσσαλονίκη (Τούμπα, Ανάληψη), a KAEK community of its own
+    (22.7873, 38.7785): "OTA-SET-04778",  # the east of Καμένα Βούρλα, 390 m from the rest across open land
 }
 
 
