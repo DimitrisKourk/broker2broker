@@ -3,7 +3,8 @@
 Draws the built-up outline of each settlement, along real streets and plots, by combining the Hellenic Cadastre's
 parcels (grouped by their KAEK code) with Microsoft's building footprints, and ties each outline to our own
 `location_id`. Run for all 13 regions, with gaps where the cadastre has no data yet (see HANDOFF.md).
-Καρδίτσα, Χανιά and Βόρειο Αιγαίο come mostly from parcels that aren't final yet (see Posted parcels).
+Καρδίτσα, Χανιά and Βόρειο Αιγαίο come mostly from parcels that aren't final yet, and part of Ηράκλειο from the
+cadastre's own map (see Posted parcels).
 
 The outlines are **estimates, not legal boundaries**. Never present one as an official settlement limit (όριο
 οικισμού) or as proof that a property is inside a town plan.
@@ -91,7 +92,7 @@ The same was done for these four, with the operating parcels of their region:
 At export the first one named wins, so the order matters:
 
 - `out/karditsas` goes **after** `out/thessalias`, so what comes from final parcels stays.
-- `out/chanion`, `out/lesvou`, `out/chiou` and `out/samou` go **before** `out/kritis` and `out/voriou_egaiou`. Some of the
+- `out/irakliou` (below), `out/chanion`, `out/lesvou`, `out/chiou` and `out/samou` go **before** `out/kritis` and `out/voriou_egaiou`. Some of the
   outlines in those two stop where the operating parcels do, and the new ones continue past that.
 
 The download makes one request at a time (about 210,000 parcels for Καρδίτσα, a million for the other four). One batch at
@@ -99,6 +100,16 @@ a time, Καρδίτσα took 38 minutes to build and the other four about two h
 
 Posted parcels can still change after objections. Once the prefecture is in the data.gov.gr file, run its region again
 from that and leave its folder from here out of the export. The layer states no licence of its own: see Licences.
+
+The file can also lack parcels that are already final: for Ηράκλειο (17) it had 727,733, and the map's operating layer,
+`GEOTEMAXIA_LEITOURGOUN`, 1,017,443. With `operating` at the end, the script reads that layer instead:
+
+```bash
+.venv/bin/python posted_parcels.py 17 $DATA/parcels/kritis/*.shp $DATA/parcels/irakliou_leitourgoun operating
+.venv/bin/python region.py $DATA/parcels/irakliou_leitourgoun/parcels.gpkg irakliou 1      # about an hour
+```
+
+Where both have a parcel, the file's is used. This layer states no licence either.
 
 | step | does |
 |------|------|
@@ -168,7 +179,7 @@ in. An exact pin gets none.
 
 - **Hellenic Cadastre** ([terms](https://www.ktimatologio.gr/oroi-xrisis)): credit required ("Πηγή δεδομένων:
   Ν.Π.Δ.Δ. ΕΛΛΗΝΙΚΟ ΚΤΗΜΑΤΟΛΟΓΙΟ"). Changes to the data must be stated, distorting it is forbidden, and reselling it, directly
-  or indirectly, needs their written permission. The posted parcels' layer has no licence of its own, and we found no
-  official download of it. **Settle whether these outlines are allowed before they go live in a paid product**
+  or indirectly, needs their written permission. The map's own layers (posted and operating parcels) state no licence, and we found no
+  official download of the posted ones. **Settle whether these outlines are allowed before they go live in a paid product**
 - **Microsoft building footprints**: CDLA Permissive 2.0
 - **ELSTAT** (the settlement points and the area borders, credited on the map): see `db/data/README.md`
