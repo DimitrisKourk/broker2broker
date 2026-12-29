@@ -15,7 +15,9 @@ import "./MapView.css";
 const TILES_URL=import.meta.env.VITE_MAP_TILES_URL || `${import.meta.env.VITE_API_URL}/map-tiles/greece.pmtiles`;
 const protocol=new Protocol();
 maplibregl.addProtocol("pmtiles",protocol.tile);
-protocol.add(new PMTiles(new FetchSource(TILES_URL,new Headers(),"include")));
+//the lines under the search map's pills, a second file built by npm run db:outline-tiles
+const OUTLINES_URL=import.meta.env.VITE_MAP_OUTLINES_URL || `${import.meta.env.VITE_API_URL}/map-tiles/outlines.pmtiles`;
+for(const url of [TILES_URL,OUTLINES_URL]) protocol.add(new PMTiles(new FetchSource(url,new Headers(),"include")));
 
 //a little beyond the tile file's box (19–30, 34–42), so the islands at its edges can still be centred
 const MAX_BOUNDS=[[17,33],[32,43]];
@@ -75,7 +77,7 @@ const drawOutline=(map,{polygons,kind,muted})=>{
 
 //source → the shapes it holds, so lines that haven't changed aren't sent again when the other kind's have
 const drawnShapes=new WeakMap();
-//the lines of a whole level, under the outline: thin and unfilled, so they stay in the background. Each kind has its own
+//many places' lines at once, under the outline: thin and unfilled, so they stay in the background. Each kind has its own
 //source, hidden when it's not the one shown, which also takes its credit off the map
 const drawLines=(map,lines)=>{
     for(const [name,{id,credit}] of Object.entries(OUTLINE_SOURCES)){
@@ -102,6 +104,32 @@ const drawLines=(map,lines)=>{
     }
 }
 
+//the tile file's layers, by whose data they are: each kind is a source of its own over the same file, so the map's
+//corner credits only the one shown
+const LEVEL_LAYERS={regional_unit:"area",municipality:"area",sector:"cadastre"};
+const levelId=(name)=>`level-${name}`;
+//the borders of a whole level under everything else drawn on the map, only one level's at a time
+const drawLevelLines=(map,levelLines)=>{
+    for(const [name,kind] of Object.entries(LEVEL_LAYERS)){
+        const id=levelId(name), shown=levelLines?.layer===name;
+        if(map.getLayer(id)) map.setLayoutProperty(id,"visibility",shown ? "visible" : "none");
+        if(!shown) continue;
+        const {locked}=levelLines;
+        const byLock=(muted,open)=>locked.length ? ["match",["get","area_id"],locked,muted,open] : open;
+        const paint={"line-color":byLock(token("--color-text-muted"),token("--color-accent")),"line-width":1,
+                     "line-opacity":byLock(0.35,0.5)};
+        if(map.getLayer(id)){
+            for(const property of ["line-color","line-opacity"]) map.setPaintProperty(id,property,paint[property]);
+            continue;
+        }
+        const source=levelId(kind);
+        if(!map.getSource(source)) map.addSource(source,{type:"vector",url:`pmtiles://${OUTLINES_URL}`,attribution:OUTLINE_SOURCES[kind].credit});
+        const outlines=Object.values(OUTLINE_SOURCES).flatMap(outline=>[`${outline.id}-lines`,`${outline.id}-fill`]);
+        const above=map.getStyle().layers.find(layer=>outlines.includes(layer.id) || layer.type==="symbol");
+        map.addLayer({id,type:"line",source,"source-layer":name,layout:{"line-join":"round"},paint},above?.id);
+    }
+}
+
 const samePoint=(a,b)=>a && b && a.lat===b.lat && a.lon===b.lon;
 
 //the visible box as [west,south,east,north] and the zoom, for onViewChange
@@ -118,6 +146,8 @@ const viewOf=(map)=>{
 //outlineKind: whose data it is, "cadastre" or "area" (see OUTLINE_SOURCES); outlineMuted: grey, for a locked place.
 //lines: [{kind, shapes:[{polygons, muted}]}] or null, at most one of each kind: many places' borders drawn thin under the outline, with the kinds
 //and grey of outline; pass the same object until it changes.
+//levelLines: {layer, locked} or null: every border of a level, from the outlines' tile file, under all of these; layer is
+//"regional_unit", "municipality" or "sector", locked the ids of the areas to draw grey; pass the same object until it changes.
 //markers: [{id,lat,lon,zIndex}], each drawn by renderMarker(marker) as ordinary React content (a button, so it can be
 //focused and named) pinned to its point; the map only places them. onViewChange({bounds,zoom,fitted}): after the map
 //settles, bounds as [west,south,east,north], fitted the last fit with the zoom it led to, or null.
@@ -125,7 +155,7 @@ const viewOf=(map)=>{
 //cooperative: false lets the wheel and one finger move a map that is the page's main content, rather than one inside a
 //scrolling form
 export default function MapView({center, zoom, pin=null, pinDefault=false, onPinChange, approxArea=null, outline=null,
-                                 outlineKind="cadastre", outlineMuted=false, lines=null, label, className,
+                                 outlineKind="cadastre", outlineMuted=false, lines=null, levelLines=null, label, className,
                                  markers=null, renderMarker, onViewChange, fit=null, cooperative=true}) {
     const { t, i18n } = useTranslation();
     const lang=i18n.resolvedLanguage==="en" ? "en" : "el";
@@ -143,6 +173,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     const areaRef=useRef(approxArea);
     const outlineRef=useRef({polygons:outline,kind:outlineKind,muted:outlineMuted});
     const linesRef=useRef(lines);
+    const levelLinesRef=useRef(levelLines);
     //whether the style takes new sources; map.isStyleLoaded() is also false whenever tiles are still coming
     const styleReady=useRef(false);
     const langRef=useRef(lang);
@@ -157,6 +188,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         areaRef.current=approxArea;
         outlineRef.current={polygons:outline,kind:outlineKind,muted:outlineMuted};
         linesRef.current=lines;
+        levelLinesRef.current=levelLines;
     });
 
     //created once; the effects below keep it in step with the props
@@ -192,6 +224,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
             drawArea(map,areaRef.current);
             drawOutline(map,outlineRef.current);
             drawLines(map,linesRef.current);
+            drawLevelLines(map,levelLinesRef.current);
         });
         //moves before the first load (the opening fit) aren't reported; map.loaded() can't tell that apart, as it is
         //false whenever tiles are still coming, which is most moveends after a zoom
@@ -210,7 +243,9 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         });
         //the tile file missing or refused (signed out): say so instead of leaving a blank box
         map.on("error",(event)=>{
-            if(event.sourceId==="protomaps" || String(event.error?.message).includes("pmtiles")) setFailed(true);
+            //the map works without the lines' file
+            const lines=Object.values(LEVEL_LAYERS).some(kind=>event.sourceId===levelId(kind));
+            if(!lines && (event.sourceId==="protomaps" || String(event.error?.message).includes("pmtiles"))) setFailed(true);
             console.log(event.error);
         });
         mapRef.current=map;
@@ -284,6 +319,10 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     useEffect(()=>{
         if(mapRef.current && styleReady.current) drawLines(mapRef.current,lines);
     },[lines]);
+
+    useEffect(()=>{
+        if(mapRef.current && styleReady.current) drawLevelLines(mapRef.current,levelLines);
+    },[levelLines]);
 
     //the markers: placed on the map once their elements exist, moved, and taken off when they leave the list
     useEffect(()=>{

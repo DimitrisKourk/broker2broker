@@ -216,6 +216,9 @@ tar -xzf go-pmtiles_*_Linux_x86_64.tar.gz pmtiles && cd ..
 It downloads only the ranges it needs (~1.1 GB, a couple of minutes). No restart is needed: the next map request reads
 the new file, though browsers may keep old tiles for the day the response allows them to be cached.
 
+The search map's thin lines come from a second, much smaller file, `outlines.pmtiles` (~15 MB), built from the database
+by `npm run db:outline-tiles`; see `scripts/outlines/README.md`. `VITE_MAP_OUTLINES_URL` can point the frontend elsewhere.
+
 The map's fonts and icons are in `public/map/`, copied from
 [protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets): the dark sprite (`sprites/v4/dark*`)
 and, of the three Noto Sans stacks, only the Latin, Greek and Cyrillic glyph ranges (fonts under the SIL Open Font

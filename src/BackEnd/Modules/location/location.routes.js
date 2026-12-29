@@ -44,12 +44,6 @@ export default function locationRouter(data) {
         await locationController.getSettlementOutlines(req, res);
         }
     );
-    //the lines under the circles, a whole level at once
-    router.get("/outlines",isActiveMember,async (req, res) => {
-        res.locals.database = data.db;
-        await locationController.listOutlines(req, res);
-        }
-    );
 
     router.get("/sector",isActiveMember,async (req, res) => {
         res.locals.database = data.db;

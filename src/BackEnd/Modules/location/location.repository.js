@@ -142,20 +142,6 @@ const getAreaOutline= async (database,locationId)=>{
     return rows[0]?.polygons ?? null;
 }
 
-//every border of a level (regional_unit or municipality), for the map's lines. area_id: the area that tells the map
-//whether it's outside the viewer's plan, here itself
-const listAreaOutlines= async (database,level)=>{
-    const sql = `SELECT a.location_id AS id, a.location_id AS area_id, a.polygons
-                 FROM area_outlines a
-                 JOIN locations l ON l.location_id = a.location_id
-                 WHERE l.level = $1
-                 ORDER BY a.location_id`;
-    const {rows} = await database.query(sql,[level]);
-    return rows;
-}
-
-const IN_BOX=`o.max_lon >= $1 AND o.max_lat >= $2 AND o.min_lon <= $3 AND o.min_lat <= $4`;
-
 //a municipality's settlement outlines, in their simplified form
 const listSettlementOutlines= async (database,municipalityId)=>{
     const sql = `SELECT o.overview AS polygons
@@ -164,17 +150,6 @@ const listSettlementOutlines= async (database,municipalityId)=>{
                  WHERE l.municipality_id = $1
                  ORDER BY o.location_id`;
     const {rows} = await database.query(sql,[municipalityId]);
-    return rows;
-}
-
-//the cadastre sectors inside those settlements' outlines, cut at the outline; area_id is the settlement's municipality
-const settlementSectorsIn= async (database,bbox)=>{
-    const sql = `SELECT o.location_id || ':' || o.kaek7 AS id, l.municipality_id AS area_id, o.polygons
-                 FROM settlement_sectors o
-                 JOIN locations l ON l.location_id = o.location_id
-                 WHERE ${IN_BOX}
-                 ORDER BY o.location_id, o.kaek7`;
-    const {rows} = await database.query(sql,bbox);
     return rows;
 }
 
@@ -232,4 +207,4 @@ const nearestNeighbourhood= async (database,locationId,lat,lon,maxMetres)=>{
 }
 
 export {searchAreas,searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions,getSettlementPoint,
-    getSettlementOutline,getAreaOutline,listAreaOutlines,listSettlementOutlines,settlementSectorsIn,sectorsAround,communityAreasAround,nearestSettlementInCommunity,nearestNeighbourhood}
+    getSettlementOutline,getAreaOutline,listSettlementOutlines,sectorsAround,communityAreasAround,nearestSettlementInCommunity,nearestNeighbourhood}

@@ -308,9 +308,9 @@ function SearchMap({query}) {
     const outline=useOutlines(shownOutline.paths);
     //the settlements of the municipality in focus only, while the municipalities' pills show
     const settlements=useOutlines(level==="municipality" ? shownOutline.settlementPaths : []);
-    const levelLines=useLevelLines(level,view,areas);
-    const lines=useMemo(()=>[levelLines,settlements && {kind:"cadastre",shapes:[{polygons:settlements,muted:shownOutline.muted}]}]
-        .filter(Boolean),[levelLines,settlements,shownOutline.muted]);
+    const levelLines=useLevelLines(level,areas);
+    const lines=useMemo(()=>settlements && [{kind:"cadastre",shapes:[{polygons:settlements,muted:shownOutline.muted}]}],
+        [settlements,shownOutline.muted]);
     const pick=(marker,levels)=>setPicked({...outlineOf(marker),levels});
     const leave=(id)=>setHovered(current=>current===id ? null : current);
     const hoverProps=(id)=>({onMouseEnter:()=>setHovered(id),onMouseLeave:()=>leave(id),
@@ -432,7 +432,7 @@ function SearchMap({query}) {
             <LazyMapView className="search-map-view" center={GREECE_CENTER} zoom={6} cooperative={false}
                 label={t('map.search.title')} markers={markers} renderMarker={renderMarker}
                 onViewChange={setView} fit={fit}
-                outline={outline} outlineKind={shownOutline.kind} outlineMuted={shownOutline.muted} lines={lines}/>
+                outline={outline} outlineKind={shownOutline.kind} outlineMuted={shownOutline.muted} lines={lines} levelLines={levelLines}/>
 
             {(areasFailed || !areas || (pointsReady && pointsData.truncated && shownLevel===level)) &&
                 <div className="search-map-status" role="status">

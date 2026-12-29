@@ -34,11 +34,12 @@ next level normally has, that level's circles show anyway until the broker zooms
   - `GET /api/location/:locationId/outline`, `GET /api/location/sector?lat=&lon=` and
     `GET /api/location/:locationId/settlement-outlines` (a municipality's) answer
     `{success, outline: {id, polygons} | null}`
-  - `GET /api/location/outlines?level=` answers `{success, outlines: [{id, area_id, polygons}]}`: `regional_unit` and
-    `municipality` whole, `sector` for a `bbox`
+  - `GET /map-tiles/outlines.pmtiles`: the thin lines, one layer per level (`regional_unit`, `municipality`, `sector`),
+    built from the database by `npm run db:outline-tiles` (`scripts/build-outline-tiles.js`)
 - **Outline of the circle in focus:** `outlinePaths` and `settlementPaths` in `SearchMap.jsx` pick what to show,
   `useOutlines.js` fetches and caches it, and the `outline` prop of `MapView.jsx` draws it
-- **Thin lines:** `useLevelLines.js` fetches them, and the `lines` prop of `MapView.jsx` (`drawLines`) draws them
+- **Thin lines:** `useLevelLines.js` picks the level, and the `levelLines` prop of `MapView.jsx` (`drawLevelLines`) draws them
+  from the tile file; the focused municipality's settlements go through the `lines` prop (`drawLines`)
 - **Click zoom:** `zoomInto` and `heldLevel` in `SearchMap.jsx`; the `fit` prop of `MapView.jsx`
 
 The downloads and results are git-ignored (`db/data/cadastre/`), so a fresh clone has no outlines until the pipeline
@@ -48,7 +49,7 @@ A database created before 27 December needs the new columns and table:
 
 1. Create any of the four tables it lacks from `db/schema.sql`. If `settlement_outlines` exists already, add its
    `min_lat`, `min_lon`, `max_lat`, `max_lon` and `overview` columns without `NOT NULL`.
-2. Run `6_export.py` with every finished region, then `npm run db:outlines`.
+2. Run `6_export.py` with every finished region, then `npm run db:outlines` and `npm run db:outline-tiles`.
 3. Set the new columns to `NOT NULL`.
 
 ## Decisions to keep
@@ -182,7 +183,7 @@ and its preliminary one (`GEOTEMAXIA_PROKATARKTIKA`), which most of Κέρκυρ
 
 - The Lamia run takes about 12 minutes; steps 3 and 4 are nearly all of it. All of Αττική took 75 and Κεντρική Μακεδονία
   about 2 hours, two batches at once. Two regions at once ran a 12 GB machine out of memory: see the README for the safe way.
-- Around Athens the sector lines are the heaviest thing the map loads: over 1 MB compressed for the widest view.
+- The thin lines are a copy: after loading new outlines or borders, rebuild their file with `npm run db:outline-tiles`.
 - `out/karditsas` goes after `out/thessalias` at export, or it replaces outlines made from final parcels. `out/irakliou`,
   `out/chanion`, `out/lesvou`, `out/chiou`, `out/samou`, `out/kerkyras` and `out/thesprotias` go before `out/kritis`,
   `out/voriou_egaiou`, `out/ionion_nison` and `out/ipirou`, or some outlines stop short.

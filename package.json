@@ -14,6 +14,7 @@
     "db:addresses": "psql -d broker2broker -c 'SET ROLE broker2broker' -f db/load-addresses.psql",
     "db:outlines": "psql -d broker2broker -c 'SET ROLE broker2broker' -f db/load-outlines.psql",
     "db:borders": "psql -d broker2broker -c 'SET ROLE broker2broker' -f db/load-borders.psql",
+    "db:outline-tiles": "node scripts/build-outline-tiles.js",
     "db:osm": "psql -d broker2broker -c 'SET ROLE broker2broker' -c 'CREATE SCHEMA IF NOT EXISTS osm' && osm2pgsql --create --output=flex --style=db/osm/places.lua --schema=osm --database=\"dbname=broker2broker options='-c role=broker2broker'\" db/data/osm/greece-latest.osm.pbf"
   },
   "dependencies": {

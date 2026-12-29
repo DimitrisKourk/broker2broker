@@ -1,5 +1,3 @@
-import { promisify } from 'node:util';
-import { gzip } from 'node:zlib';
 import * as locationService from './location.service.js';
 import { ValidationError } from '../../utils/validationError.js';
 
@@ -72,31 +70,6 @@ const getSettlementOutlines= async (req,res)=>{
     }
 };
 
-const compress=promisify(gzip);
-
-//up to a few MB of coordinates, so it goes out compressed, and the browser may keep it for an hour
-const listOutlines= async (req,res)=>{
-    try{
-        let payload={ database : res.locals.database,
-            level : req.query.level,
-            bbox : req.query.bbox
-        };
-        let result = await locationService.listOutlines(payload);
-        res.set({"Cache-Control":"private, max-age=3600","Vary":"Origin, Accept-Encoding"});
-        if(!req.acceptsEncodings("gzip")) return res.status(200).json(result);
-        const body = await compress(JSON.stringify(result));
-        res.status(200).set("Content-Encoding","gzip").type("json").send(body);
-    }
-    catch (e) {
-        res.removeHeader("Cache-Control");
-        if (e instanceof ValidationError) {
-            return res.status(400).json({success:false,message:e.message,errors:e.errors});
-        }
-        res.status(500).json({success:false,message:"Error listing the outlines"});
-        console.log(e)
-    }
-};
-
 const getSectorAt= async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
@@ -137,4 +110,4 @@ const listRegions= async (req,res)=>{
     }
 };
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,getOutline,getSettlementOutlines,listOutlines,getSectorAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,getOutline,getSettlementOutlines,getSectorAt}

@@ -160,43 +160,6 @@ const getSectorAt= async (payload)=>{
     return {success:true,outline:sector ? {id:sector.kaek7,polygons:sector.polygons} : null};
 }
 
-//the borders are the same for every viewer and change only with a new `npm run db:borders`, so each level is read once
-//per process (an API restart shows new ones). A failed read isn't kept
-const areaOutlines=new Map();
-const cachedAreaOutlines= (database,level)=>{
-    if(!areaOutlines.has(level)){
-        areaOutlines.set(level,locationRepository.listAreaOutlines(database,level).catch(e=>{ areaOutlines.delete(level); throw e; }));
-    }
-    return areaOutlines.get(level);
-}
-
-//the widest box sectors are given for, in degrees of longitude and latitude: the view the map shows them at, padded
-const SECTOR_BOX_MAX=[1.6,1];
-const OUTLINE_BOX_LIMITS=[17,33,32,43];
-
-const parseOutlineBox= (value,[maxWidth,maxHeight])=>{
-    const invalid=(reason)=>new ValidationError("Invalid bbox",{bbox:reason});
-    const parts= typeof value === "string" ? value.split(",") : [];
-    if(parts.length!==4 || parts.some(part=>!/^\d{1,3}(\.\d{1,8})?$/.test(part))) throw invalid("Four numbers: minLon,minLat,maxLon,maxLat");
-    const [west,south,east,north]=parts.map(Number);
-    const [lonLow,latLow,lonHigh,latHigh]=OUTLINE_BOX_LIMITS;
-    if(west>=east || south>=north) throw invalid("Each min below its max");
-    if(west<lonLow || east>lonHigh || south<latLow || north>latHigh) throw invalid("Inside Greece");
-    if(east-west>maxWidth || north-south>maxHeight) throw invalid("Zoom in");
-    return [west,south,east,north];
-}
-
-//the lines the search map draws for a whole level, {outlines:[{id, area_id, polygons}]}: every regional unit's or
-//municipality's border, or the sectors (cut at the settlement outlines) in a bbox. Where none have been built, the list
-//is empty
-const listOutlines= async (payload)=>{
-    const {database,level,bbox}=payload;
-    if(level==="regional_unit" || level==="municipality") return {success:true,outlines:await cachedAreaOutlines(database,level)};
-    if(level!=="sector") throw new ValidationError("Invalid level",{level:"One of: regional_unit, municipality, sector"});
-    const outlines= await locationRepository.settlementSectorsIn(database,parseOutlineBox(bbox,SECTOR_BOX_MAX));
-    return {success:true,outlines:outlines};
-}
-
 const listRegionalUnits= async (payload)=>{
     const regionalUnits= await locationRepository.listRegionalUnits(payload.database);
     return {success:true,regionalUnits:regionalUnits};
@@ -207,4 +170,4 @@ const listRegions= async (payload)=>{
     return {success:true,regions:regions};
 }
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getOutline,getSettlementOutlines,listOutlines,getSectorAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getOutline,getSettlementOutlines,getSectorAt}

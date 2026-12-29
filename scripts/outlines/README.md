@@ -45,7 +45,7 @@ DATA=../../db/data/cadastre
 .venv/bin/python 4_borders.py $DATA/work/lamia $DATA/out/lamia
 .venv/bin/python 5_link.py $DATA/out/lamia
 .venv/bin/python 6_export.py $DATA/out/lamia      # name every finished area, not just the new one
-cd ../.. && npm run db:outlines
+cd ../.. && npm run db:outlines && npm run db:outline-tiles
 ```
 
 That's for one area. A whole region runs in batches of neighbouring communities, each also seeing the land within 500 m
@@ -142,7 +142,7 @@ place (see `db/data/README.md`), from the project root:
 
 ```bash
 scripts/outlines/.venv/bin/python scripts/outlines/area_borders.py   # about 10 seconds
-npm run db:borders
+npm run db:borders && npm run db:outline-tiles
 ```
 
 It merges the communities by our own `location_id`s and simplifies each level (50, 100 and 200 m) with neighbours
@@ -166,11 +166,15 @@ map shows each sector as the cadastre has it.
 
 ## On the search map
 
-Thin lines always show the level below the circles (`GET /api/location/outlines?level=&bbox=`): regional units under
+Thin lines always show the level below the circles, from one tile file (`db/data/tiles/outlines.pmtiles`): regional units under
 the regions, municipalities under the regional units, and under the settlements and listings the sectors, cut at the
 settlement's outline (`settlement_sectors`). The municipalities keep their own borders, and the one whose circle is
 hovered, focused or tapped also shows its settlement outlines, simplified to 25 m
 (`GET /api/location/:locationId/settlement-outlines`). Lines are grey outside the broker's plan.
+
+The tile file is built from the database, so run `npm run db:outline-tiles` (about 30 seconds, needs GDAL's `ogr2ogr`)
+after every `npm run db:outlines` or `npm run db:borders`, or the lines stay the old ones. Without the file the map works,
+without its thin lines. Browsers may keep the old file for an hour.
 
 Hovering, focusing or tapping a circle draws its area's border below zoom 11 (grey for an area outside the broker's
 plan), its settlement's outline from zoom 11, and from zoom 14 the sector its
