@@ -3,7 +3,7 @@
 Draws the built-up outline of each settlement, along real streets and plots, by combining the Hellenic Cadastre's
 parcels (grouped by their KAEK code) with Microsoft's building footprints, and ties each outline to our own
 `location_id`. Run for all 13 regions, with gaps where the cadastre has no data yet (see HANDOFF.md).
-Καρδίτσα comes mostly from parcels that aren't final yet (see Posted parcels).
+Καρδίτσα, Χανιά and Βόρειο Αιγαίο come mostly from parcels that aren't final yet (see Posted parcels).
 
 The outlines are **estimates, not legal boundaries**. Never present one as an official settlement limit (όριο
 οικισμού) or as proof that a property is inside a town plan.
@@ -79,12 +79,26 @@ places next to each other are judged together. For Καρδίτσα (22):
 .venv/bin/python region.py $DATA/parcels/karditsas_anartisi/parcels.gpkg karditsas 1
 ```
 
-At export, name `out/karditsas` **after** `out/thessalias`: the first one named wins, so what comes from final parcels
-stays. The download makes one request at a time and takes a few minutes (about 210,000 parcels for Καρδίτσα); the build
-took 38 minutes, one batch at a time.
+The same was done for these four, with the operating parcels of their region:
+
+| prefix | `out/` folder | area | operating file |
+|--------|---------------|------|----------------|
+| 50 | `chanion` | Χανιά | `kritis` |
+| 33 | `lesvou` | Λέσβος, Λήμνος | `voriou_egaiou` |
+| 51 | `chiou` | Χίος, Ψαρά, Οινούσσες | `voriou_egaiou` |
+| 43 | `samou` | Σάμος, Ικαρία, Φούρνοι | `voriou_egaiou` |
+
+At export the first one named wins, so the order matters:
+
+- `out/karditsas` goes **after** `out/thessalias`, so what comes from final parcels stays.
+- `out/chanion`, `out/lesvou`, `out/chiou` and `out/samou` go **before** `out/kritis` and `out/voriou_egaiou`. Some of the
+  outlines in those two stop where the operating parcels do, and the new ones continue past that.
+
+The download makes one request at a time (about 210,000 parcels for Καρδίτσα, a million for the other four). One batch at
+a time, Καρδίτσα took 38 minutes to build and the other four about two hours together.
 
 Posted parcels can still change after objections. Once the prefecture is in the data.gov.gr file, run its region again
-from that and leave `out/karditsas` out of the export. The layer states no licence of its own: see Licences.
+from that and leave its folder from here out of the export. The layer states no licence of its own: see Licences.
 
 | step | does |
 |------|------|

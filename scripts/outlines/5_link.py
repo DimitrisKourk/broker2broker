@@ -93,6 +93,9 @@ BY_HAND = {
     (22.9688, 37.9156): "OTA-SET-08579",  # Άγιος Κοσμάς, 12 ha in the community of Κυράς Βρύση
     (20.86, 37.7195): "OTA-SET-06123",  # Λαγανάς, 11 ha in the community of Λιθακιά
     (21.4801, 37.6697): "OTA-SET-07529",  # Κολιρέικες Παράγκες, 10 ha in the community of Βαρβάσαινα
+    # the settlement's own point falls just outside, and a smaller one's inside
+    (26.2911, 37.6235): "OTA-SET-10526",  # Άγιος Κήρυκος on Ικαρία, 23 m from its point; the rule gave it to Άγιος Παντελεήμονας
+    (25.0719, 39.8599): "OTA-SET-10642",  # Πλατύ on Λήμνος, 1 m from its point; the rule gave it to Παραλία Πλατέος
 }
 # pieces that don't, or may not, belong to the settlement within NEAR of them, left without one: (lon, lat) inside the piece
 KEEP_OUT = [

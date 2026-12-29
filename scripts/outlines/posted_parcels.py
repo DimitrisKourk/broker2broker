@@ -45,7 +45,8 @@ def ask(**query):
 def download(prefecture, pages):
     where = f"KAEK LIKE '{prefecture}%'"
     expected = ask(where=where, returnCountOnly="true", f="json")["count"]
-    features, last = [], 0
+    # each page becomes a table straight away: a big prefecture's raw pages take too much memory together
+    parts, count, last = [], 0, 0
     while True:
         path = pages / f"{last}.geojson"        # named after the last OBJECTID before it
         if path.exists():
@@ -59,12 +60,13 @@ def download(prefecture, pages):
                 partial.replace(path)
         if not page:
             break
-        features += page
+        parts.append(gpd.GeoDataFrame.from_features(page, crs=LONLAT)[["KAEK", "geometry"]].to_crs(METRES))
+        count += len(page)
         last = max(feature["properties"]["OBJECTID"] for feature in page)
-        print(f"{len(features)} of {expected}", flush=True)
-    if len(features) != expected:
-        raise SystemExit(f"Got {len(features)} parcels, not {expected}: the layer has changed, delete {pages}")
-    return gpd.GeoDataFrame.from_features(features, crs=LONLAT)[["KAEK", "geometry"]].to_crs(METRES)
+        print(f"{count} of {expected}", flush=True)
+    if count != expected:
+        raise SystemExit(f"Got {count} parcels, not {expected}: the layer has changed, delete {pages}")
+    return gpd.GeoDataFrame(pd.concat(parts, ignore_index=True))
 
 
 def main():
