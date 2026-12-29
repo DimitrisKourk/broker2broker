@@ -1,8 +1,9 @@
 """Get the parcels the cadastre has posted for owners to check (ΑΝΑΡΤΗΣΗ), for a prefecture that data.gov.gr's file
 mostly lacks, and join them to that file's own parcels there, ready for region.py. With "operating" at the end, get the
-final parcels on the cadastre's own map (ΛΕΙΤΟΥΡΓΟΥΝ) instead, where the file lacks some of those.
+final parcels on the cadastre's own map (ΛΕΙΤΟΥΡΓΟΥΝ) instead, where the file lacks some of those; with "preliminary",
+the ones from before posting (ΠΡΟΚΑΤΑΡΚΤΙΚΑ).
 
-Usage: python posted_parcels.py <prefecture, KAEK characters 1-2> <operating parcels.shp> <folder> [posted|operating]
+Usage: python posted_parcels.py <prefecture, KAEK characters 1-2> <operating parcels.shp> <folder> [posted|operating|preliminary]
 Writes <folder>/parcels.gpkg. The downloaded pages stay in <folder>/pages, so an interrupted download carries on where it
 stopped; delete them to get newer data. Posted parcels are not final: owners can still object. See README.md, Licences.
 """
@@ -21,7 +22,7 @@ from geo import LONLAT, METRES
 
 # the layer behind maps.ktimatologio.gr; it gives at most 2000 parcels at a time
 URL = "https://services-eu1.arcgis.com/40tFGWzosjaLJpmn/arcgis/rest/services/GEOTEMAXIA_{}_ON_gdb/FeatureServer/0/query"
-LAYERS = {"posted": "ANARTHSH", "operating": "LEITOURGOUN"}
+LAYERS = {"posted": "ANARTHSH", "operating": "LEITOURGOUN", "preliminary": "PROKATARKTIKA"}
 PAGE = 2000
 PAUSE = 1           # seconds between requests: it's a public server
 TRIES = 4

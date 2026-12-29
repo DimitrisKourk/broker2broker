@@ -9,8 +9,8 @@ The search map always draws thin lines under the circles, and a stronger outline
 hovered, focused or clicked. Below zoom 11 the borders cover the whole country. Settlement outlines and sectors exist
 wherever the cadastre has data: Στερεά Ελλάδα (918 settlement outlines, 7865 sectors), Αττική (363 and 4705), Κεντρική Μακεδονία (951 and
 8904), Κρήτη (1205 and 5254), Δυτική Ελλάδα (1131 and 8106), Πελοπόννησος (1415 and 9608), Θεσσαλία (786 and 5656),
-Νότιο Αιγαίο (368 and 3534), Ανατολική Μακεδονία-Θράκη (669 and 6092), Δυτική Μακεδονία (507 and 3994), Ήπειρος (679
-and 2792), Ιόνια Νησιά (274 and 1518) and Βόρειο Αιγαίο (385 and 3169). Anywhere else the map shows just its circles at those levels.
+Νότιο Αιγαίο (368 and 3534), Ανατολική Μακεδονία-Θράκη (669 and 6092), Δυτική Μακεδονία (507 and 3994), Ήπειρος (784
+and 3748), Ιόνια Νησιά (504 and 2388) and Βόρειο Αιγαίο (385 and 3169). Anywhere else the map shows just its circles at those levels.
 
 | zoom | circles | thin lines | outline of the circle in focus |
 |------|---------|------------|--------------------------------|
@@ -73,31 +73,19 @@ forbid distorting the data, and forbid reselling it, even indirectly, without wr
 outlines in a paid product is **unanswered: ask the Hellenic Cadastre in writing**, and mention that sectors are
 trimmed.
 Ask about the posted parcels Καρδίτσα, Χανιά and Βόρειο Αιγαίο are built from as well (the layer `GEOTEMAXIA_ANARTHSH`): it states no licence, and
-they aren't final. Ask about the map's operating layer too (`GEOTEMAXIA_LEITOURGOUN`), which part of Ηράκλειο is from. Dimitris decided on 29 December to add them locally now and write the letter later.
+they aren't final. Ask about the map's operating layer too (`GEOTEMAXIA_LEITOURGOUN`), which part of Ηράκλειο is from,
+and its preliminary one (`GEOTEMAXIA_PROKATARKTIKA`), which most of Κέρκυρα, Παξοί and Θεσπρωτία are from. Dimitris decided on 29 December to add them locally now and write the letter later.
 
 ## Next steps
 
-1. **Fill the gaps.** All 13 regions have been run, but the download only has the operating cadastre. Ten regions are
-   about 100% covered, Θεσσαλία, Βόρειο Αιγαίο and Κρήτη among them since parcels from the cadastre's own map were added
-   (README.md, Posted parcels); these three need running
-   again once the rest of their land is published. The figure is the share of residents in settlements with parcels (at least
-   20 within 500 m of the settlement's point), checked on 28 December (Θεσσαλία, Κρήτη and Βόρειο
-   Αιγαίο on the 29th):
+1. **Fill the gaps.** All 13 regions have been run, but the download only has the operating cadastre. Twelve regions are
+   about 100% covered, Θεσσαλία, Βόρειο Αιγαίο, Κρήτη, Ιόνια Νησιά and Ήπειρος among them since parcels from the cadastre's
+   own map were added (README.md, Posted parcels). Νότιο Αιγαίο is at 49%: Ρόδος, Κως and part of Λέρος are missing from
+   the file and from all three layers of that map (checked on 29 December), so it needs running again once they're
+   published. The figure is the share of residents in settlements with parcels (at least 20 within 500 m of the
+   settlement's point).
 
-   | region | covered | missing |
-   |--------|---------|---------|
-   | Ήπειρος | 94% | Σούλι, most of Φιλιάτες |
-   | Ιόνια Νησιά | 71% | the north and south of Κέρκυρα, Παξοί |
-   | Νότιο Αιγαίο | 49% | Ρόδος, Κως, part of Λέρος |
-
-   What the cadastre's own map has for these, checked on 29 December by counting parcels around settlements of 300 people
-   or more:
-
-   - Κέρκυρα, Παξοί and Θεσπρωτία are in `GEOTEMAXIA_PROKATARKTIKA`, a stage before posting. `posted_parcels.py` doesn't
-     read that one yet.
-   - Ρόδος, Κως and the part of Λέρος are in none of the layers.
-
-   Καρδίτσα, Χανιά and Βόρειο Αιγαίο need running again once their parcels are final.
+   Καρδίτσα, Χανιά, Βόρειο Αιγαίο, Κέρκυρα, Παξοί and Θεσπρωτία need running again once their parcels are final.
 
    Download the region's new parcel file from data.gov.gr, delete its folder `out/<region>/batches` and run `region.py`
    again. Then pass every region to `6_export.py`, because the tables are replaced whole. Check the thresholds on a real
@@ -141,10 +129,10 @@ they aren't final. Ask about the map's operating layer too (`GEOTEMAXIA_LEITOURG
   - Ανατολική Μακεδονία-Θράκη: all 61. 79 pieces (404 ha) have no settlement, the largest between Ξάνθη and Εύμοιρο
     (71 ha).
   - Δυτική Μακεδονία: all 29. 27 pieces (124 ha) have no settlement, the largest by Πτολεμαΐδα.
-  - Ήπειρος: 39 of 42. Παραμυθιά, Πέρδικα and Σύβοτα have no parcels in the file. 97 pieces (280 ha) have no settlement; the
-    largest, 28 ha, is industrial, by Ζωοδόχος.
-  - Ιόνια Νησιά: 20 of 27, and the other 7 are all on Κέρκυρα. The city and the area up to Ύψος are covered; the island's north
-    and south and Παξοί have no parcels. 145 pieces (517 ha) have no settlement, the largest on Ζάκυνθος around Λαγανάς (55
+  - Ήπειρος: all 42, 3 of them (Παραμυθιά, Πέρδικα and Σύβοτα) since preliminary parcels were added (below). Without those,
+    97 pieces (280 ha) have no settlement; the largest, 28 ha, is industrial, by Ζωοδόχος.
+  - Ιόνια Νησιά: 26 of 27, 6 of them since preliminary parcels were added (below). Ποταμός is covered by the city of
+    Κέρκυρα's. Without those parcels, 145 pieces (517 ha) have no settlement, the largest on Ζάκυνθος around Λαγανάς (55
     and 46 ha), where building is scattered and the outlines are ragged.
   - Βόρειο Αιγαίο: all 26, 17 of them since posted parcels were added (below). The operating file only covers Μυτιλήνη and
     the south-east of Λέσβος, the town and south of Χίος, and the town of Σάμος.
@@ -173,6 +161,17 @@ they aren't final. Ask about the map's operating layer too (`GEOTEMAXIA_LEITOURG
   1,000 people or more. The largest with nothing around it is Σίλαμος (193 people). 15 outlines were compared with
   satellite images and matched. None loaded before was lost, and 26 changed by less than a hectare each. 55 pieces (115 ha)
   have no settlement. Not yet checked in the app.
+- Κέρκυρα with Παξοί and Θεσπρωτία were built from preliminary parcels and loaded the same day, adding 335 outlines:
+
+  | area | settlements with an outline | residents in them | pieces with no settlement |
+  |------|-----------------------------|-------------------|---------------------------|
+  | Κέρκυρα, Παξοί | 241 of 324 | 91% | 63 (198 ha) |
+  | Θεσπρωτία | 124 of 174 | 97% | 14 (45 ha) |
+
+  The largest with nothing around it is Κεφαλόβρυσο in Θεσπρωτία (171 people). A sample from each was compared with
+  satellite images and matched, but where houses are scattered among trees (Κυρά Χρυσικού, Πουλάδες, Προδρόμι) only the
+  dense centre is inside. None loaded before was lost; 13 changed, and only Κανάλι and Γαζάτικα grew noticeably. Αχαράβη is
+  tied by hand, like Άγιος Κήρυκος. Not yet checked in the app.
 - Not tested: touch screens, switching language with lines showing, or the thin lines in Chrome.
 
 ## Good to know
@@ -181,7 +180,8 @@ they aren't final. Ask about the map's operating layer too (`GEOTEMAXIA_LEITOURG
   about 2 hours, two batches at once. Two regions at once ran a 12 GB machine out of memory: see the README for the safe way.
 - Around Athens the sector lines are the heaviest thing the map loads: over 1 MB compressed for the widest view.
 - `out/karditsas` goes after `out/thessalias` at export, or it replaces outlines made from final parcels. `out/irakliou`,
-  `out/chanion`, `out/lesvou`, `out/chiou` and `out/samou` go before `out/kritis` and `out/voriou_egaiou`, or some outlines stop short.
+  `out/chanion`, `out/lesvou`, `out/chiou`, `out/samou`, `out/kerkyras` and `out/thesprotias` go before `out/kritis`,
+  `out/voriou_egaiou`, `out/ionion_nison` and `out/ipirou`, or some outlines stop short.
 - The data.gov.gr server is slow and drops connections. Resume with `curl -C -`.
 - Καστελλόριζο is a shapefile of its own in Νότιο Αιγαίο's download. It says EPSG:2100 but its coordinates are UTM 35N
   (EPSG:32635), so it was run from a corrected copy, `db/data/cadastre/work/kastelorizo_utm/`. Its results are in

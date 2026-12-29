@@ -3,8 +3,8 @@
 Draws the built-up outline of each settlement, along real streets and plots, by combining the Hellenic Cadastre's
 parcels (grouped by their KAEK code) with Microsoft's building footprints, and ties each outline to our own
 `location_id`. Run for all 13 regions, with gaps where the cadastre has no data yet (see HANDOFF.md).
-Καρδίτσα, Χανιά and Βόρειο Αιγαίο come mostly from parcels that aren't final yet, and part of Ηράκλειο from the
-cadastre's own map (see Posted parcels).
+Καρδίτσα, Χανιά and Βόρειο Αιγαίο come mostly from parcels that aren't final yet, as do most of
+Κέρκυρα, Παξοί and Θεσπρωτία, and part of Ηράκλειο comes from the cadastre's own map (see Posted parcels).
 
 The outlines are **estimates, not legal boundaries**. Never present one as an official settlement limit (όριο
 οικισμού) or as proof that a property is inside a town plan.
@@ -92,8 +92,8 @@ The same was done for these four, with the operating parcels of their region:
 At export the first one named wins, so the order matters:
 
 - `out/karditsas` goes **after** `out/thessalias`, so what comes from final parcels stays.
-- `out/irakliou` (below), `out/chanion`, `out/lesvou`, `out/chiou` and `out/samou` go **before** `out/kritis` and `out/voriou_egaiou`. Some of the
-  outlines in those two stop where the operating parcels do, and the new ones continue past that.
+- `out/chanion`, `out/lesvou`, `out/chiou`, `out/samou`, and `out/irakliou`, `out/kerkyras` and `out/thesprotias` (below) go
+  **before** `out/kritis`, `out/voriou_egaiou`, `out/ionion_nison` and `out/ipirou`. Some of the outlines in those four stop where the operating parcels do, and the new ones continue past that.
 
 The download makes one request at a time (about 210,000 parcels for Καρδίτσα, a million for the other four). One batch at
 a time, Καρδίτσα took 38 minutes to build and the other four about two hours together.
@@ -110,6 +110,17 @@ The file can also lack parcels that are already final: for Ηράκλειο (17)
 ```
 
 Where both have a parcel, the file's is used. This layer states no licence either.
+
+With `preliminary` it reads `GEOTEMAXIA_PROKATARKTIKA`, the parcels from before they're posted. They're the least settled
+of the three and state no licence. Κέρκυρα with Παξοί (24) and Θεσπρωτία (18) come from it, together about 40 minutes to
+build:
+
+```bash
+.venv/bin/python posted_parcels.py 24 $DATA/parcels/ionion_nison/*.shp $DATA/parcels/kerkyras_prokatarktika preliminary
+.venv/bin/python region.py $DATA/parcels/kerkyras_prokatarktika/parcels.gpkg kerkyras 1
+.venv/bin/python posted_parcels.py 18 $DATA/parcels/ipirou/*.shp $DATA/parcels/thesprotias_prokatarktika preliminary
+.venv/bin/python region.py $DATA/parcels/thesprotias_prokatarktika/parcels.gpkg thesprotias 1
+```
 
 | step | does |
 |------|------|
@@ -179,7 +190,7 @@ in. An exact pin gets none.
 
 - **Hellenic Cadastre** ([terms](https://www.ktimatologio.gr/oroi-xrisis)): credit required ("Πηγή δεδομένων:
   Ν.Π.Δ.Δ. ΕΛΛΗΝΙΚΟ ΚΤΗΜΑΤΟΛΟΓΙΟ"). Changes to the data must be stated, distorting it is forbidden, and reselling it, directly
-  or indirectly, needs their written permission. The map's own layers (posted and operating parcels) state no licence, and we found no
-  official download of the posted ones. **Settle whether these outlines are allowed before they go live in a paid product**
+  or indirectly, needs their written permission. The map's own layers (operating, posted and preliminary parcels) state no licence, and we
+  found no official download of the posted ones (we haven't looked for one of the preliminary ones). **Settle whether these outlines are allowed before they go live in a paid product**
 - **Microsoft building footprints**: CDLA Permissive 2.0
 - **ELSTAT** (the settlement points and the area borders, credited on the map): see `db/data/README.md`
