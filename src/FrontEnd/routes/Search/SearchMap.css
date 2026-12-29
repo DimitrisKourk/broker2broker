@@ -201,6 +201,24 @@
     color: var(--color-bg);
     box-shadow: 0 0 0 3px var(--color-text);
 }
+/* the ring goes on around the pill's ends: a layer of its own, cut just inside where they join so it
+   doesn't cross the count (cutting the end itself would shave its text) */
+.search-map-pill.is-lit :is(.search-map-name, .search-map-badge)::after {
+    content: "";
+    position: absolute;
+    inset: -1px; /* over the end's border */
+    border-radius: inherit;
+    box-shadow: 0 0 0 3px var(--color-text);
+    pointer-events: none;
+}
+.search-map-pill.name-right.is-lit .search-map-name::after,
+.search-map-pill.name-left.is-lit .search-map-badge::after {
+    clip-path: inset(-3px -3px -3px 2px);
+}
+.search-map-pill.name-left.is-lit .search-map-name::after,
+.search-map-pill.name-right.is-lit .search-map-badge::after {
+    clip-path: inset(-3px 2px -3px -3px);
+}
 .search-map-point.is-lit {
     transform: scale(1.3);
 }
