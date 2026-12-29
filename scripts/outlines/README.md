@@ -3,6 +3,7 @@
 Draws the built-up outline of each settlement, along real streets and plots, by combining the Hellenic Cadastre's
 parcels (grouped by their KAEK code) with Microsoft's building footprints, and ties each outline to our own
 `location_id`. Run for all 13 regions, with gaps where the cadastre has no data yet (see HANDOFF.md).
+Καρδίτσα comes mostly from parcels that aren't final yet (see Posted parcels).
 
 The outlines are **estimates, not legal boundaries**. Never present one as an official settlement limit (όριο
 οικισμού) or as proof that a property is inside a town plan.
@@ -65,6 +66,25 @@ systemd-run --user --unit=outlines --collect -p MemoryMax=5G -p MemorySwapMax=1G
   -p WorkingDirectory=$PWD $PWD/.venv/bin/python -u region.py $PWD/$DATA/parcels/stereas_elladas/<file>.shp stereas_elladas 1
 journalctl --user -u outlines -f      # follow it
 ```
+
+### Posted parcels
+
+The data.gov.gr file only has the areas where the cadastre operates. Where it has posted its parcels for owners to check
+(ανάρτηση), its own map shows them from a separate public layer, `GEOTEMAXIA_ANARTHSH`. `posted_parcels.py` downloads one
+prefecture from it, by the first two characters of the KAEK, and adds the operating parcels of the same prefecture, so
+places next to each other are judged together. For Καρδίτσα (22):
+
+```bash
+.venv/bin/python posted_parcels.py 22 $DATA/parcels/thessalias/*.shp $DATA/parcels/karditsas_anartisi
+.venv/bin/python region.py $DATA/parcels/karditsas_anartisi/parcels.gpkg karditsas 1
+```
+
+At export, name `out/karditsas` **after** `out/thessalias`: the first one named wins, so what comes from final parcels
+stays. The download makes one request at a time and takes a few minutes (about 210,000 parcels for Καρδίτσα); the build
+took 38 minutes, one batch at a time.
+
+Posted parcels can still change after objections. Once the prefecture is in the data.gov.gr file, run its region again
+from that and leave `out/karditsas` out of the export. The layer states no licence of its own: see Licences.
 
 | step | does |
 |------|------|
@@ -133,7 +153,8 @@ in. An exact pin gets none.
 ## Licences
 
 - **Hellenic Cadastre** ([terms](https://www.ktimatologio.gr/oroi-xrisis)): credit required ("Πηγή δεδομένων:
-  Ν.Π.Δ.Δ. ΕΛΛΗΝΙΚΟ ΚΤΗΜΑΤΟΛΟΓΙΟ"). Altering the content, or reselling it directly or indirectly, needs their written
-  permission. **Settle whether that covers these outlines before they go live in a paid product**
+  Ν.Π.Δ.Δ. ΕΛΛΗΝΙΚΟ ΚΤΗΜΑΤΟΛΟΓΙΟ"). Changes to the data must be stated, distorting it is forbidden, and reselling it, directly
+  or indirectly, needs their written permission. The posted parcels' layer has no licence of its own, and we found no
+  official download of it. **Settle whether these outlines are allowed before they go live in a paid product**
 - **Microsoft building footprints**: CDLA Permissive 2.0
 - **ELSTAT** (the settlement points and the area borders, credited on the map): see `db/data/README.md`

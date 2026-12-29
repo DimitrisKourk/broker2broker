@@ -1,6 +1,6 @@
 # Handoff: map outlines from the cadastre
 
-State on 28 December 2026, for whoever picks this up next. How the pipeline works, how to run it and its limits are in
+State on 29 December 2026, for whoever picks this up next. How the pipeline works, how to run it and its limits are in
 [README.md](README.md); this file covers where things stand, what was decided and what comes next.
 
 ## Where it stands
@@ -8,7 +8,7 @@ State on 28 December 2026, for whoever picks this up next. How the pipeline work
 The search map always draws thin lines under the circles, and a stronger outline around the place whose circle is
 hovered, focused or clicked. Below zoom 11 the borders cover the whole country. Settlement outlines and sectors exist
 wherever the cadastre has data: Στερεά Ελλάδα (918 settlement outlines, 7865 sectors), Αττική (363 and 4705), Κεντρική Μακεδονία (951 and
-8904), Κρήτη (735 and 3335), Δυτική Ελλάδα (1131 and 8106), Πελοπόννησος (1415 and 9608), Θεσσαλία (615 and 4421),
+8904), Κρήτη (735 and 3335), Δυτική Ελλάδα (1131 and 8106), Πελοπόννησος (1415 and 9608), Θεσσαλία (786 and 5656),
 Νότιο Αιγαίο (368 and 3534), Ανατολική Μακεδονία-Θράκη (669 and 6092), Δυτική Μακεδονία (507 and 3994), Ήπειρος (679
 and 2792), Ιόνια Νησιά (274 and 1518) and Βόρειο Αιγαίο (63 and 352). Anywhere else the map shows just its circles at those levels.
 
@@ -68,24 +68,30 @@ A database created before 27 December needs the new columns and table:
 
 ## Before launch
 
-The cadastre's terms require credit, which the map and the About page give. They also forbid altering the data, or
-reselling it even indirectly, without written permission. Whether that covers outlines in a paid product is
-**unanswered: ask the Hellenic Cadastre in writing**, and mention that sectors are trimmed.
+The cadastre's terms require credit, which the map and the About page give. They also require any change to be stated,
+forbid distorting the data, and forbid reselling it, even indirectly, without written permission. Whether that covers
+outlines in a paid product is **unanswered: ask the Hellenic Cadastre in writing**, and mention that sectors are
+trimmed.
+Ask about the posted parcels Καρδίτσα is built from as well (the layer `GEOTEMAXIA_ANARTHSH`): it states no licence, and
+they aren't final. Dimitris decided on 29 December to add them locally now and write the letter later.
 
 ## Next steps
 
-1. **Fill the gaps.** All 13 regions have been run, but the download only has the operating cadastre. Seven regions are
-   about 100% covered; these six need running again once the rest of their land is published. The figure is the share of
-   residents in settlements with parcels (at least 20 within 500 m of the settlement's point), checked on 28 December:
+1. **Fill the gaps.** All 13 regions have been run, but the download only has the operating cadastre. Eight regions are
+   about 100% covered, Θεσσαλία among them since Καρδίτσα was added from posted parcels; these five need running again
+   once the rest of their land is published. The figure is the share of residents in settlements with parcels (at least
+   20 within 500 m of the settlement's point), checked on 28 December (Θεσσαλία on the 29th):
 
    | region | covered | missing |
    |--------|---------|---------|
    | Ήπειρος | 94% | Σούλι, most of Φιλιάτες |
-   | Θεσσαλία | 91% | most of Καρδίτσα outside the city |
    | Κρήτη | about 80% | Μαλεβίζι, Χερσόνησος, most of Χανιά |
    | Ιόνια Νησιά | 71% | the north and south of Κέρκυρα, Παξοί |
    | Νότιο Αιγαίο | 49% | Ρόδος, Κως, part of Λέρος |
    | Βόρειο Αιγαίο | 47% | most of Λέσβος and Σάμος, the north of Χίος, all the other islands |
+
+   Some of these may be in the posted parcels too (README.md, Posted parcels); that hasn't been checked. Καρδίτσα needs
+   running again once its parcels are final.
 
    Download the region's new parcel file from data.gov.gr, delete its folder `out/<region>/batches` and run `region.py`
    again. Then pass every region to `6_export.py`, because the tables are replaced whole. Check the thresholds on a real
@@ -122,9 +128,9 @@ reselling it even indirectly, without written permission. Whether that covers ou
 - The outlines of the other eight regions were checked on pictures without a base map, not yet in the app. Settlements with
   1,000 people or more that have one:
   - Πελοπόννησος: all 72 settlements with 1,000 people or more have one. 198 built-up pieces (839 ha) have no settlement.
-  - Θεσσαλία: 56 of 64. The other 8 are in Καρδίτσα (Σοφάδες, Παλαμάς and Μουζάκι among them) and have no parcels in the
-    file. 61 pieces (328 ha) have no settlement, the largest (39 ha) just outside Τρίκαλα. The large gaps in Λάρισα's
-    outline are mostly big plots with few buildings, not an error.
+  - Θεσσαλία: all 64, 8 of them in Καρδίτσα from posted parcels (below). Without those, 61 pieces (328 ha) have no
+    settlement, the largest (39 ha) just outside Τρίκαλα. The large gaps in Λάρισα's outline are mostly big plots with
+    few buildings, not an error.
   - Νότιο Αιγαίο: 27 of 51. Of the rest, 23 are in Ρόδος, Κως and Λακκί, which have no parcels; Πάνορμος is covered by
     Κάλυμνος's. 53 pieces (143 ha) have no settlement.
   - Ανατολική Μακεδονία-Θράκη: all 61. 79 pieces (404 ha) have no settlement, the largest between Ξάνθη and Εύμοιρο
@@ -139,6 +145,10 @@ reselling it even indirectly, without written permission. Whether that covers ou
     town of Σάμος. The outlines of Χίος and Σάμος stop where the parcels do. 16 pieces (30 ha) have no settlement.
 - On 28 December the unlinked pieces of 10 ha or more within 2 km of a settlement were checked on satellite images: 69 were
   tied by hand, and 57 are undecided. The new outlines were checked the same way, not yet in the app.
+- Καρδίτσα was built from posted parcels on 29 December and loaded: 178 of its 285 settlements have an outline (7 before),
+  with 98% of its residents. The other 107 are mostly mountain hamlets with too few houses close together; the largest is
+  Λαγκάδι (165 people). 15 outlines were compared with satellite images and matched, some with ragged edges. No outline or
+  sector loaded before changed. 8 pieces (30 ha) have no settlement. Not yet checked in the app.
 - Not tested: touch screens, switching language with lines showing, or the thin lines in Chrome.
 
 ## Good to know
@@ -146,6 +156,7 @@ reselling it even indirectly, without written permission. Whether that covers ou
 - The Lamia run takes about 12 minutes; steps 3 and 4 are nearly all of it. All of Αττική took 75 and Κεντρική Μακεδονία
   about 2 hours, two batches at once. Two regions at once ran a 12 GB machine out of memory: see the README for the safe way.
 - Around Athens the sector lines are the heaviest thing the map loads: over 1 MB compressed for the widest view.
+- `out/karditsas` goes after `out/thessalias` at export, or it replaces outlines made from final parcels.
 - The data.gov.gr server is slow and drops connections. Resume with `curl -C -`.
 - Καστελλόριζο is a shapefile of its own in Νότιο Αιγαίο's download. It says EPSG:2100 but its coordinates are UTM 35N
   (EPSG:32635), so it was run from a corrected copy, `db/data/cadastre/work/kastelorizo_utm/`. Its results are in
