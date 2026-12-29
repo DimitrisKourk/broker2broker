@@ -4,11 +4,11 @@ import { apiFetch } from "../../utils/apiClient";
 //how many areas the trail names under each level's pills: the ones above them. The settlements are named by their pills
 const DEPTH={region:0,regional_unit:1,municipality:2,settlement:3,point:3};
 
-//the area a click led to, while the map is still where that click put it: the middle of its box may be outside it
+//the area a click or the search bar led to, while the map is still where that put it: the middle of its box may be outside it
 //(Αττική's reaches Κύθηρα). null once the map has moved
 const clickedArea=(view,level)=>{
     const {fitted,center}=view ?? {};
-    if(!fitted?.areaId || fitted.level!==level) return null;
+    if(!fitted?.areaId || (fitted.level && fitted.level!==level)) return null;
     const still=Math.abs(fitted.center.lat-center.lat)<1e-4 && Math.abs(fitted.center.lon-center.lon)<1e-4;
     return still ? fitted.areaId : null;
 }

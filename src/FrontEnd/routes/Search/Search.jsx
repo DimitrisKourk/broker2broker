@@ -316,7 +316,7 @@ function Search() {
                     ? <p className="search-zone-note">{t(auth.user.role===ROLES.SUPER_ADMIN ? 'search.admin.noteSuper' : 'search.admin.note')}</p>
                     : <SearchZoneNote zone={zone}/>}
 
-                {view==="map" && <SearchMap query={mapQuery}/>}
+                {view==="map" && <SearchMap query={mapQuery} places={places.map(place=>place.id)}/>}
 
                 {view==="list" &&
                 <div ref={resultsList} aria-busy={status==="loading" || refreshing}

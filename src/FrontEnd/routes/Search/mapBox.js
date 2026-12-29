@@ -21,3 +21,8 @@ export const paddedBox=([west,south,east,north],maxSpan)=>{
 
 export const contains=(outer,[west,south,east,north])=>
     outer[0]<=west && outer[1]<=south && outer[2]>=east && outer[3]>=north;
+
+//the box around a set of boxes, or null for none
+export const union=(boxes)=>boxes.reduce((all,box)=>all
+    ? [Math.min(all[0],box[0]),Math.min(all[1],box[1]),Math.max(all[2],box[2]),Math.max(all[3],box[3])]
+    : box,null);

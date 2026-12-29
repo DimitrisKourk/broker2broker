@@ -136,6 +136,25 @@ const getSettlementOutline= async (database,locationId)=>{
     return rows[0]?.polygons ?? null;
 }
 
+//settlements and neighbourhoods by id, with their municipality, point and box; one without a point is left out
+const listPlaces= async (database,ids)=>{
+    const sql = `SELECT l.location_id AS id, l.location_id AS settlement_id, l.municipality_id,
+                        l.lat::float8 AS lat, l.lon::float8 AS lon,
+                        ARRAY[coalesce(o.min_lon,l.lon),coalesce(o.min_lat,l.lat),
+                              coalesce(o.max_lon,l.lon),coalesce(o.max_lat,l.lat)]::float8[] AS bounds
+                 FROM locations l
+                 LEFT JOIN settlement_outlines o ON o.location_id = l.location_id
+                 WHERE l.location_id = ANY($1::varchar[]) AND l.level = 'settlement' AND l.lat IS NOT NULL
+                 UNION ALL
+                 SELECT n.neighbourhood_id, n.location_id, l.municipality_id, n.lat::float8, n.lon::float8,
+                        ARRAY[n.lon,n.lat,n.lon,n.lat]::float8[]
+                 FROM neighbourhoods n
+                 JOIN locations l ON l.location_id = n.location_id
+                 WHERE n.neighbourhood_id = ANY($1::varchar[])`;
+    const {rows} = await database.query(sql,[ids]);
+    return rows;
+}
+
 //a municipality's, regional unit's or region's border
 const getAreaOutline= async (database,locationId)=>{
     const {rows} = await database.query(`SELECT polygons FROM area_outlines WHERE location_id = $1`,[locationId]);
@@ -207,4 +226,4 @@ const nearestNeighbourhood= async (database,locationId,lat,lon,maxMetres)=>{
 }
 
 export {searchAreas,searchPlaces,listNeighbourhoods,listRegionalUnits,listRegions,getSettlementPoint,
-    getSettlementOutline,getAreaOutline,listSettlementOutlines,sectorsAround,communityAreasAround,nearestSettlementInCommunity,nearestNeighbourhood}
+    getSettlementOutline,getAreaOutline,listPlaces,listSettlementOutlines,sectorsAround,communityAreasAround,nearestSettlementInCommunity,nearestNeighbourhood}

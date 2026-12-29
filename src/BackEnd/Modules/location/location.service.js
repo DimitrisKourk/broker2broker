@@ -9,6 +9,9 @@ const QUERY_MAX_LENGTH=50;
 const RESULT_LIMIT=10;
 const AREA_SLOTS=3;     //of RESULT_LIMIT, at most this many municipalities/regional units (scope=search)
 const SETTLEMENT_ID=/^OTA-SET-\d{5}$/;
+//an OSM place, or the generated "Κέντρο" of a settlement (see property.service.js)
+const NEIGHBOURHOOD_ID=/^(OSM-[NWR]-\d+|CTR-OTA-SET-\d{5})$/;
+const PLACES_LIMIT=10;  //as many as a search takes
 const AREA_ID=/^OTA-(MUN|RU|REG)-\d{5}$/;
 const MUNICIPALITY_ID=/^OTA-MUN-\d{5}$/;
 //metres: how far a pin may be from a neighbourhood's point for placeAt to suggest it
@@ -178,6 +181,19 @@ const getMunicipalityAt= async (payload)=>{
     return {success:true,municipality_id:settlement?.municipality_id ?? null};
 }
 
+//settlements and neighbourhoods by id, for the search map: {id, settlement_id, municipality_id, lat, lon, bounds}. bounds
+//([west,south,east,north]) is a settlement's outline's, or just the point without one and for a neighbourhood.
+//Unknown ids are left out
+const getPlaces= async (payload)=>{
+    const ids= [].concat(payload.ids ?? []);
+    const valid= ids.length>0 && ids.length<=PLACES_LIMIT
+        && ids.every(id=>typeof id === "string" && (SETTLEMENT_ID.test(id) || NEIGHBOURHOOD_ID.test(id)));
+    if(!valid){
+        throw new ValidationError("Invalid places", {id:`1-${PLACES_LIMIT} settlement or neighbourhood ids are required`});
+    }
+    return {success:true,places:await locationRepository.listPlaces(payload.database,ids)};
+}
+
 const listRegionalUnits= async (payload)=>{
     const regionalUnits= await locationRepository.listRegionalUnits(payload.database);
     return {success:true,regionalUnits:regionalUnits};
@@ -188,4 +204,4 @@ const listRegions= async (payload)=>{
     return {success:true,regions:regions};
 }
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getOutline,getSettlementOutlines,getSectorAt,getMunicipalityAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getOutline,getSettlementOutlines,getSectorAt,getMunicipalityAt,getPlaces}

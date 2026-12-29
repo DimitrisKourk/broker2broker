@@ -107,6 +107,23 @@ const getMunicipalityAt= async (req,res)=>{
     }
 };
 
+const getPlaces= async (req,res)=>{
+    try{
+        let payload={ database : res.locals.database,
+            ids : req.query.id
+        };
+        let result = await locationService.getPlaces(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        res.status(500).json({success:false,message:"Error finding the places"});
+        console.log(e)
+    }
+};
+
 const listRegionalUnits= async (req,res)=>{
     try{
         let result = await locationService.listRegionalUnits({database : res.locals.database});
@@ -129,4 +146,4 @@ const listRegions= async (req,res)=>{
     }
 };
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,getOutline,getSettlementOutlines,getSectorAt,getMunicipalityAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,getOutline,getSettlementOutlines,getSectorAt,getMunicipalityAt,getPlaces}

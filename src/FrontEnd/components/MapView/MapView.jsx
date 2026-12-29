@@ -53,10 +53,10 @@ const OUTLINE_SOURCES={
     area:{id:"area-border",credit:'<a href="https://www.statistics.gr" target="_blank" rel="noopener noreferrer">Πηγή δεδομένων: ΕΛΣΤΑΤ</a>'}
 };
 
-//outline: {polygons, kind, muted}. The other kind's source is emptied, so only one shows
-const drawOutline=(map,{polygons,kind,muted})=>{
+//outline: {polygons, kind, muted, others}; others: polygons of the other kind, whose source is emptied without any
+const drawOutline=(map,{polygons,kind,muted,others})=>{
     for(const [name,{id,credit}] of Object.entries(OUTLINE_SOURCES)){
-        const shown=name===kind ? polygons : null;
+        const shown=name===kind ? polygons : others;
         const source=map.getSource(id);
         if(!source && !shown) continue;
         //muted travels with the shape, so the two always change together
@@ -145,6 +145,7 @@ const viewOf=(map)=>{
 //approxArea: {lat,lon,radius} in metres, drawn as a soft circle. label: the map's accessible name.
 //outline: a place's shape as [polygon][ring][[lon,lat]], or null; pass the same array until it changes.
 //outlineKind: whose data it is, "cadastre" or "area" (see OUTLINE_SOURCES); outlineMuted: grey, for a locked place.
+//outlineOthers: like outline, places of the other kind shown with it, or null.
 //lines: [{kind, shapes:[{polygons, muted}]}] or null, at most one of each kind: many places' borders drawn thin under the outline, with the kinds
 //and grey of outline; pass the same object until it changes.
 //levelLines: {layer, locked} or null: every border of a level, from the outlines' tile file, under all of these; layer is
@@ -156,7 +157,7 @@ const viewOf=(map)=>{
 //cooperative: false lets the wheel and one finger move a map that is the page's main content, rather than one inside a
 //scrolling form
 export default function MapView({center, zoom, pin=null, pinDefault=false, onPinChange, approxArea=null, outline=null,
-                                 outlineKind="cadastre", outlineMuted=false, lines=null, levelLines=null, label, className,
+                                 outlineKind="cadastre", outlineMuted=false, outlineOthers=null, lines=null, levelLines=null, label, className,
                                  markers=null, renderMarker, onViewChange, fit=null, cooperative=true}) {
     const { t, i18n } = useTranslation();
     const lang=i18n.resolvedLanguage==="en" ? "en" : "el";
@@ -172,7 +173,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     //the last fit, with the center and zoom it led to, reported with each view
     const fittedRef=useRef(null);
     const areaRef=useRef(approxArea);
-    const outlineRef=useRef({polygons:outline,kind:outlineKind,muted:outlineMuted});
+    const outlineRef=useRef({polygons:outline,kind:outlineKind,muted:outlineMuted,others:outlineOthers});
     const linesRef=useRef(lines);
     const levelLinesRef=useRef(levelLines);
     //whether the style takes new sources; map.isStyleLoaded() is also false whenever tiles are still coming
@@ -187,7 +188,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         onPinChangeRef.current=onPinChange;
         onViewChangeRef.current=onViewChange;
         areaRef.current=approxArea;
-        outlineRef.current={polygons:outline,kind:outlineKind,muted:outlineMuted};
+        outlineRef.current={polygons:outline,kind:outlineKind,muted:outlineMuted,others:outlineOthers};
         linesRef.current=lines;
         levelLinesRef.current=levelLines;
     });
@@ -314,8 +315,8 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
 
     useEffect(()=>{
         //before the style is in, its style.load draws whatever outline is current by then
-        if(mapRef.current && styleReady.current) drawOutline(mapRef.current,{polygons:outline,kind:outlineKind,muted:outlineMuted});
-    },[outline,outlineKind,outlineMuted]);
+        if(mapRef.current && styleReady.current) drawOutline(mapRef.current,{polygons:outline,kind:outlineKind,muted:outlineMuted,others:outlineOthers});
+    },[outline,outlineKind,outlineMuted,outlineOthers]);
 
     useEffect(()=>{
         if(mapRef.current && styleReady.current) drawLines(mapRef.current,lines);

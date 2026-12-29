@@ -276,10 +276,17 @@
 .search-map-trail .search-map-trail-more {
     display: none;
 }
+/* the country's separator is only for a "…" before it */
+.search-map-trail .search-map-trail-more + li::before {
+    display: none;
+}
 @media (max-width: 599px) {
     /* the last two names, and "…" for the ones before them */
     .search-map-trail .search-map-trail-more {
         display: flex;
+    }
+    .search-map-trail .search-map-trail-more + li::before {
+        display: inline;
     }
     .search-map-trail:not(.is-open) .search-map-trail-early {
         display: none;

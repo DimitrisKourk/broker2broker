@@ -58,6 +58,13 @@ export default function locationRouter(data) {
         }
     );
 
+    //where the settlements and neighbourhoods picked in the search bar are, for the search map to go to
+    router.get("/places",isActiveMember,async (req, res) => {
+        res.locals.database = data.db;
+        await locationController.getPlaces(req, res);
+        }
+    );
+
     //every regional unit with its region, for the admin's primary-location dropdown
     router.get("/regional-units",isAdmin,async (req, res) => {
         res.locals.database = data.db;

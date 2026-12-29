@@ -13,7 +13,9 @@ import { useLevelLines } from "./useLevelLines";
 import { useMapTrail } from "./useMapTrail";
 import SearchMapTrail from "./SearchMapTrail";
 import LockIcon from "./LockIcon";
-import { clippedView, contains, paddedBox } from "./mapBox";
+import { clippedView, contains, paddedBox, union } from "./mapBox";
+import { LEVELS, closestZoom, levelAt, levelBelow } from "./mapLevels";
+import { loadPlaces, placesView } from "./placesView";
 import "./SearchMap.css";
 
 //The search on a map: a pill per area with how many listings match there, the area level following the zoom
@@ -25,20 +27,8 @@ import "./SearchMap.css";
 //the whole country, for a plan that covers it (and the first frame, before the areas arrive)
 const GREECE=[19.3,34.8,29.7,41.8];
 const GREECE_CENTER={lat:38.3,lon:24.5};
-//each level's pills show below its zoom limit
-const BANDS=[["region",7],["regional_unit",9],["municipality",11],["settlement",14],["point",Infinity]];
-const levelAt=(zoom)=>BANDS.find(([,limit])=>zoom<limit)[0];
-const LEVELS=BANDS.map(([name])=>name);
-const levelBelow=(level)=>LEVELS[LEVELS.indexOf(level)+1];
-//the closest a click on a settlement lands
-const POINTS_ZOOM=14;
 //as wide as one points request may be: just under SEARCH_BBOX_MAX_* in property.service.js, so rounding can't pass it
 const MAX_SPAN=[1.59,0.99];
-
-//the box around a set of boxes
-const union=(boxes)=>boxes.reduce((all,box)=>all
-    ? [Math.min(all[0],box[0]),Math.min(all[1],box[1]),Math.max(all[2],box[2]),Math.max(all[3],box[3])]
-    : box,null);
 
 //two screen boxes (DOMRects) that overlap
 const overlaps=(a,b)=>a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom;
@@ -130,8 +120,8 @@ const settlementPaths=({kind,item})=>kind==="area" && item.level==="municipality
     ? (item.members ?? [item]).map(part=>`/api/location/${part.id}/settlement-outlines`) : [];
 //a pill's outline as the map draws it: its paths, whose data it is, and grey for an area outside the plan
 const outlineOf=(marker)=>({paths:outlinePaths(marker),kind:marker.kind==="area" ? "area" : "cadastre",muted:Boolean(marker.locked),
-    settlementPaths:settlementPaths(marker)});
-const NO_OUTLINE={paths:[],settlementPaths:[],kind:"cadastre",muted:false};
+    settlementPaths:settlementPaths(marker),townPaths:[]});
+const NO_OUTLINE={paths:[],settlementPaths:[],townPaths:[],kind:"cadastre",muted:false};
 
 //the pin a broker places on the property form (MapLibre's own marker, without its shadow), its tip at the bottom middle;
 //several listings at the one spot show their count in its white circle
@@ -145,8 +135,9 @@ function PinIcon({count}) {
     )
 }
 
-//query: the search's filters as a query string (no places, sort or paging: each pill keeps its own count)
-function SearchMap({query}) {
+//query: the search's filters as a query string (no places, sort or paging: each pill keeps its own count).
+//places: the ids of the places picked in the search bar, which the map goes to
+function SearchMap({query,places}) {
     const { t } = useTranslation();
     const [areas,setAreas]=useState(null);
     const [areasFailed,setAreasFailed]=useState(false);
@@ -157,8 +148,10 @@ function SearchMap({query}) {
     //the open panel: {kind:"point", id, point} or {kind:"locked", area} (a merged one's parts in its members)
     const [selected,setSelected]=useState(null);
     const [retry,setRetry]=useState(0);
-    //the map first fits the viewer's plan, once; later filter changes leave the view where the broker put it
+    //the map first fits the picked places or, without any, the viewer's plan (zoneBounds); after that only a change
+    //of places moves it, so filter changes leave the view where the broker put it
     const fitted=useRef(false);
+    const zoneBounds=useRef(GREECE);
     const latestPoints=useRef(0);
     //the marker that opened the panel, to give focus back when it closes
     const opener=useRef(null);
@@ -179,13 +172,9 @@ function SearchMap({query}) {
             .then(res=>{
                 if(!current) return;
                 if(res.success!==true) throw new Error(res.message);
+                const open=res.areas.filter(area=>area.level==="regional_unit" && !area.locked && area.bounds);
+                zoneBounds.current=res.all || open.length===0 ? GREECE : union(open.map(area=>area.bounds));
                 setAreas(res.areas);
-                if(!fitted.current){
-                    fitted.current=true;
-                    const open=res.areas.filter(area=>area.level==="regional_unit" && !area.locked && area.bounds);
-                    const bounds=res.all || open.length===0 ? GREECE : union(open.map(area=>area.bounds));
-                    setFit({bounds,maxZoom:10,key:"zone"});
-                }
             })
             .catch(e=>{
                 if(!current) return;
@@ -194,6 +183,42 @@ function SearchMap({query}) {
             });
         return ()=>{ current=false; };
     },[query,retry]);
+
+    const placesKey=places.join("|");
+    const areasReady=areas!==null;
+    useEffect(()=>{
+        if(!areasReady) return;
+        const fitZone=()=>{
+            if(fitted.current) return;
+            fitted.current=true;
+            setFit({bounds:zoneBounds.current,maxZoom:10,key:"zone"});
+        }
+        if(!placesKey){
+            //the last one removed: the map stays, without its outline
+            setPicked(current=>current?.fromSearch ? null : current);
+            fitZone();
+            return;
+        }
+        let current=true;
+        loadPlaces(placesKey.split("|"),areas)
+            .then(found=>{
+                if(!current) return;
+                if(found.length===0) return fitZone();
+                fitted.current=true;
+                const shown=placesView(found,areas,MAX_SPAN);
+                setSelected(null);
+                setPicked({...shown.outline,fromSearch:true});
+                setFit({...shown.fit,key:`places:${placesKey}:${Date.now()}`});
+            })
+            .catch(e=>{
+                if(!current) return;
+                console.log(e);
+                fitZone();
+            });
+        return ()=>{ current=false; };
+        //a filter change brings new counts, not new areas, and must not move the map
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    },[placesKey,areasReady]);
 
     //the level follows the zoom, except that a clicked pill's next level holds from the zoom its fit led to, however
     //far out that is; zooming out from there lets go of it
@@ -304,6 +329,8 @@ function SearchMap({query}) {
     const outline=useOutlines(shownOutline.paths);
     //the settlements of the municipality in focus only, while the municipalities' pills show
     const settlements=useOutlines(level==="municipality" ? shownOutline.settlementPaths : []);
+    //the towns picked in the search bar along with whole areas: the same outline, with another credit
+    const towns=useOutlines(shownOutline.townPaths);
     const levelLines=useLevelLines(level,areas);
     const trail=useMapTrail(view,level,areas);
     const lines=useMemo(()=>settlements && [{kind:"cadastre",shapes:[{polygons:settlements,muted:shownOutline.muted}]}],
@@ -318,9 +345,7 @@ function SearchMap({query}) {
     //areaId: the one area it shows, for the breadcrumbs
     const zoomInto=(bounds,fromLevel,areaId=null)=>{
         const nextLevel=levelBelow(fromLevel);
-        const limit=BANDS.find(([name])=>name===nextLevel)[1];
-        const maxZoom=limit===Infinity ? POINTS_ZOOM : limit-0.01;
-        setFit({bounds,maxZoom,level:nextLevel,areaId,key:`${fromLevel}:${bounds.join(",")}:${Date.now()}`});
+        setFit({bounds,maxZoom:closestZoom(nextLevel),level:nextLevel,areaId,key:`${fromLevel}:${bounds.join(",")}:${Date.now()}`});
     }
 
     //its border stays up from its own level to the one the click leads to
@@ -338,7 +363,7 @@ function SearchMap({query}) {
         setSelected(null);
         if(area) return openArea({kind:"area",item:area,locked:area.locked});
         setPicked(null);
-        setFit({bounds:GREECE,maxZoom:BANDS[0][1]-0.01,level:"region",key:`country:${Date.now()}`});
+        setFit({bounds:GREECE,maxZoom:closestZoom("region"),level:"region",key:`country:${Date.now()}`});
     }
 
     const nameClass=(id)=>`${named.get(id)?.shown ? " named" : ""} name-${named.get(id)?.side ?? NAME_SIDES[0]}`;
@@ -441,7 +466,7 @@ function SearchMap({query}) {
             <LazyMapView className="search-map-view" center={GREECE_CENTER} zoom={6} cooperative={false}
                 label={t('map.search.title')} markers={markers} renderMarker={renderMarker}
                 onViewChange={setView} fit={fit}
-                outline={outline} outlineKind={shownOutline.kind} outlineMuted={shownOutline.muted} lines={lines} levelLines={levelLines}/>
+                outline={outline} outlineKind={shownOutline.kind} outlineMuted={shownOutline.muted} outlineOthers={towns} lines={lines} levelLines={levelLines}/>
 
             <div className="search-map-top">
                 {areas && <SearchMapTrail trail={trail} onOpen={openCrumb}/>}
