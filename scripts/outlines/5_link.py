@@ -97,6 +97,7 @@ BY_HAND = {
     (26.2911, 37.6235): "OTA-SET-10526",  # Άγιος Κήρυκος on Ικαρία, 23 m from its point; the rule gave it to Άγιος Παντελεήμονας
     (25.0719, 39.8599): "OTA-SET-10642",  # Πλατύ on Λήμνος, 1 m from its point; the rule gave it to Παραλία Πλατέος
     (19.8158, 39.7945): "OTA-SET-05838",  # Αχαράβη on Κέρκυρα, 22 m from its point; the rule gave it to Άγιος Στέφανος
+    (28.2200, 36.4360): "OTA-SET-11740",  # Ρόδος, 71 m from its point in the building-only outlines; the rule gave it to Σγουρού
 }
 # pieces that don't, or may not, belong to the settlement within NEAR of them, left without one: (lon, lat) inside the piece
 KEEP_OUT = [

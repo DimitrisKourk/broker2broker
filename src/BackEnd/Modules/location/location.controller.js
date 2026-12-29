@@ -74,7 +74,8 @@ const getSectorAt= async (req,res)=>{
     try{
         let payload={ database : res.locals.database,
             lat : req.query.lat,
-            lon : req.query.lon
+            lon : req.query.lon,
+            settlementId : req.query.settlement
         };
         let result = await locationService.getSectorAt(payload);
         res.status(200).json(result);

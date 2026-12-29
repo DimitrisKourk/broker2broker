@@ -151,12 +151,18 @@ const getSettlementOutlines= async (payload)=>{
 }
 
 //the cadastre sector a point is in: {id (its 7-character KAEK), polygons}, or null where none has been built. The map
-//only asks for a neighbourhood's public point: a sector found from a listing's hidden pin would give the pin away
+//only asks for a neighbourhood's public point: a sector found from a listing's hidden pin would give the pin away.
+//With settlementId, a point in no sector gets that settlement's outline instead, as places without parcels have no sectors
 const getSectorAt= async (payload)=>{
     const {lat,lon,errors}=parsePoint(payload.lat,payload.lon);
     if(errors) throw new ValidationError("Invalid point",errors);
+    const {settlementId}=payload;
+    if(settlementId!==undefined && !(typeof settlementId === "string" && SETTLEMENT_ID.test(settlementId))){
+        throw new ValidationError("Invalid location",{settlement:"A settlement id (OTA-SET-…) is required"});
+    }
     const sectors= await locationRepository.sectorsAround(payload.database,lat,lon);
     const sector= sectors.find(candidate=>pointInPolygons(lon,lat,candidate.polygons));
+    if(!sector && settlementId!==undefined) return getOutline({database:payload.database,locationId:settlementId});
     return {success:true,outline:sector ? {id:sector.kaek7,polygons:sector.polygons} : null};
 }
 

@@ -10,7 +10,8 @@ hovered, focused or clicked. Below zoom 11 the borders cover the whole country. 
 wherever the cadastre has data: Στερεά Ελλάδα (918 settlement outlines, 7865 sectors), Αττική (363 and 4705), Κεντρική Μακεδονία (951 and
 8904), Κρήτη (1205 and 5254), Δυτική Ελλάδα (1131 and 8106), Πελοπόννησος (1415 and 9608), Θεσσαλία (786 and 5656),
 Νότιο Αιγαίο (368 and 3534), Ανατολική Μακεδονία-Θράκη (669 and 6092), Δυτική Μακεδονία (507 and 3994), Ήπειρος (784
-and 3748), Ιόνια Νησιά (504 and 2388) and Βόρειο Αιγαίο (385 and 3169). Anywhere else the map shows just its circles at those levels.
+and 3748), Ιόνια Νησιά (504 and 2388) and Βόρειο Αιγαίο (385 and 3169). Ρόδος, Κως and Λακκί have 78 building-only outlines
+and no sectors. Anywhere else the map shows just its circles at those levels.
 
 | zoom | circles | thin lines | outline of the circle in focus |
 |------|---------|------------|--------------------------------|
@@ -20,7 +21,8 @@ and 3748), Ιόνια Νησιά (504 and 2388) and Βόρειο Αιγαίο (3
 | 11–14 | settlements | sectors, trimmed at the settlement outline | settlement outline |
 | 14+ | listings | sectors, trimmed at the settlement outline | cadastre sector |
 
-At 14+, a listing with no neighbourhood gets its settlement's outline, and an exact pin gets none.
+At 14+, a listing with no neighbourhood gets its settlement's outline, and an exact pin gets none. Where a settlement has
+no sectors (Ρόδος, Κως, Λακκί), its outline takes their place, both as the thin line and for the circle in focus.
 
 A click on a circle goes exactly one level down and fits the whole area on screen. If that takes a wider zoom than the
 next level normally has, that level's circles show anyway until the broker zooms out.
@@ -28,6 +30,7 @@ next level normally has, that level's circles show anyway until the broker zooms
 ## Where the code is
 
 - **Pipeline:** `scripts/outlines/1_prepare.py` to `6_export.py`; `area_borders.py` on its own for the area borders
+- **Building-only outlines** (Ρόδος, Κως, Λακκί): `buildings_only.py`, instead of steps 1 to 4
 - **Database:** `settlement_outlines`, `cadastre_sectors` and `settlement_sectors` (the trimmed ones) in
   `db/schema.sql`, loaded by `npm run db:outlines`; `area_outlines`, loaded by `npm run db:borders`
 - **API**, active members only:
@@ -83,7 +86,8 @@ and its preliminary one (`GEOTEMAXIA_PROKATARKTIKA`), which most of Κέρκυρ
    about 100% covered, Θεσσαλία, Βόρειο Αιγαίο, Κρήτη, Ιόνια Νησιά and Ήπειρος among them since parcels from the cadastre's
    own map were added (README.md, Posted parcels). Νότιο Αιγαίο is at 49%: Ρόδος, Κως and part of Λέρος are missing from
    the file and from all three layers of that map (checked on 29 December), so it needs running again once they're
-   published. The figure is the share of residents in settlements with parcels (at least 20 within 500 m of the
+   published. Until then they have building-only outlines from `out/dodekanisa_ktiria`, which goes last at export and must
+   be left out of it once the parcels are in. The figure is the share of residents in settlements with parcels (at least 20 within 500 m of the
    settlement's point).
 
    Καρδίτσα, Χανιά, Βόρειο Αιγαίο, Κέρκυρα, Παξοί and Θεσπρωτία need running again once their parcels are final.
@@ -177,6 +181,13 @@ and its preliminary one (`GEOTEMAXIA_PROKATARKTIKA`), which most of Κέρκυρ
   the thin lines and the outline of a hovered settlement circle were right in Σοφάδες, Χανιά, Άγιος Κήρυκος, Μυτιλήνη,
   Βροντάδος, Γάζι, Μάλια, Αχαράβη, Φιλιάτες and Πλατύ. There are no test listings there, so the circles were faked in the
   browser. Not checked for these areas: a limited plan, clicking a circle, or hovering a municipality or a listing.
+- Ρόδος, Κως and Λακκί got building-only outlines on 29 December: 78 of their 90 settlements, among them all with 1,000 people
+  or more except Σγουρού, which the city of Ρόδος's outline covers. Κάμπος and Όνια are next to Καμάρι's outline; the other nine
+  have 28 people or fewer. Twelve were compared with satellite images and matched. 188 pieces (722 ha) have no settlement, some
+  of them along the coast. In a trial export no other outline or sector changed. The city of Ρόδος is tied by hand,
+  like Άγιος Κήρυκος. Loaded and checked the same day around the city of Ρόδος, in Chrome at desktop size with an Unlimited plan
+  and faked circles: the thin lines, the click zoom, and the outlines on hovering the municipality, the settlement and a listing
+  with a neighbourhood. Κως and Λακκί weren't looked at in the app.
 - Not tested: touch screens, or switching language with lines showing.
 
 ## Good to know

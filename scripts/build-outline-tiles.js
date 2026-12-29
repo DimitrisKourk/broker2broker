@@ -16,6 +16,7 @@ import { connection } from '../src/BackEnd/dbconfig.js';
 const TILES=path.join(import.meta.dirname,'../db/data/tiles');
 const OUT=path.join(TILES,'outlines.pmtiles');
 
+//A settlement without sectors (scripts/outlines/buildings_only.py) has its outline in the sector layer instead.
 //area_id: the area that tells the map whether a line is outside the viewer's plan: a border's own, a sector's municipality.
 //Each layer's zooms reach a little past the ones useLevelLines.js shows it at, as a clicked area's next level can show
 //from further out
@@ -30,7 +31,11 @@ const LAYERS={
     sector:{minzoom:8,maxzoom:13,values:[],sql:`SELECT l.municipality_id AS area_id, o.polygons
              FROM settlement_sectors o
              JOIN locations l ON l.location_id = o.location_id
-             ORDER BY o.location_id, o.kaek7`}
+             UNION ALL
+             SELECT l.municipality_id, o.polygons
+             FROM settlement_outlines o
+             JOIN locations l ON l.location_id = o.location_id
+             WHERE NOT EXISTS (SELECT 1 FROM settlement_sectors s WHERE s.location_id = o.location_id)`}
 };
 
 //lines, not polygons: a polygon cut at a tile's edge would be drawn along the cut too

@@ -122,6 +122,25 @@ build:
 .venv/bin/python region.py $DATA/parcels/thesprotias_prokatarktika/parcels.gpkg thesprotias 1
 ```
 
+### Building-only outlines
+
+Ρόδος, Κως and the Λακκί side of Λέρος have no parcels in any of these. Until they do, `buildings_only.py` draws their
+settlement outlines from the buildings alone (under a minute):
+
+```bash
+.venv/bin/python buildings_only.py dodekanisa_ktiria $DATA/out/notiou_egaiou 6901 6401 6105
+```
+
+The numbers are the first digits of ELSTAT's community codes. The script shapes an outline around each group of at least 9
+buildings, cuts it at ELSTAT's community borders, leaves out land that has parcels, and runs steps 2 and 5 itself. There
+are no sectors, so the map draws the settlement's outline where it would draw them. Name `out/dodekanisa_ktiria` last at export.
+
+They're rougher than the others: the edges follow houses, not streets and plots. On four nearby islands with outlines
+from parcels (79 settlements), the same drawing covers 77% of the built-up land, and 69% of what it draws is built-up by
+the parcels. For a typical settlement, the two shapes share 59% of their combined area.
+
+**When the parcels are published**, run the region from them and leave `out/dodekanisa_ktiria` out of the export.
+
 | step | does |
 |------|------|
 | 1 | reads the area's parcels; splits them into parcels, units and communities |
@@ -187,7 +206,7 @@ in. An exact pin gets none.
 - Outlines follow single plots, so narrow strips can stick out at the edges
 - Large single properties at the edge (army camps) are left out, and scattered hamlets lose their isolated houses
 - Buildings are machine-detected, some from old images, so new houses may be missing
-- The cadastre only covers areas where it's already operating
+- The cadastre only covers areas where it's already operating; Ρόδος, Κως and Λακκί have rougher, building-only outlines
 - A region is processed on its own, so a settlement that crosses into the next region is judged only by its own side
 
 ## Licences

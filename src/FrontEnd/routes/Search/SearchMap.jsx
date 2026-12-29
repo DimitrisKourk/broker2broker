@@ -112,13 +112,14 @@ const mergeOverlapping=(markers,zoom)=>{
 }
 
 //the outlines a pill stands for, as API paths: an area's border; a settlement's own; for listings, the cadastre
-//sector their neighbourhood's point is in. Listings with no one neighbourhood sit on their settlement's point, which
-//says nothing about the sector, so they get the settlement's. None for an exact pin
+//sector their neighbourhood's point is in, or their settlement's outline where there is no sector. Listings with no one
+//neighbourhood sit on their settlement's point, which says nothing about the sector, so they get the settlement's.
+//None for an exact pin
 const outlinePaths=({kind,item})=>{
     const parts=item.members ?? [item];
     if(kind==="area" || kind==="settlement") return parts.map(part=>`/api/location/${part.id}/outline`);
     return parts.filter(part=>!part.exact && part.place_id).map(part=>part.neighbourhood_name
-        ? `/api/location/sector?lat=${part.lat}&lon=${part.lon}`
+        ? `/api/location/sector?lat=${part.lat}&lon=${part.lon}&settlement=${part.settlement_id}`
         : `/api/location/${part.place_id}/outline`);
 }
 //the settlement outlines inside a municipality's pill, as API paths

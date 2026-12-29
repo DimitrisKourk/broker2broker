@@ -482,7 +482,8 @@ const searchPoints= async (database,filters,viewer,bbox,limit)=>{
 
     //one marker per point: exact (the listing's own pin) or not. A generated "Κέντρο" shares its settlement's point,
 //so one point can hold listings of both: place_id/neighbourhood_name name the neighbourhood when all its listings
-//are in it, else the settlement (place_id, settlement_name) when they share one, else nothing
+//are in it, else the settlement (place_id, settlement_name) when they share one, else nothing. settlement_id
+//is that settlement in both cases
     const pointsSql = `WITH listed AS (
                      SELECT p.property_id,p.property_type,p.rental,p.price,p.square_meters,p.beds,p.hero_image,p.upload_date,
                             p.search_lat,p.search_lon,
@@ -500,6 +501,7 @@ const searchPoints= async (database,filters,viewer,bbox,limit)=>{
                              WHEN count(DISTINCT location_id) = 1 THEN min(location_id) END AS place_id,
                         CASE WHEN NOT exact AND count(DISTINCT coalesce(neighbourhood_id,location_id)) = 1 THEN min(neighbourhood_name) END AS neighbourhood_name,
                         CASE WHEN count(DISTINCT location_id) = 1 THEN min(settlement_name) END AS settlement_name,
+                        CASE WHEN count(DISTINCT location_id) = 1 THEN min(location_id) END AS settlement_id,
                         count(*)::int AS count,
                         (array_agg(json_build_object('property_id',property_id,'property_type',property_type,'rental',rental,
                                                      'price',price,'square_meters',square_meters,'beds',beds,'hero_image',hero_image)
