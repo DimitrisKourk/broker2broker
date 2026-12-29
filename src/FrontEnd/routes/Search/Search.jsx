@@ -233,15 +233,16 @@ function Search() {
                 <button type="button" ref={filtersClose} className="search-filters-close" onClick={closeFilters}>
                     {t('search.filters.done')}
                 </button>
-                <button type="button" ref={unfoldButton} className="search-filters-unfold" onClick={()=>foldFilters(false)}
-                    aria-controls="search-filters-body" aria-expanded="false" title={t('search.filters.unfold')}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
-                    <span className="search-filters-unfold-label">
-                        {chips.length ? t('search.filters.showCount',{count:chips.length}) : t('search.filters.title')}
-                    </span>
-                </button>
                 <SearchFilters params={params} update={update} onClear={clearFilters} hasFilters={chips.length>0}/>
             </aside>
+            {/* outside the aside: inside its scroll box, it would move with the filters' scroll position */}
+            <button type="button" ref={unfoldButton} className="search-filters-unfold" onClick={()=>foldFilters(false)}
+                aria-controls="search-filters-body" aria-expanded="false" title={t('search.filters.unfold')}>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
+                <span className="search-filters-unfold-label">
+                    {chips.length ? t('search.filters.showCount',{count:chips.length}) : t('search.filters.title')}
+                </span>
+            </button>
             {/* stays mounted so it can narrow away with the column; folded, CSS hides it (visibility) once the fold is done */}
             <button type="button" ref={foldButton} className="search-filters-fold" onClick={()=>foldFilters(true)}
                 aria-label={t('search.filters.fold')} title={t('search.filters.fold')}

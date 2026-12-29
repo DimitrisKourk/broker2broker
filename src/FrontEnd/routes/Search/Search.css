@@ -348,6 +348,8 @@
 }
 @media (min-width: 900px) {
     .search-filters-column {
+        /* the unfold button is placed against the column, not the scrolling filters */
+        position: relative;
         display: flex;
         flex: none;
         /* always the full height of the page area, so the folded rail runs top to bottom even when the filters are
