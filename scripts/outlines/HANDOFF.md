@@ -141,7 +141,7 @@ and its preliminary one (`GEOTEMAXIA_PROKATARKTIKA`), which most of Κέρκυρ
 - Καρδίτσα was built from posted parcels on 29 December and loaded: 178 of its 285 settlements have an outline (7 before),
   with 98% of its residents. The other 107 are mostly mountain hamlets with too few houses close together; the largest is
   Λαγκάδι (165 people). 15 outlines were compared with satellite images and matched, some with ragged edges. No outline or
-  sector loaded before changed. 8 pieces (30 ha) have no settlement. Not yet checked in the app.
+  sector loaded before changed. 8 pieces (30 ha) have no settlement.
 - Χανιά and Βόρειο Αιγαίο were built from posted parcels and loaded the same day, adding 671 outlines:
 
   | area | settlements with an outline | residents in them | pieces with no settlement |
@@ -155,12 +155,12 @@ and its preliminary one (`GEOTEMAXIA_PROKATARKTIKA`), which most of Κέρκυρ
   nothing around it is Ζερβού on Σάμος (371 people). A sample from each area was compared with satellite images and matched.
   No outline loaded before was lost, and 15 changed, most by a sliver; Σταλός, Δαράτσος, Περιβόλια, Κάτω Τρίτος, Πηγαδάκια
   and Σάμος visibly grew. Άγιος Κήρυκος and Πλατύ (Λήμνος) are tied by hand, because their points fall just outside their
-  own houses and a smaller settlement had taken the outline. Not yet checked in the app.
+  own houses and a smaller settlement had taken the outline.
 - The prefecture of Ηράκλειο was built again the same day, with the 289,712 parcels our file lacked taken from the
   cadastre's operating layer, and loaded: 389 of its 479 settlements have an outline (268 before), among them all 29 with
   1,000 people or more. The largest with nothing around it is Σίλαμος (193 people). 15 outlines were compared with
   satellite images and matched. None loaded before was lost, and 26 changed by less than a hectare each. 55 pieces (115 ha)
-  have no settlement. Not yet checked in the app.
+  have no settlement.
 - Κέρκυρα with Παξοί and Θεσπρωτία were built from preliminary parcels and loaded the same day, adding 335 outlines:
 
   | area | settlements with an outline | residents in them | pieces with no settlement |
@@ -171,8 +171,12 @@ and its preliminary one (`GEOTEMAXIA_PROKATARKTIKA`), which most of Κέρκυρ
   The largest with nothing around it is Κεφαλόβρυσο in Θεσπρωτία (171 people). A sample from each was compared with
   satellite images and matched, but where houses are scattered among trees (Κυρά Χρυσικού, Πουλάδες, Προδρόμι) only the
   dense centre is inside. None loaded before was lost; 13 changed, and only Κανάλι and Γαζάτικα grew noticeably. Αχαράβη is
-  tied by hand, like Άγιος Κήρυκος. Not yet checked in the app.
-- Not tested: touch screens, switching language with lines showing, or the thin lines in Chrome.
+  tied by hand, like Άγιος Κήρυκος.
+- The outlines added on 29 December were checked in the app the same day, in Chrome at desktop size with an Unlimited plan:
+  the thin lines and the outline of a hovered settlement circle were right in Σοφάδες, Χανιά, Άγιος Κήρυκος, Μυτιλήνη,
+  Βροντάδος, Γάζι, Μάλια, Αχαράβη, Φιλιάτες and Πλατύ. There are no test listings there, so the circles were faked in the
+  browser. Not checked for these areas: a limited plan, clicking a circle, or hovering a municipality or a listing.
+- Not tested: touch screens, or switching language with lines showing.
 
 ## Good to know
 
