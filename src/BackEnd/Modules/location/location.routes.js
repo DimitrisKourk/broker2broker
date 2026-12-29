@@ -51,6 +51,13 @@ export default function locationRouter(data) {
         }
     );
 
+    //the municipality in the middle of the search map, for its breadcrumbs
+    router.get("/municipality",isActiveMember,async (req, res) => {
+        res.locals.database = data.db;
+        await locationController.getMunicipalityAt(req, res);
+        }
+    );
+
     //every regional unit with its region, for the admin's primary-location dropdown
     router.get("/regional-units",isAdmin,async (req, res) => {
         res.locals.database = data.db;

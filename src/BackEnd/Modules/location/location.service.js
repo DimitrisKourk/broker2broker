@@ -106,17 +106,20 @@ const listNeighbourhoods= async (payload)=>{
     return {success:true,neighbourhoods:neighbourhoods,point:point};
 }
 
+//the closest settlement of the ELSTAT community whose boundary holds the point; null when it's in none
+const settlementAt= async (database,lat,lon)=>{
+    const areas= await locationRepository.communityAreasAround(database,lat,lon);
+    const area= areas.find(candidate=>pointInPolygons(lon,lat,candidate.polygons));
+    return area ? locationRepository.nearestSettlementInCommunity(database,area.community_code,lat,lon) : null;
+}
+
 //the place a point is in, for the property form's map pin: the ELSTAT community whose boundary holds it, that
 //community's settlement with the closest point, and the settlement's neighbourhood closest to the pin within
 //NEIGHBOURHOOD_RADIUS. Same shape as a searchLocations entry, so the form handles it like a picked place; null
 //when the point is in no community (the sea, or a coast ELSTAT draws further in). The caller checks lat/lon
 const placeAt= async (payload)=>{
     const {database,lat,lon}=payload;
-    const areas= await locationRepository.communityAreasAround(database,lat,lon);
-    const area= areas.find(candidate=>pointInPolygons(lon,lat,candidate.polygons));
-    if(!area) return null;
-
-    const settlement= await locationRepository.nearestSettlementInCommunity(database,area.community_code,lat,lon);
+    const settlement= await settlementAt(database,lat,lon);
     if(!settlement) return null;
     const neighbourhood= await locationRepository.nearestNeighbourhood(database,settlement.location_id,lat,lon,NEIGHBOURHOOD_RADIUS);
     if(neighbourhood){
@@ -166,6 +169,15 @@ const getSectorAt= async (payload)=>{
     return {success:true,outline:sector ? {id:sector.kaek7,polygons:sector.polygons} : null};
 }
 
+//the municipality a point is in, for the search map's breadcrumbs; null in the sea (see placeAt). The map has the
+//names and the areas above it already
+const getMunicipalityAt= async (payload)=>{
+    const {lat,lon,errors}=parsePoint(payload.lat,payload.lon);
+    if(errors) throw new ValidationError("Invalid point",errors);
+    const settlement= await settlementAt(payload.database,lat,lon);
+    return {success:true,municipality_id:settlement?.municipality_id ?? null};
+}
+
 const listRegionalUnits= async (payload)=>{
     const regionalUnits= await locationRepository.listRegionalUnits(payload.database);
     return {success:true,regionalUnits:regionalUnits};
@@ -176,4 +188,4 @@ const listRegions= async (payload)=>{
     return {success:true,regions:regions};
 }
 
-export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getOutline,getSettlementOutlines,getSectorAt}
+export {searchLocations,listNeighbourhoods,listRegionalUnits,listRegions,placeAt,getOutline,getSettlementOutlines,getSectorAt,getMunicipalityAt}

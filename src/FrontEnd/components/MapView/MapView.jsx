@@ -132,10 +132,11 @@ const drawLevelLines=(map,levelLines)=>{
 
 const samePoint=(a,b)=>a && b && a.lat===b.lat && a.lon===b.lon;
 
-//the visible box as [west,south,east,north] and the zoom, for onViewChange
+//the visible box as [west,south,east,north], its middle and the zoom, for onViewChange
 const viewOf=(map)=>{
     const bounds=map.getBounds();
-    return {bounds:[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()],zoom:map.getZoom()};
+    const {lat,lng}=map.getCenter();
+    return {bounds:[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()],center:{lat,lon:lng},zoom:map.getZoom()};
 }
 
 //center/zoom: where to look; the map flies there whenever they change (except to a pin the map just placed itself).
@@ -149,8 +150,8 @@ const viewOf=(map)=>{
 //levelLines: {layer, locked} or null: every border of a level, from the outlines' tile file, under all of these; layer is
 //"regional_unit", "municipality" or "sector", locked the ids of the areas to draw grey; pass the same object until it changes.
 //markers: [{id,lat,lon,zIndex}], each drawn by renderMarker(marker) as ordinary React content (a button, so it can be
-//focused and named) pinned to its point; the map only places them. onViewChange({bounds,zoom,fitted}): after the map
-//settles, bounds as [west,south,east,north], fitted the last fit with the zoom it led to, or null.
+//focused and named) pinned to its point; the map only places them. onViewChange({bounds,center,zoom,fitted}): after
+//the map settles, bounds as [west,south,east,north], fitted the last fit with the center and zoom it led to, or null.
 //fit: {bounds,maxZoom,key}: the map moves to show the whole box, no closer than maxZoom, whenever key changes.
 //cooperative: false lets the wheel and one finger move a map that is the page's main content, rather than one inside a
 //scrolling form
@@ -168,7 +169,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     const onViewChangeRef=useRef(onViewChange);
     //marker id → {element, marker}: the element is made on first render (the portal needs it), the map marker after
     const markerItems=useRef(new Map());
-    //the last fit and the zoom it led to, reported with each view
+    //the last fit, with the center and zoom it led to, reported with each view
     const fittedRef=useRef(null);
     const areaRef=useRef(approxArea);
     const outlineRef=useRef({polygons:outline,kind:outlineKind,muted:outlineMuted});
@@ -351,8 +352,9 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         const camera=map.cameraForBounds([[west,south],[east,north]],{padding:48,maxZoom:fit.maxZoom ?? 18});
         if(!camera) return;
         const zoom=Math.max(camera.zoom,map.getMinZoom());
-        fittedRef.current={...fit,zoom};
-        map.flyTo({center:camera.center,zoom,duration:800});
+        const center=maplibregl.LngLat.convert(camera.center);
+        fittedRef.current={...fit,zoom,center:{lat:center.lat,lon:center.lng}};
+        map.flyTo({center,zoom,duration:800});
     },[fit?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
     //an element per marker for the portals below, made while rendering so the content can go in on the first pass

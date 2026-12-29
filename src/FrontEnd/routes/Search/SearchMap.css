@@ -198,13 +198,95 @@
     }
 }
 
-/* ---- loading / error / "zoom in" line, top left ---- */
-.search-map-status {
+/* ---- top left: the breadcrumbs, and under them the loading / error / "zoom in" line ----
+   the map keeps the clicks beside them, and its zoom buttons the right corner */
+.search-map-top {
     position: absolute;
     top: var(--space-3);
     left: var(--space-3);
     z-index: 2;
-    max-width: calc(100% - 6rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    max-width: calc(100% - 5rem);
+    pointer-events: none;
+}
+.search-map-top > * {
+    pointer-events: auto;
+}
+.search-map-trail {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    font-size: var(--font-size-sm);
+}
+.search-map-trail ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.search-map-trail li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+.search-map-trail li + li::before {
+    content: "›" / "";
+    color: var(--color-text-muted);
+}
+.search-map-trail button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 24px;
+    min-height: 32px;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-accent-hover);
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.search-map-trail button:hover {
+    text-decoration: underline;
+}
+.search-map-trail button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
+}
+/* where the map is now */
+.search-map-trail button[aria-current] {
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: default;
+}
+.search-map-trail svg {
+    flex: none;
+}
+.search-map-trail .search-map-trail-more {
+    display: none;
+}
+@media (max-width: 599px) {
+    /* the last two names, and "…" for the ones before them */
+    .search-map-trail .search-map-trail-more {
+        display: flex;
+    }
+    .search-map-trail:not(.is-open) .search-map-trail-early {
+        display: none;
+    }
+}
+
+.search-map-status {
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-sm);

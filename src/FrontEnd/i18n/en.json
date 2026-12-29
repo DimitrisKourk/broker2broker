@@ -793,6 +793,9 @@
         "approximate": "Approximate area: the broker hasn't shared the exact location",
         "search": {
             "title": "Listings on the map",
+            "trailLabel": "Area shown on the map",
+            "country": "Greece",
+            "trailMore": "Show the areas above",
             "viewLabel": "Show results as",
             "viewList": "List",
             "viewMap": "Map",

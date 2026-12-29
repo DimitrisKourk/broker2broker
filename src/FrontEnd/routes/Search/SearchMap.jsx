@@ -10,6 +10,9 @@ import { formatArea } from "../../utils/area";
 import { hasBedrooms } from "../../utils/propertyTypes";
 import { useOutlines } from "./useOutlines";
 import { useLevelLines } from "./useLevelLines";
+import { useMapTrail } from "./useMapTrail";
+import SearchMapTrail from "./SearchMapTrail";
+import LockIcon from "./LockIcon";
 import { clippedView, contains, paddedBox } from "./mapBox";
 import "./SearchMap.css";
 
@@ -129,14 +132,6 @@ const settlementPaths=({kind,item})=>kind==="area" && item.level==="municipality
 const outlineOf=(marker)=>({paths:outlinePaths(marker),kind:marker.kind==="area" ? "area" : "cadastre",muted:Boolean(marker.locked),
     settlementPaths:settlementPaths(marker)});
 const NO_OUTLINE={paths:[],settlementPaths:[],kind:"cadastre",muted:false};
-
-function LockIcon() {
-    return (
-        <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M8 1a3.5 3.5 0 0 0-3.5 3.5V7H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-.5V4.5A3.5 3.5 0 0 0 8 1zm2 6H6V4.5a2 2 0 1 1 4 0V7z"/>
-        </svg>
-    )
-}
 
 //the pin a broker places on the property form (MapLibre's own marker, without its shadow), its tip at the bottom middle;
 //several listings at the one spot show their count in its white circle
@@ -310,6 +305,7 @@ function SearchMap({query}) {
     //the settlements of the municipality in focus only, while the municipalities' pills show
     const settlements=useOutlines(level==="municipality" ? shownOutline.settlementPaths : []);
     const levelLines=useLevelLines(level,areas);
+    const trail=useMapTrail(view,level,areas);
     const lines=useMemo(()=>settlements && [{kind:"cadastre",shapes:[{polygons:settlements,muted:shownOutline.muted}]}],
         [settlements,shownOutline.muted]);
     const pick=(marker,levels)=>setPicked({...outlineOf(marker),levels});
@@ -318,19 +314,31 @@ function SearchMap({query}) {
         onFocus:()=>setHovered(id),onBlur:()=>leave(id)});
 
     //a click on an area or settlement goes one level down, with the whole of it in view: no closer than the next
-    //level's band, but as far out as it takes (that level then shows all the same, see heldLevel)
-    const zoomInto=(bounds,fromLevel)=>{
+    //level's band, but as far out as it takes (that level then shows all the same, see heldLevel).
+    //areaId: the one area it shows, for the breadcrumbs
+    const zoomInto=(bounds,fromLevel,areaId=null)=>{
         const nextLevel=levelBelow(fromLevel);
         const limit=BANDS.find(([name])=>name===nextLevel)[1];
         const maxZoom=limit===Infinity ? POINTS_ZOOM : limit-0.01;
-        setFit({bounds,maxZoom,level:nextLevel,key:`${fromLevel}:${bounds.join(",")}:${Date.now()}`});
+        setFit({bounds,maxZoom,level:nextLevel,areaId,key:`${fromLevel}:${bounds.join(",")}:${Date.now()}`});
     }
 
     //its border stays up from its own level to the one the click leads to
     const openArea=(marker)=>{
         const {item}=marker;
         pick(marker,[item.level,levelBelow(item.level)]);
-        zoomInto(item.bounds,item.level);
+        //a merged pill: the area its parts share, if they do
+        const {parentId}=item;
+        const shared=item.members?.every(member=>member.parentId===parentId) ? parentId : null;
+        zoomInto(item.bounds,item.level,item.members ? shared : item.id);
+    }
+
+    //a breadcrumb: the same view a click on that area's pill leads to, or the whole country (null)
+    const openCrumb=(area)=>{
+        setSelected(null);
+        if(area) return openArea({kind:"area",item:area,locked:area.locked});
+        setPicked(null);
+        setFit({bounds:GREECE,maxZoom:BANDS[0][1]-0.01,level:"region",key:`country:${Date.now()}`});
     }
 
     const nameClass=(id)=>`${named.get(id)?.shown ? " named" : ""} name-${named.get(id)?.side ?? NAME_SIDES[0]}`;
@@ -435,12 +443,15 @@ function SearchMap({query}) {
                 onViewChange={setView} fit={fit}
                 outline={outline} outlineKind={shownOutline.kind} outlineMuted={shownOutline.muted} lines={lines} levelLines={levelLines}/>
 
-            {(areasFailed || !areas || (pointsReady && pointsData.truncated && shownLevel===level)) &&
-                <div className="search-map-status" role="status">
-                    {areasFailed
-                        ? <>{t('map.search.error')} <button type="button" onClick={()=>setRetry(count=>count+1)}>{t('search.retry')}</button></>
-                        : !areas ? t('common.loading') : t('map.search.truncated')}
-                </div>}
+            <div className="search-map-top">
+                {areas && <SearchMapTrail trail={trail} onOpen={openCrumb}/>}
+                {(areasFailed || !areas || (pointsReady && pointsData.truncated && shownLevel===level)) &&
+                    <div className="search-map-status" role="status">
+                        {areasFailed
+                            ? <>{t('map.search.error')} <button type="button" onClick={()=>setRetry(count=>count+1)}>{t('search.retry')}</button></>
+                            : !areas ? t('common.loading') : t('map.search.truncated')}
+                    </div>}
+            </div>
 
             {selected &&
                 <section className="search-map-panel" aria-labelledby="search-map-panel-title">
