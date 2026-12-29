@@ -329,4 +329,26 @@ const searchPoints=async (req,res)=>{
     }
 };
 
-export {searchProperties,searchAreas,searchPoints,uploadPropertyData,uploadPropertyImages,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updatePropertyData,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties};
+//the cards beside the map (see propertyService.searchInView); errors as for the list
+const searchInView=async (req,res)=>{
+    try{
+        let payload={ database : res.locals.database,
+            requestor: req.user[0],
+            query: req.query
+        };
+        let result = await propertyService.searchInView(payload);
+        res.status(200).json(result);
+    }
+    catch (e) {
+        if (e instanceof ValidationError) {
+            return res.status(400).json({success:false,message:e.message,errors:e.errors});
+        }
+        if (e instanceof ForbiddenError) {
+            return res.status(403).json({success:false,message:e.message});
+        }
+        res.status(500).json({success:false,message:"Error searching properties on the map"});
+        console.log(e)
+    }
+};
+
+export {searchProperties,searchAreas,searchPoints,searchInView,uploadPropertyData,uploadPropertyImages,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updatePropertyData,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties};

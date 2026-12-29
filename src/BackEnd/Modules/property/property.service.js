@@ -445,12 +445,13 @@ const INT_MAX=2147483647;   //the integer columns' ceiling
 const SEARCH_SORTS=["newest","price_asc","price_desc","ppm"];
 const SEARCH_PARAMS=["listing","loc","q","type","priceMin","priceMax","sqmMin","sqmMax","bedsMin","floorMin",
     "builtAfter","elevator","parking","balcony","state","energyMin","by","sort","offset","admin"];
+const MUNICIPALITY_ID=/^OTA-MUN-\d{5}$/;
 //a picked place, by level: a property matches on its settlement, its neighbourhood, or the municipality or
 //regional unit its settlement sits in
 const SEARCH_LOCATION_LEVELS=[
     ["settlements",SETTLEMENT_ID],
     ["neighbourhoods",NEIGHBOURHOOD_ID],
-    ["municipalities",/^OTA-MUN-\d{5}$/],
+    ["municipalities",MUNICIPALITY_ID],
     ["regionalUnits",/^OTA-RU-\d{5}$/]];
 
 const asList= (value)=>value===undefined ? [] : (Array.isArray(value) ? value : [value]);
@@ -559,11 +560,15 @@ const validateSearchQuery= (query,{requirePlace=true}={})=>{
     };
 }
 
-const searchProperties=async(payload)=>{
-    const filters=validateSearchQuery(payload.query);
-    if(filters.offset%SEARCH_PAGE_SIZE!==0){
+const validateSearchPage= ({offset})=>{
+    if(offset%SEARCH_PAGE_SIZE!==0){
         throw new ValidationError("Invalid offset", {offset:`A multiple of ${SEARCH_PAGE_SIZE}`});
     }
+}
+
+const searchProperties=async(payload)=>{
+    const filters=validateSearchQuery(payload.query);
+    validateSearchPage(filters);
     const viewer=await searchViewer(payload,filters);
     return await propertyRepository.searchProperties(payload.database,filters,viewer);
 }
@@ -664,4 +669,36 @@ const searchPoints=async(payload)=>{
     return {success:true,...result};
 }
 
-export {searchProperties,searchAreas,searchPoints,createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}
+//the search points of a clicked circle: a merged one stands for several. Repeated point=lat,lon
+const SEARCH_MAX_POINTS=200;
+const validatePoints= (value)=>{
+    const invalid=(reason)=>new ValidationError("Invalid point", {point:reason});
+    const list=asList(value);
+    if(list.length>SEARCH_MAX_POINTS) throw invalid(`At most ${SEARCH_MAX_POINTS} points`);
+    const [lonLow,latLow,lonHigh,latHigh]=SEARCH_BBOX_LIMITS;
+    return list.map(point=>{
+        if(typeof point!=="string" || !/^\d{1,3}(\.\d{1,8})?,\d{1,3}(\.\d{1,8})?$/.test(point)) throw invalid("Two numbers: lat,lon");
+        const [lat,lon]=point.split(",").map(Number);
+        if(lat<latLow || lat>latHigh || lon<lonLow || lon>lonHigh) throw invalid("Inside Greece");
+        return [lat,lon];
+    });
+}
+
+//GET /api/property/search/in-view: the cards beside the map, a page at a time. Either what the map shows (bbox, as for
+//the points), one circle's listings (point) or a whole municipality's; the other parameters are the list's, loc accepted but not counted
+const searchInView=async(payload)=>{
+    const {bbox,point,municipality,...query}=payload.query;
+    if([bbox,point,municipality].filter(value=>value!==undefined).length!==1){
+        throw new ValidationError("Invalid area", {bbox:"Give one of bbox, point or municipality"});
+    }
+    if(municipality!==undefined && !(typeof municipality==="string" && MUNICIPALITY_ID.test(municipality))){
+        throw new ValidationError("Invalid municipality", {municipality:"Give one listed municipality"});
+    }
+    const area=municipality!==undefined ? {municipality} : point!==undefined ? {points:validatePoints(point)} : {box:validateBbox(bbox)};
+    const filters=validateSearchQuery(query,{requirePlace:false});
+    validateSearchPage(filters);
+    const viewer=await searchViewer(payload,filters);
+    return await propertyRepository.searchProperties(payload.database,filters,viewer,area);
+}
+
+export {searchProperties,searchAreas,searchPoints,searchInView,createProperty,createPropertyImageReferences,setPropertyImageOrder,getPropertyDetails,getUserProperties,getPropertyImages,updateProperty,getAssociatesProperties,getFavouriteStatus,addFavourite,removeFavourite,getFavouriteProperties,getPropertiesCount,getUserProfileProperties}

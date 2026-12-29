@@ -813,16 +813,25 @@
             "exactTitle": "Exact location",
             "placesTitle_one": "{{count}} place",
             "placesTitle_other": "{{count}} places",
-            "listingsHere_one": "{{count}} listing here",
-            "listingsHere_other": "{{count}} listings here",
-            "more_one": "and {{count}} more here",
-            "more_other": "and {{count}} more here",
             "lockedText": "This area is outside your plan.",
             "lockedCount_one": "With an upgrade you'd see {{count}} listing that matches your search here.",
             "lockedCount_other": "With an upgrade you'd see {{count}} listings that match your search here.",
             "close": "Close",
             "error": "The map's counts couldn't load.",
-            "truncated": "Too many results to show here. Zoom in to see them all."
+            "truncated": "Too many results to show here. Zoom in to see them all.",
+            "listings": {
+                "title": "Listings",
+                "showCount": "Listings ({{count}})",
+                "count_one": "{{count}} listing",
+                "count_other": "{{count}} listings",
+                "fold": "Hide listings",
+                "unfold": "Show listings",
+                "done": "Show the map",
+                "showAll": "Show all in view",
+                "showOnMap": "Show on the map: {{listing}}",
+                "tooFar": "Zoom in or click an area on the map to see its listings.",
+                "empty": "No listings in this part of the map."
+            }
         }
     }
 }

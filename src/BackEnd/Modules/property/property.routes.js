@@ -104,5 +104,11 @@ export default function propertyRouter(data) {
         }
     );
 
+    router.get("/search/in-view",isActiveMember,async (req, res) => {
+        res.locals.database = data.db;
+        await propertyController.searchInView(req, res);
+        }
+    );
+
     return router;
 }

@@ -363,25 +363,40 @@ const searchConditions= (filters,param)=>{
     return conditions;
 }
 
-//the result list: the filters, narrowed to the picked places. Admin mode also returns each listing's visibility
-const searchProperties= async (database,filters,viewer)=>{
+const SEARCH_POINT_COLUMNS="p.search_lat::float8 AS search_lat,p.search_lon::float8 AS search_lon,p.location_id,l.municipality_id,l.regional_unit_id,l.region_id,";
+//the result list: the filters, narrowed to the picked places. Admin mode also returns each listing's visibility.
+//area: the map's list instead, narrowed by search point in place of the picked places: {box:[minLon,minLat,maxLon,maxLat]}
+//{points:[[lat,lon],…]}, or {municipality:id} for everything in one. Its listings also carry their search point (never the pin itself, see searchPoints) and the
+//ids of the places they're in, which is what matches them to the map's circles
+const searchProperties= async (database,filters,viewer,area=null)=>{
     const values=viewerParams(viewer);
     const param=(value)=>{ values.push(value); return `$${values.length}`; };
     const conditions=searchConditions(filters,param);
 
-    const {settlements,neighbourhoods,municipalities,regionalUnits}=filters.locations;
-    const places=[];
-    if(settlements.length) places.push(`p.location_id = ANY(${param(settlements)}::varchar[])`);
-    if(neighbourhoods.length) places.push(`p.neighbourhood_id = ANY(${param(neighbourhoods)}::varchar[])`);
-    if(municipalities.length) places.push(`l.municipality_id = ANY(${param(municipalities)}::varchar[])`);
-    if(regionalUnits.length) places.push(`l.regional_unit_id = ANY(${param(regionalUnits)}::varchar[])`);
-    if(places.length) conditions.push(`(${places.join(" OR ")})`);
+    if(area?.box){
+        const [minLon,minLat,maxLon,maxLat]=area.box.map(param);
+        conditions.push(`p.search_lat BETWEEN ${minLat} AND ${maxLat} AND p.search_lon BETWEEN ${minLon} AND ${maxLon}`);
+    }
+    else if(area?.municipality) conditions.push(`l.municipality_id = ${param(area.municipality)}`);
+    else if(area){
+        const lats=param(area.points.map(([lat])=>lat)), lons=param(area.points.map(([,lon])=>lon));
+        conditions.push(`(p.search_lat,p.search_lon) IN (SELECT * FROM unnest(${lats}::numeric[],${lons}::numeric[]))`);
+    }
+    else{
+        const {settlements,neighbourhoods,municipalities,regionalUnits}=filters.locations;
+        const places=[];
+        if(settlements.length) places.push(`p.location_id = ANY(${param(settlements)}::varchar[])`);
+        if(neighbourhoods.length) places.push(`p.neighbourhood_id = ANY(${param(neighbourhoods)}::varchar[])`);
+        if(municipalities.length) places.push(`l.municipality_id = ANY(${param(municipalities)}::varchar[])`);
+        if(regionalUnits.length) places.push(`l.regional_unit_id = ANY(${param(regionalUnits)}::varchar[])`);
+        if(places.length) conditions.push(`(${places.join(" OR ")})`);
+    }
 
     const sql = `SELECT p.property_id,p.square_meters,p.beds,p.baths,p.hero_image,p.floor,p.price,p.rental,p.property_type,
                         p.neighborhood,p.city,p.municipality,u.username AS uploader_username,u.business_name AS uploader_business_name,p.user_id,
                         p.elevator,p.parking_space,p.balcony,p.balcony_square_meters,p.energy_class,p.construction_date,p.property_state,p.last_update,p.description,
                         (SELECT count(*)::int FROM propertyimages i WHERE i.property_id=p.property_id) AS image_count,
-                        ${filters.adminMode ? "p.visibility," : ""}count(*) OVER ()::int AS total
+                        ${filters.adminMode ? "p.visibility," : ""}${area ? SEARCH_POINT_COLUMNS : ""}count(*) OVER ()::int AS total
                  FROM properties p
                  JOIN users u ON u.user_id = p.user_id
                  JOIN locations l ON l.location_id = p.location_id
@@ -458,10 +473,8 @@ const countLockedSearchAreas= async (database,filters,viewer)=>{
 //[west,south,east,north] around its listings' search points, for the map to fit), and per search
 //point (properties.search_lat/search_lon, where the map draws listings). A search point is the pin only when the
 //broker shows it ('exact'), else the neighbourhood's or the settlement's point, so this never gives a hidden or
-//approximate pin away. Area points are named after their place, so the map can say where the listings are; up to
-//SEARCH_POINT_LISTINGS of each point's newest listings come along for its popup. limit caps each list (the map
-//says "zoom in" when it's reached)
-const SEARCH_POINT_LISTINGS=10;
+//approximate pin away. Area points are named after their place, so the map can say where the listings are. limit caps
+//each list (the map says "zoom in" when it's reached)
 const searchPoints= async (database,filters,viewer,bbox,limit)=>{
     const values=viewerParams(viewer);
     const param=(value)=>{ values.push(value); return `$${values.length}`; };
@@ -485,8 +498,7 @@ const searchPoints= async (database,filters,viewer,bbox,limit)=>{
 //are in it, else the settlement (place_id, settlement_name) when they share one, else nothing. settlement_id
 //is that settlement in both cases
     const pointsSql = `WITH listed AS (
-                     SELECT p.property_id,p.property_type,p.rental,p.price,p.square_meters,p.beds,p.hero_image,p.upload_date,
-                            p.search_lat,p.search_lon,
+                     SELECT p.search_lat,p.search_lon,
                             (p.pin_visibility = 'exact' AND p.pin_lat IS NOT NULL) AS exact,
                             p.location_id,l.short_name AS settlement_name,n.neighbourhood_id,n.name AS neighbourhood_name
                      FROM properties p
@@ -502,10 +514,7 @@ const searchPoints= async (database,filters,viewer,bbox,limit)=>{
                         CASE WHEN NOT exact AND count(DISTINCT coalesce(neighbourhood_id,location_id)) = 1 THEN min(neighbourhood_name) END AS neighbourhood_name,
                         CASE WHEN count(DISTINCT location_id) = 1 THEN min(settlement_name) END AS settlement_name,
                         CASE WHEN count(DISTINCT location_id) = 1 THEN min(location_id) END AS settlement_id,
-                        count(*)::int AS count,
-                        (array_agg(json_build_object('property_id',property_id,'property_type',property_type,'rental',rental,
-                                                     'price',price,'square_meters',square_meters,'beds',beds,'hero_image',hero_image)
-                                   ORDER BY upload_date DESC, property_id DESC))[1:${SEARCH_POINT_LISTINGS}] AS listings
+                        count(*)::int AS count
                  FROM listed
                  GROUP BY search_lat,search_lon,exact
                  ORDER BY count(*) DESC, search_lat, search_lon

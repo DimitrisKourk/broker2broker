@@ -1,0 +1,104 @@
+/* the cards beside the search map, inside a FoldingColumn */
+.map-listings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+.map-listings-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+.map-listings-header h2 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+}
+.map-listings-header h2:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+.map-listings-scope {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+}
+.map-listings-header .search-sort {
+    width: 100%;
+}
+.map-listings-header .search-sort select {
+    flex: 1;
+    min-width: 0;
+}
+
+.map-listings-cards {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transition: opacity 150ms ease;
+    /* the cards' own layers stay under the details window */
+    isolation: isolate;
+}
+.map-listings-cards.is-refreshing {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.map-listing {
+    position: relative;
+    min-width: 0;
+}
+.map-listing-show {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+.map-listing-show:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+.map-listing .property-actions {
+    position: relative;
+    z-index: 2;
+}
+/* the button takes the pointer, so the card's hover comes from here; it stays put, as a lift would move it from under it */
+.map-listing .property-card {
+    background-color: var(--color-bg-elevated-2);
+}
+.map-listing .property-card:hover {
+    transform: none;
+}
+.map-listing:hover .property-card,
+.map-listing.is-focused .property-card {
+    border-color: var(--color-accent);
+}
+
+/* a window opened from a card goes over the full-screen panel */
+@media (max-width: 899px) {
+    body:has(> div > .property-details-modal) .map-listings-column.open {
+        z-index: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .map-listings-cards {
+        transition: none;
+    }
+}
+/* wide screens: the count, the switch and the order stay up while the cards scroll under them. On the panel the
+   close button is what stays */
+@media (min-width: 900px) {
+    .map-listings-header {
+        position: sticky;
+        top: calc(-1 * var(--space-4));
+        z-index: 1;
+        margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-1)) 0;
+        padding: var(--space-4) var(--space-1) var(--space-2);
+        background-color: var(--color-bg-elevated);
+    }
+}

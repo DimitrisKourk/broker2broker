@@ -32,6 +32,8 @@
 }
 
 /* a pill opened over its neighbours by hover or focus goes on top of them */
+/* and one lit up from the listings column too */
+.search-map .map-view-marker-slot:has(.is-lit),
 .search-map .map-view-marker-slot:hover,
 .search-map .map-view-marker-slot:focus-within {
     z-index: 100000 !important; /* over the inline one each marker gets from its count */
@@ -128,6 +130,7 @@
     pointer-events: auto;
 }
 .search-map-pill.named .search-map-name,
+.search-map-pill.is-lit .search-map-name,
 .search-map-pill:hover .search-map-name,
 .search-map-pill:focus-visible .search-map-name {
     opacity: 1;
@@ -139,12 +142,12 @@
     color: var(--color-text-muted);
 }
 /* square where an end joins */
-.search-map-pill.name-right:is(.named, :hover, :focus-visible),
+.search-map-pill.name-right:is(.named, .is-lit, :hover, :focus-visible),
 .search-map-pill.name-left:has(.search-map-badge) {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
-.search-map-pill.name-left:is(.named, :hover, :focus-visible),
+.search-map-pill.name-left:is(.named, .is-lit, :hover, :focus-visible),
 .search-map-pill.name-right:has(.search-map-badge) {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
@@ -191,7 +194,23 @@
     font-weight: 700;
 }
 
+/* the listing pointed at in the column beside the map is in this one */
+.search-map-pill.is-lit,
+.search-map-point.is-lit:not(.exact) {
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+    box-shadow: 0 0 0 3px var(--color-text);
+}
+.search-map-point.is-lit {
+    transform: scale(1.3);
+}
+.search-map-point.exact.is-lit .search-map-pin-shape {
+    stroke: var(--color-text);
+    stroke-width: 2.5px;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .search-map-point.is-lit,
     .search-map-point:hover,
     .search-map-point.is-selected {
         transform: none;
@@ -312,7 +331,7 @@
     cursor: pointer;
 }
 
-/* ---- the panel for a clicked point or locked area, docked at the bottom of the map ---- */
+/* ---- the panel for a clicked locked area, docked at the bottom of the map ---- */
 .search-map-panel {
     position: absolute;
     left: var(--space-3);
@@ -374,44 +393,4 @@
 .search-map-panel-close:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-}
-.search-map-panel-sub {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-}
-.search-map-listings {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0 0 var(--space-2);
-    padding: 0;
-    list-style: none;
-}
-.search-map-listing {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-2);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-bg-elevated-2);
-}
-.search-map-listing-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-.search-map-listing-type,
-.search-map-listing-facts {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-}
-.search-map-listing-price {
-    font-weight: 700;
-}
-
-/* a merged point's panel: each place's listings under its name */
-.search-map-place h4 {
-    margin: var(--space-2) 0;
-    font-size: var(--font-size-sm);
 }

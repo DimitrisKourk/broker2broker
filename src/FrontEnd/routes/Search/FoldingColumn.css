@@ -1,0 +1,232 @@
+/* a column beside the search results that folds away to a rail; a full-screen panel under 900px (FoldingColumn.jsx).
+   --column-width comes from the component */
+.folding-column-panel {
+    flex: 0 0 var(--column-width);
+    padding: var(--space-4);
+    background-color: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-sizing: border-box;
+}
+
+@media (min-width: 900px) {
+    .folding-column-panel {
+        max-height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+}
+
+/* the panel's own buttons only show when it is a panel, the fold buttons only when it is a column */
+.folding-column-close,
+.folding-column-fold,
+.folding-column-unfold {
+    display: none;
+}
+
+/* ---- wide screens: a column folds left to a narrow rail ----
+   the column wrapper carries the card look, so the fold strip down its right edge sits inside the same border;
+   below 900px the wrapper is display: contents and the aside is the panel as before */
+.folding-column {
+    display: contents;
+}
+@media (min-width: 900px) {
+    .folding-column {
+        /* the unfold button is placed against the column, not its scrolling content */
+        position: relative;
+        display: flex;
+        flex: none;
+        /* always the full height of the page area, so the folded rail runs top to bottom even when the filters are
+           short; stretched open as well, so folding doesn't snap the column's height mid-animation */
+        align-self: stretch;
+        max-height: 100%;
+        background-color: var(--color-bg-elevated);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        /* the fold's timing, shared by everything that moves: a gentle ease-in-out (easeInOutCubic), so it starts and lands softly */
+        --fold-time: 380ms;
+        --fold-ease: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    /* a width, not a flex-basis: the wrapper sizes itself to its children's widths, and with only a basis it would
+       take the filters' max-content width (the amenity chips side by side) and leave a gap before the strip */
+    .folding-column .folding-column-panel {
+        flex: none;
+        width: var(--column-width);
+        min-height: 0;
+        background: none;
+        border: 0;
+        border-radius: var(--radius-md) 0 0 var(--radius-md);
+        position: relative;
+        /* the filters slide out past the left edge while the column narrows: clip them, never scroll sideways */
+        overflow-x: hidden;
+        transition: width var(--fold-time) var(--fold-ease), padding var(--fold-time) var(--fold-ease);
+    }
+    /* folding and unfolding slide the filters left out of the column and back in, fading as they go. They keep their
+       open width (--column-width less the padding) while they move, so they slide instead of rewrapping in the narrowing column;
+       back to 100% only once the unfold has finished. Hidden (and out of the tab order) only once the fold has finished */
+    .folding-column .folding-column-body {
+        width: 100%;
+        transition: transform var(--fold-time) var(--fold-ease), opacity var(--fold-time) var(--fold-ease), visibility 0s, width 0s var(--fold-time);
+    }
+    .folding-column.folded .folding-column-body {
+        width: calc(var(--column-width) - 2 * var(--space-4));
+        transform: translateX(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: transform var(--fold-time) var(--fold-ease), opacity var(--fold-time) var(--fold-ease), visibility 0s var(--fold-time), width 0s;
+    }
+
+    /* the strip: in the flow it's 16px wide; on hover its face widens to the left, over the column's edge */
+    .folding-column-fold {
+        position: relative;
+        display: block;
+        flex: none;
+        width: 16px;
+        padding: 0;
+        background: none;
+        border: 0;
+        color: var(--color-text-muted);
+        cursor: pointer;
+        transition: width var(--fold-time) var(--fold-ease), opacity var(--fold-time) var(--fold-ease), visibility 0s;
+    }
+    /* folded, the strip narrows to nothing alongside the column */
+    .folding-column.folded .folding-column-fold {
+        width: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition: width var(--fold-time) var(--fold-ease), opacity var(--fold-time) var(--fold-ease), visibility 0s var(--fold-time);
+    }
+    .folding-column-fold::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 100%;
+        background-color: var(--color-bg-elevated-2);
+        border-left: 1px solid var(--color-border);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        transition: width 150ms ease, background-color 150ms ease;
+    }
+    .folding-column-fold svg {
+        position: absolute;
+        top: 50%;
+        right: 0;
+        width: 16px;
+        transform: translateY(-50%);
+        transition: right 150ms ease, color 150ms ease;
+    }
+    .folding-column-fold:hover::before,
+    .folding-column-fold:focus-visible::before {
+        width: 28px;
+        border-left-color: var(--color-border-strong);
+    }
+    .folding-column-fold:hover svg,
+    .folding-column-fold:focus-visible svg {
+        right: 6px;
+        color: var(--color-accent);
+    }
+    .folding-column-fold:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: -2px;
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+
+    /* folded: only the rail's button is left, the label running top to bottom under the arrow.
+       It covers the rail rather than sitting in the flow, so the filters sliding out under it don't get pushed
+       down; it fades in as they leave and goes at once on unfold */
+    .folding-column.folded .folding-column-panel {
+        width: 32px;
+        padding: var(--space-2) var(--space-1);
+        overflow: hidden;
+    }
+    .folding-column-unfold {
+        position: absolute;
+        /* the whole rail, top to bottom, is the button; arrow and label stay at its top */
+        inset: var(--space-2) var(--space-1);
+        z-index: 1;
+        opacity: 1;
+        transition: opacity 200ms var(--fold-ease) 200ms, visibility 0s;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 44px;
+        padding: var(--space-2) 0;
+        background: none;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--color-text-muted);
+        font: inherit;
+        cursor: pointer;
+    }
+    .folding-column:not(.folded) .folding-column-unfold {
+        opacity: 0;
+        visibility: hidden;
+        transition: none;
+    }
+    .folding-column-unfold:hover {
+        border-color: var(--color-border-strong);
+        color: var(--color-text);
+    }
+    .folding-column-unfold:hover svg {
+        color: var(--color-accent);
+    }
+    .folding-column-unfold:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+    .folding-column-unfold-label {
+        writing-mode: vertical-rl;
+        white-space: nowrap;
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+    }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+    .folding-column .folding-column-panel,
+    .folding-column .folding-column-body,
+    .folding-column.folded .folding-column-body,
+    .folding-column-fold,
+    .folding-column.folded .folding-column-fold,
+    .folding-column-unfold,
+    .folding-column-fold::before,
+    .folding-column-fold svg {
+        transition: none;
+    }
+}
+
+@media (max-width: 899px) {
+    .folding-column-panel {
+        display: none;
+    }
+    .folding-column-panel.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        max-width: none;
+        overflow-y: auto;
+        border: 0;
+        border-radius: 0;
+    }
+    .folding-column-panel.open .folding-column-close {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        width: 100%;
+        min-height: 44px;
+        margin-bottom: var(--space-3);
+        background-color: var(--color-accent);
+        border: 0;
+        border-radius: var(--radius-sm);
+        color: var(--color-accent-contrast);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .folding-column-close:focus-visible {
+        outline: 2px solid var(--color-text);
+        outline-offset: 2px;
+    }
+}

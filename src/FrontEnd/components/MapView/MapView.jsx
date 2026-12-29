@@ -172,6 +172,8 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
     const markerItems=useRef(new Map());
     //the last fit, with the center and zoom it led to, reported with each view
     const fittedRef=useRef(null);
+    //a fit is cutting off the one before: where that got to isn't a view to report
+    const interrupting=useRef(false);
     const areaRef=useRef(approxArea);
     const outlineRef=useRef({polygons:outline,kind:outlineKind,muted:outlineMuted,others:outlineOthers});
     const linesRef=useRef(lines);
@@ -236,7 +238,7 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
             setDrawn(true);
             onViewChangeRef.current?.({...viewOf(map),fitted:fittedRef.current});
         });
-        map.on("moveend",()=>{ if(ready) onViewChangeRef.current?.({...viewOf(map),fitted:fittedRef.current}); });
+        map.on("moveend",()=>{ if(ready && !interrupting.current) onViewChangeRef.current?.({...viewOf(map),fitted:fittedRef.current}); });
         map.on("click",(event)=>{
             if(!onPinChangeRef.current) return;
             const point={lat:event.lngLat.lat,lon:event.lngLat.lng};
@@ -354,6 +356,9 @@ export default function MapView({center, zoom, pin=null, pinDefault=false, onPin
         if(!camera) return;
         const zoom=Math.max(camera.zoom,map.getMinZoom());
         const center=maplibregl.LngLat.convert(camera.center);
+        interrupting.current=true;
+        map.stop();
+        interrupting.current=false;
         fittedRef.current={...fit,zoom,center:{lat:center.lat,lon:center.lng}};
         map.flyTo({center,zoom,duration:800});
     },[fit?.key]); // eslint-disable-line react-hooks/exhaustive-deps

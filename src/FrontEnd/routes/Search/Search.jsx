@@ -10,9 +10,13 @@ import SearchFilters from "./SearchFilters";
 import OsmCredit from "../../components/OsmCredit/OsmCredit";
 import SearchZoneNote from "./SearchZoneNote";
 import SearchMap from "./SearchMap";
+import FoldingColumn from "./FoldingColumn";
+import MapListings from "./MapListings";
+import { useMapListings } from "./useMapListings";
 import { FILTER_PARAMS, filterChips, parsePlace, placeParam } from "./filterParams";
 import { apiFetch } from "../../utils/apiClient";
 import { usePendingValue } from "../../utils/usePendingValue";
+import { useMediaQuery } from "../../utils/useMediaQuery";
 import { useAuth } from "../../components/AuthContext/AuthContext";
 import { isAdmin, ROLES } from "../../utils/roles";
 import "../../components/PropertyCardGrid/PropertyCardGrid.css";
@@ -57,14 +61,22 @@ function Search() {
     const [loadMoreFailed,setLoadMoreFailed]=useState(false);
     //responses older than the latest search are dropped (apiFetch can't abort)
     const latestRequest=useRef(0);
-    //below the narrow breakpoint the sidebar is a panel opened from the "Filters" button
+    //below the narrow breakpoint the columns are panels, each opened from its own button
+    const panels=useMediaQuery("(max-width: 899px)");
     const [filtersOpen,setFiltersOpen]=useState(false);
     const filtersButton=useRef(null);
-    const filtersClose=useRef(null);
-    //wide screens: the filters column can fold away to a narrow rail, giving the results its width; open by default
+    const [listingsOpen,setListingsOpen]=useState(false);
+    const listingsButton=useRef(null);
+    //left open by the browser's back button, it would cover the map the next time
+    useEffect(()=>{
+        if(view!=="map") setListingsOpen(false);
+    },[view]);
+    //wide screens: a column can fold away to a narrow rail, giving the results its width; open by default
     const [filtersFolded,setFiltersFolded]=useState(false);
-    const foldButton=useRef(null);
-    const unfoldButton=useRef(null);
+    const [listingsFolded,setListingsFolded]=useState(false);
+    //too narrow for the map with both columns: the filters are folded while the listings are open
+    const oneColumn=useMediaQuery("(min-width: 900px) and (max-width: 1199px)") && view==="map";
+    const listingsHeading=useRef(null);
     //the viewer's access zone, for the line under the result count; null until loaded, and left null on failure
     const [zone,setZone]=useState(null);
 
@@ -105,6 +117,11 @@ function Search() {
         setLoadingMore(false);
         setLoadMoreFailed(false);
         clearTimeout(refreshTimer.current);
+        //the map asks for its own listings (useMapListings)
+        if(view==="map"){
+            setRefreshing(false);
+            return;
+        }
         //no place picked, no search: the server refuses one (so no query scans a whole zone), and the page asks for a place
         if(places.length===0){
             setRefreshing(false);
@@ -157,6 +174,7 @@ function Search() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     },[version]);
     useEffect(()=>()=>clearTimeout(refreshTimer.current),[]);
+    const mapListings=useMapListings({active:view==="map",query:mapQuery,sort,version});
 
     const loadMore=()=>{
         const requestId=latestRequest.current;
@@ -204,18 +222,49 @@ function Search() {
     const chips=filterChips(params,t);
     const clearFilters=()=>update(Object.fromEntries(FILTER_PARAMS.map(key=>[key,null])));
 
-    //the panel takes focus when it opens and hands it back to the button when it closes
-    useEffect(()=>{
-        if(filtersOpen) filtersClose.current?.focus();
-    },[filtersOpen]);
-    //focus moves to the button that undoes the fold, which is the only one left showing
+    const filtersLabel=chips.length ? t('search.filters.showCount',{count:chips.length}) : t('search.filters.title');
+    const listingsLabel=mapListings.status==="ready" ? t('map.search.listings.showCount',{count:mapListings.total}) : t('map.search.listings.title');
+
+    const changeSort=(value)=>{
+        setShownSort(value);
+        update({sort:value==="newest" ? null : value});
+    }
+
+    //where only one column fits beside the map, opening one folds the other; folding the listings leaves both folded,
+    //rather than bringing the filters back
     const foldFilters=(folded)=>{
         setFiltersFolded(folded);
-        requestAnimationFrame(()=>(folded ? unfoldButton : foldButton).current?.focus());
+        if(oneColumn && !folded) setListingsFolded(true);
+    }
+    const foldListings=(folded)=>{
+        setListingsFolded(folded);
+        if(oneColumn && folded) setFiltersFolded(true);
     }
     const closeFilters=()=>{
         setFiltersOpen(false);
         filtersButton.current?.focus();
+    }
+    const closeListings=()=>{
+        //Escape while a listing's details are open over the panel isn't meant for the panel
+        if(document.querySelector(".property-details-modal")) return;
+        setListingsOpen(false);
+        //the map is what the panel closes on: showOnMap brings it into view, the button mustn't scroll away from it
+        listingsButton.current?.focus({preventScroll:true});
+    }
+
+    const showOnMap=(property)=>{
+        mapListings.focusOn(property);
+        if(listingsOpen) closeListings();
+    }
+    //a circle clicked on the map: its listings fill the column, wherever that is
+    const openCircle=(circle)=>{
+        mapListings.setCircle(circle);
+        if(panels){
+            setListingsOpen(true);
+            return;
+        }
+        setListingsFolded(false);
+        requestAnimationFrame(()=>listingsHeading.current?.focus());
     }
 
     return (
@@ -225,41 +274,38 @@ function Search() {
             <h1 className="visually-hidden">{t('search.title')}</h1>
 
             <div className="search-body">
-            {/* wide screens: the column with the fold strip down its right edge; below that, display: contents */}
-            <div className={filtersFolded ? "search-filters-column folded" : "search-filters-column"}>
-            <aside id="search-filters" aria-label={t('search.filters.title')}
-                className={filtersOpen ? "search-filters open" : "search-filters"}
-                onKeyDown={(event)=>{ if(event.key==="Escape" && filtersOpen) closeFilters(); }}>
-                <button type="button" ref={filtersClose} className="search-filters-close" onClick={closeFilters}>
-                    {t('search.filters.done')}
-                </button>
+            <FoldingColumn id="search-filters" className="search-filters" width={280}
+                label={t('search.filters.title')} railLabel={filtersLabel}
+                foldLabel={t('search.filters.fold')} unfoldLabel={t('search.filters.unfold')} closeLabel={t('search.filters.done')}
+                folded={filtersFolded || (oneColumn && !listingsFolded)} onFold={foldFilters} open={filtersOpen} onClose={closeFilters}>
                 <SearchFilters params={params} update={update} onClear={clearFilters} hasFilters={chips.length>0}/>
-            </aside>
-            {/* outside the aside: inside its scroll box, it would move with the filters' scroll position */}
-            <button type="button" ref={unfoldButton} className="search-filters-unfold" onClick={()=>foldFilters(false)}
-                aria-controls="search-filters-body" aria-expanded="false" title={t('search.filters.unfold')}>
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
-                <span className="search-filters-unfold-label">
-                    {chips.length ? t('search.filters.showCount',{count:chips.length}) : t('search.filters.title')}
-                </span>
-            </button>
-            {/* stays mounted so it can narrow away with the column; folded, CSS hides it (visibility) once the fold is done */}
-            <button type="button" ref={foldButton} className="search-filters-fold" onClick={()=>foldFilters(true)}
-                aria-label={t('search.filters.fold')} title={t('search.filters.fold')}
-                aria-controls="search-filters-body" aria-expanded="true">
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
-            </button>
-            </div>
+            </FoldingColumn>
+
+            {view==="map" &&
+                <FoldingColumn id="map-listings" className="map-listings-column" width={320}
+                    label={t('map.search.listings.title')} railLabel={listingsLabel}
+                    foldLabel={t('map.search.listings.fold')} unfoldLabel={t('map.search.listings.unfold')} closeLabel={t('map.search.listings.done')}
+                    folded={listingsFolded} onFold={foldListings} open={listingsOpen} onClose={closeListings}>
+                    <MapListings listings={mapListings} sorts={SORTS} sort={shownSort} onSortChange={changeSort}
+                        headingRef={listingsHeading} showing={panels ? listingsOpen : !listingsFolded} onShow={showOnMap}/>
+                </FoldingColumn>}
 
             <section className="search-results" aria-label={t('search.results')}>
-                <button type="button" ref={filtersButton} className="search-filters-toggle search-button-secondary"
-                    aria-controls="search-filters" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(true)}>
-                    {chips.length ? t('search.filters.showCount',{count:chips.length}) : t('search.filters.title')}
-                </button>
+                <div className="search-column-toggles">
+                    <button type="button" ref={filtersButton} className="search-button-secondary"
+                        aria-controls="search-filters" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(true)}>
+                        {filtersLabel}
+                    </button>
+                    {view==="map" &&
+                        <button type="button" ref={listingsButton} className="search-button-secondary"
+                            aria-controls="map-listings" aria-expanded={listingsOpen} onClick={()=>setListingsOpen(true)}>
+                            {listingsLabel}
+                        </button>}
+                </div>
 
                 <div className="search-results-header">
                     <h2 aria-live="polite">
-                        {status==="ready" ? t(headingKey,{count:total}) : ""}
+                        {view==="list" && status==="ready" ? t(headingKey,{count:total}) : ""}
                     </h2>
                     <section className="search-results-bar" aria-label={t('search.title')}>
                         <PropertySearchBar listing={shownListing}
@@ -290,10 +336,7 @@ function Search() {
                         {view==="list" && <PropertyLayoutToggle layout={layout} onChange={setLayout}/>}
                         {view==="list" && <label className="search-sort">
                             {t('search.sort.label')}
-                            <select value={shownSort} onChange={(event)=>{
-                                setShownSort(event.target.value);
-                                update({sort:event.target.value==="newest" ? null : event.target.value});
-                            }}>
+                            <select value={shownSort} onChange={(event)=>changeSort(event.target.value)}>
                                 {SORTS.map(value=><option key={value} value={value}>{t(`search.sort.${value}`)}</option>)}
                             </select>
                         </label>}
@@ -317,7 +360,9 @@ function Search() {
                     ? <p className="search-zone-note">{t(auth.user.role===ROLES.SUPER_ADMIN ? 'search.admin.noteSuper' : 'search.admin.note')}</p>
                     : <SearchZoneNote zone={zone}/>}
 
-                {view==="map" && <SearchMap query={mapQuery} places={places.map(place=>place.id)}/>}
+                {view==="map" && <SearchMap query={mapQuery} places={places.map(place=>place.id)}
+                    onBox={mapListings.setBox} onMunicipality={mapListings.setMunicipality} circle={mapListings.circle} onCircle={openCircle} onCircleGone={()=>mapListings.setCircle(null)}
+                    lit={mapListings.lit} focused={mapListings.focused}/>}
 
                 {view==="list" &&
                 <div ref={resultsList} aria-busy={status==="loading" || refreshing}

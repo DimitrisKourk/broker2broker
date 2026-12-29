@@ -10,13 +10,15 @@ export const clippedView=([west,south,east,north],maxSpan)=>{
     return [lon-halfWidth,lat-halfHeight,lon+halfWidth,lat+halfHeight];
 }
 
+//rounded as the server takes it, and inside its limits
+export const requestBox=([west,south,east,north])=>[Math.max(west,LIMITS[0]),Math.max(south,LIMITS[1]),
+    Math.min(east,LIMITS[2]),Math.min(north,LIMITS[3])].map(value=>Number(value.toFixed(5)));
+
 //twice the view each way, so small moves need no new request, but no wider than maxSpan or outside the limits
 export const paddedBox=([west,south,east,north],maxSpan)=>{
     const halfWidth=Math.min(east-west,maxSpan[0]/2), halfHeight=Math.min(north-south,maxSpan[1]/2);
     const lon=(west+east)/2, lat=(south+north)/2;
-    const round=(value)=>Number(value.toFixed(5));
-    return [Math.max(lon-halfWidth,LIMITS[0]),Math.max(lat-halfHeight,LIMITS[1]),
-            Math.min(lon+halfWidth,LIMITS[2]),Math.min(lat+halfHeight,LIMITS[3])].map(round);
+    return requestBox([lon-halfWidth,lat-halfHeight,lon+halfWidth,lat+halfHeight]);
 }
 
 export const contains=(outer,[west,south,east,north])=>
